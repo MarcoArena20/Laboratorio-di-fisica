@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costruttore di circuiti</title>
+<meta name="claude:search" content="Laboratorio libero per la classe e la LIM: si costruiscono circuiti su una griglia posizionando fili, resistori, lampadine, pile, interruttori, amperometri e voltmetri. Il simulatore risolve il circuito con le leggi di Ohm e di Kirchhoff, mostra il movimento delle cariche e la luminosità delle lampadine e segnala i cortocircuiti. Include la spiegazione commentata del metodo, una fase prevedi-osserva-spiega, una tabella dati con regressione e una modalità docente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--bandink:#ffffff;
+--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--wood2:light-dark(#b88d4f,#6b5130);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--accd:light-dark(#d94c10,#ff8a55);
+--fp:light-dark(#d7263d,#ff5c70);--fn:light-dark(#1769c2,#5aa7ff);--ff:light-dark(#7b3fe4,#b28bff);--fk:light-dark(#2e8b57,#52c98a);
+--grid:light-dark(#e3e8ec,#24323e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:var(--bandink);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
+.top p{margin:2px 0 0;opacity:.8;font-size:15px}
+.top .sp{flex:1}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template-columns:330px minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:clamp(300px,56vh,600px)}
+#sim{display:block;width:100%;height:100%}
+.badge{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chips{position:absolute;right:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:2px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.big{min-height:60px;min-width:120px;border-radius:14px;border:0;font-size:20px;font-weight:600;padding:8px 22px;background:var(--panel);color:var(--ink);border:2px solid var(--rule)}
+.big.go{background:var(--acc);color:#1a0d05;border-color:var(--acc);min-width:170px}
+.big:hover{filter:brightness(1.05)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.params{background:var(--panel);border-radius:16px;padding:16px}
+.params h2,.card h2{font-size:19px;margin:0 0 10px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:32px;accent-color:var(--acc)}
+.sl .lock{font-size:13px;color:var(--mute)}
+.sl.locked label{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.inp{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 10px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.pre button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.out{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.out{grid-template-columns:minmax(0,1fr) 330px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#graph,#reg{width:100%;height:260px;display:block}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro div{border-bottom:1px solid var(--rule);padding-bottom:6px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.th{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}
+.th p{margin:2px 0}
+.hidden{display:none!important}
+.tbl{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:18px}
+.regbox{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.regbox{grid-template-columns:300px minmax(0,1fr)}}
+.eq{font-size:20px;font-weight:600;margin:10px 0 4px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 14px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ov{position:absolute;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ov .box{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:100%;overflow:auto}
+.ov h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;border:2px solid var(--rule);background:var(--panel);border-radius:12px;min-height:46px;padding:6px 14px;font-size:17px}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:600}
+.res{border-radius:12px;padding:10px 12px;background:var(--panel);margin:10px 0}
+.res b.ok{color:var(--fk)}.res b.no{color:var(--fp)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);padding:8px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:10;overflow:auto}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;width:100%}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal h3{font-size:16px;margin:16px 0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.der{margin-top:16px}
+.der summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.der summary::-webkit-details-marker{display:none}
+.der summary h2{margin:0}
+.der summary span{font-size:15px;color:var(--mute)}
+.der details[open] summary span .op{display:none}.der details:not([open]) summary span .cl{display:none}
+.der ol{list-style:none;counter-reset:st;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.der li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.der li::before{content:counter(st);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.der li p{margin:0}
+.der .fx{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;overflow-x:auto;padding:4px 0;font-family:"Cambria Math","STIX Two Math",Lexend,serif}
+.der .fx i{font-style:italic;font-weight:500}
+.der .box{border:2px solid var(--acc);border-radius:10px;padding:2px 10px;display:inline-block}
+.der .v{position:relative;display:inline-block}.der .v::before{content:"→";position:absolute;top:-.62em;left:0;right:0;text-align:center;font-size:.72em;line-height:1}
+.der li.now{border:2px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#graph{height:300px}
+#status{top:auto;bottom:12px;max-width:calc(100% - 28px)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div><a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="sp"></div>
+  <button class="ghost" id="fsBtn" type="button">Schermo intero</button>
+  <button class="ghost" id="teachBtn" type="button">Modalità docente</button>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <aside class="params">
+      <h2>Parametri</h2>
+      <div id="sliders"></div>
+      <div class="sl hidden" id="gBox">
+        <label for="g">Gravità g</label>
+        <select id="g" style="width:100%">
+          <option value="9.81">Terra · 9,81 m/s²</option>
+          <option value="1.62">Luna · 1,62 m/s²</option>
+          <option value="3.71">Marte · 3,71 m/s²</option>
+          <option value="24.79">Giove · 24,79 m/s²</option>
+        </select>
+      </div>
+      <div id="preBox" class="hidden">
+        <span style="font-size:15px" id="preL">Esempi</span>
+        <div class="pre" id="pre"></div>
+      </div>
+      <p class="note" id="pNote"></p>
+    </aside>
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sim" aria-label="Animazione dell'esperimento"></canvas>
+        <div class="badge" id="status">Pronto</div>
+        <div class="chips" id="chips"></div>
+        <div class="ov hidden" id="poe">
+          <div class="box">
+            <h3 id="poeQ"></h3>
+            <p class="note" id="poeSet"></p>
+            <div class="opts" id="opts"></div>
+            <div id="guessBox"><label for="guessT" id="guessL"></label>
+            <div class="row" style="margin:6px 0 14px"><input class="inp" id="guessT" type="number" step="0.1" inputmode="decimal" style="width:120px"> <span id="guessU"></span></div></div>
+            <div class="row"><button class="btn pri" id="poeGo" type="button" disabled>Conferma e avvia</button><button class="btn" id="poeSkip" type="button">Salta la previsione</button></div>
+          </div>
+        </div>
+        <div class="ov hidden" id="obs">
+          <div class="box">
+            <h3>Osserva e spiega</h3>
+            <div class="res" id="obsRes"></div>
+            <label for="expl"><b>Spiega:</b> <span id="explQ"></span></label>
+            <p class="note" id="hint"></p>
+            <textarea id="expl" placeholder="Scrivi qui la tua spiegazione…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="obsAdd" type="button">Registra nella tabella</button><button class="btn" id="obsClose" type="button">Chiudi</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button class="big go" id="play" type="button">Avvia</button>
+        <button class="big" id="reset" type="button">Reset</button>
+        <button class="big" id="slow" type="button">Velocità 1×</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="out">
+    <div class="card" id="gCard">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <canvas id="graph" aria-label="Grafico in tempo reale"></canvas>
+    </div>
+    <div class="card" id="roCard">
+      <h2>Misure in tempo reale</h2>
+      <div class="ro" id="ro"></div>
+      <div class="th" id="thBox"></div>
+    </div>
+  </section>
+
+  <section class="card der" id="derCard"><details open>
+    <summary><h2>Come si ricava l’equazione del moto</h2><span><span class="op">Apri</span><span class="cl">Chiudi</span></span></summary>
+    <p class="note" id="derIntro"></p>
+    <ol id="derOl"></ol>
+  </details></section>
+
+  <section class="card tbl" id="tblCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tabella dati</h2>
+      <div class="row">
+        <button class="btn pri" id="addRow" type="button" disabled>Registra l'ultima prova</button>
+        <button class="btn" id="copy" type="button">Copia per Excel</button>
+        <button class="btn" id="clear" type="button">Svuota tabella</button>
+      </div>
+    </div>
+    <p class="note" id="exNote">Le prime righe sono dati di esempio: usa “Svuota tabella” per iniziare con la classe.</p>
+    <div class="scroll" style="margin-top:8px">
+      <table class="stack" id="tbl"><thead><tr id="thead"></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="regbox">
+      <div>
+        <h2>Grafico e retta di regressione</h2>
+        <label for="rx">Asse X</label><select id="rx" style="width:100%;margin-bottom:8px"></select>
+        <label for="ry">Asse Y</label><select id="ry" style="width:100%"></select>
+        <p class="eq" id="eq"></p>
+        <p class="note" id="eqNote"></p>
+      </div>
+      <canvas id="reg" aria-label="Grafico dei dati con retta di regressione"></canvas>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="codeDlg">
+  <div class="box">
+    <h2>Codice docente</h2>
+    <p>Inserisci il codice per aprire la modalità docente.</p>
+    <div class="row"><input class="inp" id="codeIn" type="password" inputmode="numeric" autocomplete="off"><button class="btn pri" id="codeOk" type="button">Apri</button><button class="btn" id="codeNo" type="button">Annulla</button></div>
+    <p class="note" id="codeErr"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="teach">
+  <div class="box">
+    <h2>Modalità docente</h2>
+    <p class="note">Scegli cosa possono fare e vedere gli studenti. Le impostazioni restano salvate su questo browser.</p>
+    <h3>Parametri modificabili dagli studenti</h3>
+    <div class="locks" id="locks"></div>
+    <h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="tRo"> Misure in tempo reale</label>
+    <label class="chk"><input type="checkbox" id="tGr"> Grafici</label>
+    <label class="chk"><input type="checkbox" id="tTh"> Valori teorici attesi</label>
+    <label class="chk"><input type="checkbox" id="tTb"> Tabella dati</label>
+    <label class="chk"><input type="checkbox" id="tDer"> Procedimento per ricavare l’equazione del moto</label>
+    <h3>Didattica</h3>
+    <label class="chk"><input type="checkbox" id="tPoe"> Chiedi una previsione prima di ogni avvio</label>
+    <div id="tNBox" class="hidden"><label for="tN" style="display:block;margin-top:6px">Oscillazioni da cronometrare in ogni prova</label>
+    <select id="tN" style="margin-top:4px"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></div>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <p class="note">Se imposti un codice, servirà per riaprire questo pannello.</p>
+    <input class="inp" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nessun codice">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tDone" type="button">Fatto</button><button class="btn" id="tReset" type="button">Ripristina impostazioni</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fs=(x,d=2)=>Number.isFinite(x)?(x>0?'+':x<0?'−':'')+f(Math.abs(x),d):'—';
+const RAD=Math.PI/180;
+const V=s=>`<span class="v">${s}</span>`; // vettore con freccia
+/* ---- aiuti per i circuiti elettrici ---- */
+const SUBN=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[+c]).join('');
+function uF(x,u,d=2){if(!Number.isFinite(x))return'—';const a=Math.abs(x);if(a===0)return'0 '+u;
+ for(const [m,p] of [[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'μ']])if(a>=m*.9995)return f(x/m,d)+' '+p+u;return f(x/1e-6,d)+' μ'+u}
+function wire(x,pts,col,lw=3){x.save();x.strokeStyle=col;x.lineWidth=lw;x.lineJoin='round';x.lineCap='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.restore()}
+/* cariche in movimento (verso convenzionale) lungo una spezzata; ph = spostamento accumulato in px */
+function flowP(x,pts,ph,col,sp=26){let L=0;const seg=[];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push([a,b,L,l]);L+=l}
+ if(L<1)return;x.save();x.fillStyle=col;let s=((ph%sp)+sp)%sp;
+ for(;s<L;s+=sp){const g=seg.find(q=>s>=q[2]&&s<=q[2]+q[3]);if(!g)continue;const u=(s-g[2])/(g[3]||1);x.beginPath();x.arc(g[0][0]+(g[1][0]-g[0][0])*u,g[0][1]+(g[1][1]-g[0][1])*u,4,0,7);x.fill()}x.restore()}
+/* componente centrato in (cx,cy); vert: verticale. In coordinate locali l'asse va da −h a +h (a destra, o verso l'alto se verticale).
+   o.pos: polo + (pila) o anodo (LED) dal lato +h. o.b: luminosità 0..1. o.on: interruttore chiuso. o.col: colore del simbolo. */
+function comp(G,kind,cx,cy,vert,o={}){
+ const {x,C}=G,h=o.h||30,col=o.col||C.ink;
+ x.save();x.translate(cx,cy);if(vert)x.rotate(-Math.PI/2);
+ x.lineCap='round';x.lineJoin='round';
+ const ln=(a,b,c,d,w=3,cc=col)=>{x.strokeStyle=cc;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};
+ const blank=(w,hh)=>{x.fillStyle=C.stage;x.fillRect(-w,-hh,2*w,2*hh)};
+ if(kind==='R'||kind==='Rv'){blank(h-2,13);ln(-h,0,-h+4,0);x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(-h+4,0);const n=6,w=2*h-8;for(let i=0;i<n;i++)x.lineTo(-h+4+(i+.5)*w/n,(i%2?1:-1)*9);x.lineTo(h-4,0);x.lineTo(h,0);x.stroke();
+  if(kind==='Rv'){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(-h*.7,14);x.lineTo(h*.6,-14);x.stroke();x.translate(h*.6,-14);x.rotate(Math.atan2(-28,h*1.3));x.beginPath();x.moveTo(3,0);x.lineTo(-8,-5);x.lineTo(-8,5);x.closePath();x.fill();x.restore()}}
+ else if(kind==='B'||kind==='G'){blank(h-1,24);const s=o.pos===false?-1:1;ln(-h,0,-6,0);ln(6,0,h,0);ln(6*s,-20,6*s,20,3);ln(-6*s,-10,-6*s,10,7);
+  if(kind==='G'){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(-18,18);x.lineTo(16,-16);x.stroke();x.translate(16,-16);x.rotate(-Math.PI/4);x.beginPath();x.moveTo(3,0);x.lineTo(-8,-5);x.lineTo(-8,5);x.closePath();x.fill();x.restore()}
+  x.save();x.translate(14*s,-22);if(vert)x.rotate(Math.PI/2);x.font='700 16px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=C.fp;x.fillText('+',0,0);x.restore()}
+ else if(kind==='C'){blank(h-1,22);ln(-h,0,-6,0);ln(6,0,h,0);ln(-6,-18,-6,18,5);ln(6,-18,6,18,5)}
+ else if(kind==='L'){const r=Math.min(17,h*.62),b=Math.max(0,Math.min(1,o.b||0));
+  if(b>.01){const g=x.createRadialGradient(0,0,r*.3,0,0,r*(1.6+2.4*b));g.addColorStop(0,`rgba(255,214,90,${.35+.6*b})`);g.addColorStop(1,'rgba(255,214,90,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,r*(1.6+2.4*b),0,7);x.fill()}
+  ln(-h,0,-r,0);ln(r,0,h,0);x.fillStyle=b>.01?`rgba(255,${Math.round(236-40*b)},${Math.round(150-120*b)},1)`:C.stage;x.beginPath();x.arc(0,0,r,0,7);x.fill();
+  x.strokeStyle=col;x.lineWidth=2.5;x.stroke();const k=r*.7;ln(-k,-k,k,k,2.5);ln(k,-k,-k,k,2.5)}
+ else if(kind==='D'){const b=Math.max(0,Math.min(1,o.b||0));blank(h-1,22);
+  if(b>.01){const g=x.createRadialGradient(0,0,4,0,0,40);g.addColorStop(0,`rgba(255,60,60,${.3+.6*b})`);g.addColorStop(1,'rgba(255,60,60,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,40,0,7);x.fill()}
+  const s=o.pos===false?-1:1;ln(-h,0,h,0);x.fillStyle=b>.01?'#e8313c':C.stage;x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();x.moveTo(-10*s,-12);x.lineTo(-10*s,12);x.lineTo(10*s,0);x.closePath();x.fill();x.stroke();ln(10*s,-12,10*s,12,3);
+  for(const dy of[-6,4]){x.save();x.strokeStyle=C.fp;x.fillStyle=C.fp;x.lineWidth=2;x.translate(2,-16+dy*.2);x.beginPath();x.moveTo(dy*.4,-2);x.lineTo(dy*.4+8,-12);x.stroke();x.restore()}}
+ else if(kind==='A'||kind==='V'){const r=17;ln(-h,0,-r,0);ln(r,0,h,0);x.fillStyle=C.stage;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.strokeStyle=col;x.lineWidth=2.5;x.stroke();
+  x.save();if(vert)x.rotate(Math.PI/2);x.fillStyle=col;x.font='700 17px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(kind,0,1);x.restore()}
+ else if(kind==='S'){blank(h-1,20);ln(-h,0,-14,0);ln(14,0,h,0);x.fillStyle=col;x.beginPath();x.arc(-14,0,4,0,7);x.arc(14,0,4,0,7);x.fill();if(o.on)ln(-14,0,14,0,3.5);else ln(-14,0,12,-18,3.5)}
+ x.restore();
+}
+/* display digitale */
+function disp(G,cx,cy,txt,col,al='center'){const {x,C}=G;x.save();x.font='600 15px Lexend, system-ui, sans-serif';const w=x.measureText(txt).width+16,l=al==='left'?cx:al==='right'?cx-w:cx-w/2;
+ x.fillStyle=C.panel;x.strokeStyle=col||C.ink;x.lineWidth=2;x.beginPath();x.roundRect(l,cy-14,w,28,7);x.fill();x.stroke();x.fillStyle=col||C.ink;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,l+w/2,cy+1);x.restore()}
+/* freccia della corrente su un tratto (verso secondo il segno di I) */
+function iArrow(G,a,b,I,lab,col){const {x,C,label}=G;if(Math.abs(I)<1e-9)return;const s=I>0?1:-1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=(b[0]-a[0]),dy=(b[1]-a[1]),L=Math.hypot(dx,dy),ux=dx/L*s,uy=dy/L*s;
+ x.save();x.fillStyle=col;x.translate(mx,my);x.rotate(Math.atan2(uy,ux));x.beginPath();x.moveTo(9,0);x.lineTo(-7,-7);x.lineTo(-7,7);x.closePath();x.fill();x.restore();
+ if(lab){const nx=-dy/L,ny=dx/L;label(x,lab,mx+nx*20,my+ny*20,Math.abs(nx)>.5?(nx>0?'left':'right'):'center',col,14,700)}}
+//META {"title":"Costruttore di circuiti","inc":["circ"],"search":"Laboratorio libero per la classe e la LIM: si costruiscono circuiti su una griglia posizionando fili, resistori, lampadine, pile, interruttori, amperometri e voltmetri. Il simulatore risolve il circuito con le leggi di Ohm e di Kirchhoff, mostra il movimento delle cariche e la luminosità delle lampadine e segnala i cortocircuiti. Include la spiegazione commentata del metodo, una fase prevedi-osserva-spiega, una tabella dati con regressione e una modalità docente."}
+const NX=9,NY=6,GK='circuiti.geo.v1',RB=.1,TR=15;
+const TOOLS=['Filo','Resistore','Lampadina','Pila','Interruttore','Amperometro','Voltmetro','Gomma (cancella)'],TK=['w','R','L','B','S','A','V','x'];
+const NAME={w:'filo',R:'resistore',L:'lampadina',B:'pila',S:'interruttore',A:'amperometro',V:'voltmetro'};
+/* layout: ['w',[punti]] = fili lungo la spezzata; [k,a,b,{...}] = componente da a a b (per la pila il + è in b) */
+function mk(list){const out=[];for(const it of list){if(it[0]==='w'){const p=it[1];for(let i=1;i<p.length;i++){let q=p[i-1].slice();const t=p[i],dx=Math.sign(t[0]-q[0]),dy=Math.sign(t[1]-q[1]);
+   while(q[0]!==t[0]||q[1]!==t[1]){const n=[q[0]+dx,q[1]+dy];out.push({k:'w',a:q,b:n});q=n}}}
+ else out.push({k:it[0],a:it[1],b:it[2],R:20,V:4.5,on:true,...(it[3]||{})})}return out}
+const LAY=[
+ mk([['B',[1,3],[1,2]],['w',[[1,2],[1,1],[2,1]]],['S',[2,1],[3,1]],['w',[[3,1],[4,1]]],['A',[4,1],[5,1]],['w',[[5,1],[6,1],[6,2]]],['L',[6,2],[6,3]],['w',[[6,3],[6,4],[1,4],[1,3]]],['w',[[6,2],[7,2]]],['V',[7,3],[7,2]],['w',[[7,3],[6,3]]]]),
+ mk([['B',[1,3],[1,2]],['w',[[1,2],[1,1],[2,1]]],['A',[2,1],[3,1]],['w',[[3,1],[4,1]]],['L',[4,1],[5,1]],['w',[[5,1],[6,1]]],['L',[6,1],[7,1]],['w',[[7,1],[7,4],[1,4],[1,3]]],['w',[[4,1],[4,0]]],['V',[4,0],[5,0]],['w',[[5,0],[5,1]]]]),
+ mk([['B',[1,3],[1,2]],['w',[[1,2],[1,1],[2,1]]],['A',[2,1],[3,1]],['w',[[3,1],[5,1]]],['w',[[4,1],[4,2]]],['L',[4,2],[4,3]],['w',[[4,3],[4,4]]],['A',[5,1],[6,1]],['w',[[6,1],[6,2]]],['L',[6,2],[6,3]],['w',[[6,3],[6,4],[1,4],[1,3]]]]),
+ mk([['B',[1,3],[1,2],{V:9}],['w',[[1,2],[1,1],[2,1]]],['R',[2,1],[3,1],{R:20}],['w',[[3,1],[5,1]]],['w',[[4,1],[4,2]]],['R',[4,2],[4,3],{R:30}],['A',[4,3],[4,4]],['R',[5,1],[6,1],{R:40}],['w',[[6,1],[7,1],[7,2]]],['B',[7,3],[7,2],{V:4.5}],['w',[[7,3],[7,4],[1,4],[1,3]]]]),
+ []];
+let GEO={el:LAY[0]};
+try{const g=JSON.parse(localStorage.getItem(GK)||'null');if(g&&Array.isArray(g.el))GEO=g}catch(e){}
+const saveGeo=()=>{try{localStorage.setItem(GK,JSON.stringify(GEO))}catch(e){}};
+const ideal=e=>e.k==='w'||e.k==='A'||(e.k==='S'&&e.on);
+function gauss(M,n){for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c]||1e-30;
+  for(let r=0;r<n;r++)if(r!==c){const k=M[r][c]/d;if(k)for(let j=c;j<=n;j++)M[r][j]-=k*M[c][j]}}return Array.from({length:n},(_,i)=>M[i][n]/(M[i][i]||1e-30))}
+/* risolve il circuito: potenziali dei nodi (fili ideali uniti) e correnti in ogni elemento */
+function solve(){
+ const pts=new Map(),pid=p=>{const k=p[0]+','+p[1];if(!pts.has(k))pts.set(k,pts.size);return pts.get(k)};
+ const els=GEO.el.map(e=>({...e,pa:pid(e.a),pb:pid(e.b),I:0,dV:0}));const NP=pts.size;
+ const par=[...Array(NP).keys()],fd=i=>par[i]===i?i:(par[i]=fd(par[i]));for(const e of els)if(ideal(e))par[fd(e.pa)]=fd(e.pb);
+ const sn=new Map();const sid=i=>{const r=fd(i);if(!sn.has(r))sn.set(r,sn.size);return sn.get(r)};for(let i=0;i<NP;i++)sid(i);const N=sn.size;
+ const M=Array.from({length:N},()=>new Array(N+1).fill(0));for(let i=0;i<N;i++)M[i][i]+=1e-9;
+ const G=(a,b,g)=>{M[a][a]+=g;M[b][b]+=g;M[a][b]-=g;M[b][a]-=g};
+ for(const e of els){const a=sid(e.pa),b=sid(e.pb);if(e.k==='R'||e.k==='L')G(a,b,1/e.R);if(e.k==='B'){G(a,b,1/RB);M[b][N]+=e.V/RB;M[a][N]-=e.V/RB}}
+ const v=N?gauss(M,N):[];const vp=i=>v[sid(i)];
+ const inj=new Array(NP).fill(0);
+ for(const e of els){e.dV=vp(e.pb)-vp(e.pa);if(e.k==='R'||e.k==='L')e.I=-e.dV/e.R;else if(e.k==='B')e.I=(e.V-e.dV)/RB;if(!ideal(e)){inj[e.pb]+=e.I;inj[e.pa]-=e.I}}
+ const L=Array.from({length:NP},()=>new Array(NP+1).fill(0));for(let i=0;i<NP;i++){L[i][i]+=1e-9;L[i][NP]=inj[i]}
+ for(const e of els)if(ideal(e)){L[e.pa][e.pa]++;L[e.pb][e.pb]++;L[e.pa][e.pb]--;L[e.pb][e.pa]--}
+ const phi=NP?gauss(L,NP):[];for(const e of els)if(ideal(e))e.I=phi[e.pa]-phi[e.pb];
+ let na=0,nv=0;for(const e of els){if(e.k==='A')e.n=++na;if(e.k==='V')e.n=++nv;e.b2=e.k==='L'?Math.min(1,Math.abs(e.I*e.dV)/2):0}
+ const bat=els.filter(e=>e.k==='B'),short=bat.some(e=>Math.abs(e.I)*RB>.15*e.V);
+ return{els,short,Pt:bat.reduce((s,e)=>s+e.V*e.I,0),lit:els.filter(e=>e.k==='L'&&e.b2>.03).length,nL:els.filter(e=>e.k==='L').length,bat}}
+let VIEW=null,HOV=null,SOL=solve();
+const meters=(k)=>SOL.els.filter(e=>e.k===k);
+function edgeAt(px,py){if(!VIEW)return null;const {ox,oy,c}=VIEW,gx=(px-ox)/c,gy=(py-oy)/c,ri=Math.round(gx),rj=Math.round(gy),fi=Math.floor(gx),fj=Math.floor(gy);
+ const dh=Math.abs(gy-rj),dv=Math.abs(gx-ri);
+ if(dh<=dv&&dh<.3&&fi>=0&&fi<NX-1&&rj>=0&&rj<NY)return{a:[fi,rj],b:[fi+1,rj]};
+ if(dv<dh&&dv<.3&&fj>=0&&fj<NY-1&&ri>=0&&ri<NX)return{a:[ri,fj+1],b:[ri,fj]};return null}
+const same=(e,q)=>(e.a+''===q.a+''&&e.b+''===q.b+'')||(e.a+''===q.b+''&&e.b+''===q.a+'');
+function changed(){saveGeo();SOL=solve();if(S.run||S.phase==='fine'){ui();draw()}else reset()}
+const E={
+ id:'circuiti',title:'Costruttore di circuiti',sub:'Costruisci il tuo circuito con pile, lampadine, resistori e strumenti di misura',g:false,h:.01,
+ derT:'Come il simulatore risolve il circuito',
+ params:[
+  {id:'tool',lab:'Componente da posizionare',opts:TOOLS,v:2},
+  {id:'Rv',lab:'Resistenza di nuovi resistori e lampadine',sym:'R',min:5,max:100,step:5,u:'Ω',d:0,v:20},
+  {id:'Vv',lab:'Tensione delle nuove pile',sym:'V',min:1.5,max:12,step:1.5,u:'V',d:1,v:4.5}],
+ pNote:'Scegli un componente e tocca un lato della griglia per posizionarlo. Toccando di nuovo lo stesso componente: l’interruttore si apre o si chiude, la pila si gira, resistori e lampadine prendono il valore impostato. Con la gomma si cancella. Gli interruttori si possono azionare anche durante la prova.',
+ pre:[['Una lampadina',{}],['Lampadine in serie',{}],['Lampadine in parallelo',{}],['Due pile, tre resistori',{}],['Griglia vuota',{}]],preL:'Circuiti di partenza',
+ chips:[['F','Movimento delle cariche',true],['N','Letture degli strumenti',true],['Q','Valori dei componenti',true]],
+ setup(){const cv=$('sim');cv.style.touchAction='manipulation';
+  $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GEO={el:structuredClone(LAY[+b.dataset.i])};saveGeo();SOL=solve();reset()});
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointermove',e=>{const q=edgeAt(...pt(e));if((q&&q.a+''+q.b)!==(HOV&&HOV.a+''+HOV.b)){HOV=q;cv.style.cursor=q?'pointer':'';draw()}});
+  cv.addEventListener('pointerleave',()=>{HOV=null;draw()});
+  cv.addEventListener('pointerdown',e=>{const q=edgeAt(...pt(e));if(!q)return;e.preventDefault();const t=TK[P.tool],i=GEO.el.findIndex(el=>same(el,q)),ex=GEO.el[i];
+   if(ex&&ex.k==='S'&&(t==='S'||S.run)){ex.on=!ex.on;changed();return}
+   if(S.run)return;
+   if(t==='x'){if(ex){GEO.el.splice(i,1);changed()}return}
+   if(ex&&ex.k===t){if(t==='B'||t==='V'||t==='A'){[ex.a,ex.b]=[ex.b,ex.a]}else if(t==='R'||t==='L')ex.R=P.Rv;changed();return}
+   const n={k:t,a:q.a,b:q.b,R:P.Rv,V:P.Vv,on:true};if(ex)GEO.el[i]=n;else GEO.el.push(n);changed()})},
+ init:()=>{SOL=solve();return{ph:{}}},
+ step(S,P,h){for(const [i,e] of SOL.els.entries()){const a=Math.abs(e.I);S.ph[i]=(S.ph[i]||0)+Math.sign(e.I)*Math.min(110,110*Math.sqrt(a/.5))*h}if(S.t>=TR)return'fine'},
+ sample(S,P){const A=meters('A'),V=meters('V'),o={Pt:SOL.Pt};for(let k=0;k<3;k++){o['a'+k]=A[k]?Math.abs(A[k].I):NaN;o['v'+k]=V[k]?Math.abs(V[k].dV):NaN}return o},
+ status:()=>SOL.short?'Attenzione: cortocircuito!':`Fatto: ${SOL.lit} lampadin${SOL.lit===1?'a':'e'} accese su ${SOL.nL}`,
+ ro(S,P){const r=[];for(const e of meters('A'))r.push([`Amperometro A${SUBN(e.n)}`,f(Math.abs(e.I),3),'A']);for(const e of meters('V'))r.push([`Voltmetro V${SUBN(e.n)}`,f(Math.abs(e.dV),2),'V']);
+  if(!r.length)r.push(['Strumenti di misura','nessuno','']);r.push(['Potenza erogata dalle pile',f(SOL.Pt,2),'W'],['Lampadine accese',`${SOL.lit} su ${SOL.nL}`,'']);if(SOL.short)r.push(['Cortocircuito','sì','']);return r},
+ theory(){const b=SOL.bat;let h='';if(b.length===1&&Math.abs(b[0].I)>1e-6)h=`<p>Resistenza equivalente vista dalla pila: R = V/I − r = <b>${f(b[0].V/b[0].I-RB,2)} Ω</b></p><p>Corrente erogata: <b>${f(b[0].I,3)} A</b></p>`;else if(b.length===1)h='<p>Il circuito è aperto: la pila non eroga corrente.</p>';else h=`<p>Pile nel circuito: <b>${b.length}</b>. Correnti erogate: ${b.map(e=>fs(e.I,3)+' A').join(', ')||'—'}</p>`;
+  return{tEnd:TR,html:h+(SOL.short?'<p><b>Cortocircuito:</b> la pila è collegata ai suoi capi da un filo senza resistenza.</p>':'')}},
+ graphs:[
+  {lab:'Amperometri',yl:'corrente (A)',s:[['a0','A₁','acc'],['a1','A₂','fn'],['a2','A₃','ff']]},
+  {lab:'Voltmetri',yl:'tensione (V)',s:[['v0','V₁','acc'],['v1','V₂','fn'],['v2','V₃','ff']]},
+  {lab:'Potenza',yl:'potenza (W)',s:[['Pt','erogata dalle pile','acc']]}],
+ draw(G,S,P){
+  const {x,W,H,C,label,chips}=G;const c=Math.min((W-90)/(NX-1),(H-110)/(NY-1)),ox=(W-(NX-1)*c)/2,oy=58+(H-100-(NY-1)*c)/2;VIEW={ox,oy,c};
+  const X=p=>[ox+p[0]*c,oy+p[1]*c],hh=Math.min(30,c*.33);
+  x.save();x.globalAlpha=.45;x.fillStyle=C.mute;for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){x.beginPath();x.arc(ox+i*c,oy+j*c,3.5,0,7);x.fill()}x.restore();
+  if(HOV&&!S.run){const a=X(HOV.a),b=X(HOV.b);x.save();x.globalAlpha=.35;wire(x,[a,b],C.acc,16);x.restore()}
+  const els=SOL.els;
+  for(const e of els)wire(x,[X(e.a),X(e.b)],C.ink);
+  if(chips.F&&S.t>0)els.forEach((e,i)=>{if(Math.abs(e.I)>1e-5&&e.k!=='V')flowP(x,[X(e.a),X(e.b)],S.ph[i]||0,C.acc,c/3)});
+  const deg=new Map();for(const e of els)for(const p of[e.a,e.b]){const k=p+'';deg.set(k,(deg.get(k)||0)+1)}
+  x.fillStyle=C.ink;for(const [k,d] of deg)if(d>2){const p=X(k.split(',').map(Number));x.beginPath();x.arc(p[0],p[1],5,0,7);x.fill()}
+  for(const e of els){if(e.k==='w')continue;const a=X(e.a),b=X(e.b),cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,vert=e.a[0]===e.b[0],pos=vert?e.b[1]<e.a[1]:e.b[0]>e.a[0];
+   comp(G,e.k,cx,cy,vert,{h:hh,pos,b:e.b2,on:e.on,col:e.k==='B'&&SOL.short?C.fp:undefined});
+   const nx=vert?1:0,ny=vert?0:1,tx=cx+nx*26,ty=cy+ny*30,al=vert?'left':'center';
+   if(chips.Q&&(e.k==='R'||e.k==='L'))label(x,`${f(e.R,0)} Ω`,cx-nx*24,cy-ny*28,vert?'right':'center',C.mute,13,600);
+   if(chips.Q&&e.k==='B')label(x,`${f(e.V,1)} V`,cx-nx*28,cy-ny*30,vert?'right':'center',C.ink,13,700);
+   if(e.k==='A'||e.k==='V'){label(x,e.k+SUBN(e.n),cx-nx*24,cy-ny*28,vert?'right':'center',e.k==='A'?C.fn:C.fk,13,700);if(chips.N)disp(G,tx,ty,e.k==='A'?`${f(Math.abs(e.I),3)} A`:`${f(Math.abs(e.dV),2)} V`,e.k==='A'?C.fn:C.fk,al)}}
+  if(SOL.short)label(x,'Cortocircuito! La pila è chiusa su un filo senza resistenza.',W/2,H-18,'center',C.fp,15,700);
+  else if(!S.run)label(x,`Tocca un lato della griglia per mettere: ${TK[P.tool]==='x'?'gomma (cancella)':NAME[TK[P.tool]]}`,W/2,H-18,'center',C.mute,14,600);
+  label(x,`Potenza erogata: ${f(SOL.Pt,2)} W`,18,24,'left',C.ink,15,700);
+ },
+ poe:{q:'Prevedi: quando avvii, quante lampadine si accenderanno?',opts:[['tutte','Tutte'],['alcune','Solo alcune'],['nessuna','Nessuna']],
+  kind:()=>SOL.lit===0?'nessuna':SOL.lit===SOL.nL?'tutte':'alcune',
+  why:'perché le lampadine si comportano così?',hint:'Suggerimento: una lampadina si accende solo se fa parte di un percorso chiuso che parte e torna alla pila. Un filo in parallelo la “scavalca” e la spegne.'},
+ record(){const A=meters('A')[0],V=meters('V')[0],a=A?Math.abs(A.I):NaN,v=V?Math.abs(V.dV):NaN;return{A1:a,V1:v,Rv:a>1e-6?v/a:NaN,Pt:SOL.Pt,nL:`${SOL.lit} su ${SOL.nL}`}},
+ cols:[['A1','A₁ (A)',3],['V1','V₁ (V)',2],['Rv','V₁/A₁ (Ω)',1],['Pt','Potenza (W)',2],['nL','Lampadine accese',0]],
+ reg:[['A1','Corrente A₁ (A)'],['V1','Tensione V₁ (V)'],['Rv','V₁/A₁ (Ω)'],['Pt','Potenza (W)']],
+ regDef:['A1','V1'],
+ regNote(kx,ky,m){if(kx==='A1'&&ky==='V1')return`Se V₁ misura la tensione sul componente attraversato dalla corrente A₁, la pendenza è la sua resistenza: ${f(m,1)} Ω.`},
+ examples:()=>[1.5,3,4.5,6,7.5].map(V=>({A1:V/(20+RB),V1:V*20/(20+RB),Rv:20,Pt:V*V/(20+RB),nL:'1 su 1'})),
+ der:{intro:'Qualunque circuito fatto di pile e resistori si risolve con la legge di Ohm e le due leggi di Kirchhoff. Il simulatore usa il metodo dei potenziali di nodo.',
+  steps:[
+   ['Componenti ideali.','Fili, interruttori chiusi e amperometri hanno resistenza nulla; il voltmetro e l’interruttore aperto hanno resistenza infinita (non passa corrente). Ogni pila ha una piccola resistenza interna di 0,1 Ω.','<i>R</i><sub>filo</sub> = 0 &nbsp;&nbsp; <i>R</i><sub>voltmetro</sub> = ∞'],
+   ['Nodi.','I punti collegati da fili ideali sono allo stesso potenziale e formano un unico nodo. Si sceglie un nodo di riferimento a 0 V.','<i>V</i><sub>1</sub>, <i>V</i><sub>2</sub>, …, <i>V</i><sub>n</sub>'],
+   ['Legge di Ohm per ogni ramo.','La corrente in un resistore va dal potenziale più alto al più basso; in una pila si aggiunge la f.e.m.','<i>I</i> = (<i>V</i><sub>a</sub> − <i>V</i><sub>b</sub>) / <i>R</i> &nbsp;&nbsp; <i>I</i><sub>pila</sub> = (<i>E</i> − Δ<i>V</i>) / <i>r</i>'],
+   ['Legge dei nodi.','In ogni nodo la somma delle correnti entranti è uguale a quella delle uscenti. Sostituendo le correnti scritte con la legge di Ohm si ottiene un’equazione per ogni nodo.','Σ <i>I</i><sub>entranti</sub> = Σ <i>I</i><sub>uscenti</sub>',true],
+   ['Sistema lineare.','Le equazioni dei nodi formano un sistema lineare nei potenziali incogniti, che il computer risolve con il metodo di eliminazione di Gauss. La legge delle maglie è automaticamente soddisfatta, perché ogni punto ha un solo potenziale.','Σ Δ<i>V</i> = 0 lungo ogni maglia',true],
+   ['Strumenti e lampadine.','L’amperometro legge la corrente del ramo in cui è inserito, il voltmetro la differenza di potenziale tra i suoi capi. La luminosità delle lampadine è proporzionale alla potenza dissipata.','<i>P</i> = Δ<i>V</i> · <i>I</i> = <i>R I</i>²'],
+   ['Cortocircuito.','Se i poli di una pila sono collegati da un percorso senza resistenza, la corrente è limitata solo dalla resistenza interna e diventa molto grande.','<i>I</i><sub>cc</sub> = <i>E</i> / <i>r</i>']],
+  now:()=>{const nN=new Set(SOL.els.flatMap(e=>[e.a+'',e.b+''])).size;return`<p>Elementi nel circuito: ${SOL.els.length} (${SOL.els.filter(e=>e.k!=='w').length} componenti e ${SOL.els.filter(e=>e.k==='w').length} fili)</p><p>Potenza erogata dalle pile: <b>${f(SOL.Pt,2)} W</b>; lampadine accese: ${SOL.lit} su ${SOL.nL}</p>${SOL.short?'<p><b>Attenzione: cortocircuito.</b></p>':''}`}}
+};
+
+/* ================= motore comune ================= */
+$('title').textContent=E.title;$('sub').textContent=E.sub;
+const P={};for(const s of E.params)P[s.id]=s.v;if(E.g)P.g=9.81;
+const DEFT={lock:{},ro:true,gr:true,th:false,tb:true,der:true,poe:true,n:5,code:''};
+const KEY=E.id+'.v1';
+let T=structuredClone(DEFT),rows=null;
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){T={...DEFT,...sv.T,lock:{...(sv.T||{}).lock}};for(const k in sv.P||{})if(k in P)P[k]=sv.P[k];rows=sv.rows||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,P,rows}))}catch(e){}};
+const fix=()=>{E.fix&&E.fix(P)};fix();
+
+/* ---------- parametri ---------- */
+$('sliders').innerHTML=E.params.map(s=>`<div class="sl" id="b_${s.id}"><label for="s_${s.id}"><span>${s.lab}</span><output id="o_${s.id}"></output></label>${s.opts?`<select id="s_${s.id}" style="width:100%">${s.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`:`<input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}">`}<div class="lock hidden">Bloccato dal docente</div></div>`).join('');
+$('gBox').classList.toggle('hidden',!E.g);
+if(E.pNote)$('pNote').innerHTML=E.pNote;
+if(E.pre){$('preBox').classList.remove('hidden');$('preL').textContent=E.preL||'Esempi';$('pre').innerHTML=E.pre.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('')}
+function syncInputs(){
+  for(const s of E.params){const el=$('s_'+s.id);el.value=P[s.id];$('o_'+s.id).textContent=s.opts?'':(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'');
+    const lk=!!T.lock[s.id];el.disabled=lk;$('b_'+s.id).classList.toggle('locked',lk);$('b_'+s.id).querySelector('.lock').classList.toggle('hidden',!lk)}
+  $('g').value=String(P.g);$('g').disabled=!!T.lock.g;
+  if(E.pre)for(const b of $('pre').children)b.disabled=Object.keys(E.pre[b.dataset.i][1]).some(k=>T.lock[k]);
+}
+for(const s of E.params)$('s_'+s.id).addEventListener('input',e=>{P[s.id]=+e.target.value;fix();syncInputs();save();reset()});
+$('g').addEventListener('change',e=>{P.g=+e.target.value;fix();syncInputs();save();reset()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(P,E.pre[b.dataset.i][1]);fix();syncInputs();save();reset()});
+
+/* ---------- stato ---------- */
+let S={};
+function reset(){
+  S={t:0,run:false,phase:'pronto',hist:[],pred:null,guess:null,done:null,skip:false,...E.init(P,T)};
+  push();$('poe').classList.add('hidden');$('obs').classList.add('hidden');ui();draw();drawG();
+}
+const push=()=>S.hist.push({t:S.t,...E.sample(S,P)});
+function finish(why){
+  S.phase='fine';S.run=false;S.why=why;
+  const kind=E.poe.kind(S,P);
+  S.done={...E.record(S,P),kind,pred:S.pred?(S.pred===kind?'Corretta':'Da rivedere'):'—',added:false};
+  push();ui();if(S.pred)showObs();
+}
+
+/* ---------- comandi ---------- */
+const SPD=[1,2,.5,.25],SPL=['1×','2×','½×','¼×'];let spd=0;
+$('slow').addEventListener('click',()=>{spd=(spd+1)%SPD.length;$('slow').textContent='Velocità '+SPL[spd]});
+function play(){
+  if(S.run){S.run=false;ui();return}
+  if(S.phase==='fine')reset();
+  if(T.poe&&S.t===0&&!S.pred&&!S.skip){showPoe();return}
+  S.run=true;S.phase='moto';last=null;ui();
+}
+$('play').addEventListener('click',play);$('reset').addEventListener('click',reset);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||!$('teach').classList.contains('hidden'))return;
+  if(e.code==='Space'){e.preventDefault();play()}
+  if(e.key==='r'||e.key==='R')reset();
+});
+$('fsBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('fsBtn').textContent='Non disponibile qui'}});
+const chips={};for(const c of E.chips)chips[c[0]]=c[2];
+$('chips').innerHTML=E.chips.map(c=>`<button class="chip" type="button" data-c="${c[0]}" aria-pressed="${c[2]}">${c[1]}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;chips[k]=!chips[k];b.setAttribute('aria-pressed',chips[k]);draw()});
+
+/* ---------- prevedi, osserva, spiega ---------- */
+const OPTL=Object.fromEntries(E.poe.opts);
+$('poeQ').textContent=E.poe.q;$('explQ').textContent=E.poe.why;$('hint').textContent=E.poe.hint;
+$('opts').innerHTML=E.poe.opts.map(o=>`<button type="button" data-k="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+if(E.poe.guess){$('guessL').textContent=E.poe.guess[0];$('guessU').textContent=E.poe.guess[1]}else $('guessBox').classList.add('hidden');
+let choice=null;
+function showPoe(){
+  choice=null;$('guessT').value='';$('poeGo').disabled=true;
+  for(const b of $('opts').children)b.setAttribute('aria-pressed','false');
+  $('poeSet').textContent=E.params.map(s=>s.sym+' = '+(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'')).join(', ')+(E.g?', g = '+f(P.g)+' m/s²':'');
+  $('poe').classList.remove('hidden');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;choice=b.dataset.k;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});
+$('poeGo').addEventListener('click',()=>{S.pred=choice;const g=parseFloat(String($('guessT').value).replace(',','.'));S.guess=Number.isFinite(g)?g:null;$('poe').classList.add('hidden');S.run=true;S.phase='moto';last=null;ui()});
+$('poeSkip').addEventListener('click',()=>{$('poe').classList.add('hidden');S.skip=true;play()});
+function showObs(){
+  const d=S.done,ok=d.pred==='Corretta';
+  let h=`<p>La tua previsione: <b>${OPTL[S.pred]}</b></p><p>Cosa è successo: <b>${OPTL[d.kind]}</b></p><p><b class="${ok?'ok':'no'}">${ok?'Previsione corretta':'Previsione da rivedere'}</b></p>`;
+  if(S.guess!=null&&E.poe.guess){const m=E.poe.meas(S,P);h+=Number.isFinite(m)?`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, il valore misurato è <b>${f(m,2)} ${E.poe.guess[1]}</b>.</p>`:`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, ma in questa prova non c’è un valore da confrontare.</p>`}
+  $('obsRes').innerHTML=h;$('expl').value='';$('obs').classList.remove('hidden');
+}
+$('obsClose').addEventListener('click',()=>$('obs').classList.add('hidden'));
+$('obsAdd').addEventListener('click',()=>{addRow();$('obs').classList.add('hidden')});
+
+/* ---------- interfaccia ---------- */
+function ui(){
+  $('play').textContent=S.run?'Pausa':(S.t>0&&S.phase==='moto'?'Riprendi':'Avvia');
+  $('status').textContent=S.phase==='pronto'?'Pronto':S.phase==='moto'?(S.run?'In movimento':'In pausa'):E.status(S,P);
+  $('addRow').disabled=!(S.done&&!S.done.added);
+  readouts();
+  const th=E.theory(P,T);$('thBox').innerHTML='<p><b>Valori teorici attesi</b></p>'+th.html;
+  $('roCard').classList.toggle('hidden',!T.ro&&!T.th);
+  $('ro').classList.toggle('hidden',!T.ro);$('roCard').querySelector('h2').classList.toggle('hidden',!T.ro);
+  $('thBox').classList.toggle('hidden',!T.th);
+  $('gCard').classList.toggle('hidden',!T.gr);
+  $('tblCard').classList.toggle('hidden',!T.tb);
+  $('derCard').classList.toggle('hidden',!T.der);$('derNow').innerHTML=E.der.now(P,th);
+}
+function readouts(){$('ro').innerHTML=E.ro(S,P).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b> ${r[2]}</div>`).join('')}
+
+/* ---------- derivazione ---------- */
+$('derIntro').innerHTML=E.der.intro;
+if(E.derT){$('derCard').querySelector('h2').textContent=E.derT;$('tDer').parentNode.lastChild.textContent=' Procedimento: '+E.derT.toLowerCase()}
+if(E.setup)E.setup();
+$('derOl').innerHTML=E.der.steps.map(s=>`<li><p><b>${s[0]}</b> ${s[1]}</p><div class="fx">${s[3]?`<span class="box">${s[2]}</span>`:s[2]}</div></li>`).join('')+`<li class="now"><p><b>Con i valori impostati adesso</b></p><div id="derNow"></div></li>`;
+
+/* ---------- colori ---------- */
+let C={},cdirty=true;const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function cols(){if(!cdirty)return C;for(const n of['bg','ink','mute','stage','wood','wood2','ground','acc','accd','fp','fn','ff','fk','grid','rule','panel','band']){probe.style.color=`var(--${n})`;C[n]=getComputedStyle(probe).color}cdirty=false;return C}
+new MutationObserver(()=>{cdirty=true;draw();drawG();drawR()}).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cdirty=true;draw();drawG();drawR()});
+function fit(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x,W:r.width,H:r.height}}
+function arrow(x,x1,y1,x2,y2,col,lab,dash,lw){
+  const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||(dash?2.5:4);x.setLineDash(dash?[7,5]:[]);
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hl=Math.min(14,L*.5);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.closePath();x.fill();
+  if(lab){x.font='600 16px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const lx=x2+ux*16,ly=y2+uy*16;x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(lab,lx,ly);x.fillText(lab,lx,ly)}
+  x.restore();
+}
+function label(x,txt,px,py,al='center',col,size=15,w=500){x.save();x.font=`${w} ${size}px Lexend, system-ui, sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(txt,px,py);x.fillStyle=col||C.ink;x.fillText(txt,px,py);x.restore()}
+function draw(){const {x,W,H}=fit($('sim'));cols();x.fillStyle=C.stage;x.fillRect(0,0,W,H);E.draw({x,W,H,C,arrow,label,chips},S,P)}
+
+/* ---------- grafici ---------- */
+let gTab=0;
+$('tabs').innerHTML=E.graphs.map((g,i)=>`<button type="button" role="tab" data-g="${i}" aria-selected="${i===0}">${g.lab}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gTab=+b.dataset.g;for(const o of $('tabs').children)o.setAttribute('aria-selected',o===b);drawG()});
+const nice=s=>{const p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+const dec=s=>s<.01?3:s<.1?2:s<1?1:0;
+function axes(x,W,H,x0,xm,ym,xl,yl,y0=0){
+  const l=62,r=16,t=14,b=40,pw=W-l-r,ph=H-t-b;
+  const X=v=>l+(v-x0)/(xm-x0)*pw,Y=v=>t+ph-(v-y0)/(ym-y0)*ph;
+  x.strokeStyle=C.grid;x.lineWidth=1;x.fillStyle=C.mute;x.font='13px Lexend, system-ui, sans-serif';
+  const xs=nice((xm-x0)/5),ys=nice((ym-y0)/4);
+  x.textAlign='center';x.textBaseline='top';
+  for(let i=Math.ceil(x0/xs-1e-9),v=i*xs;v<=xm+1e-9;v=++i*xs){x.strokeStyle=Math.abs(v)<1e-12&&x0<0?C.mute:C.grid;x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),t+ph);x.stroke();x.fillText(f(v||0,dec(xs)),X(v),t+ph+5)}
+  x.textAlign='right';x.textBaseline='middle';
+  for(let i=Math.ceil(y0/ys-1e-9),v=i*ys;v<=ym+1e-9;v=++i*ys){x.strokeStyle=Math.abs(v)<1e-12&&y0<0?C.mute:C.grid;x.beginPath();x.moveTo(l,Y(v));x.lineTo(l+pw,Y(v));x.stroke();x.fillText(f(v||0,dec(ys)),l-6,Y(v))}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+ph);x.lineTo(l+pw,t+ph);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='right';x.textBaseline='bottom';x.fillText(xl,l+pw,H-2);
+  x.save();x.translate(14,t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+  return{X,Y,l,t,pw,ph};
+}
+function line(x,pts,col,w=3,dash){if(!pts.length)return;x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([])}
+function drawG(){
+  if(!T.gr)return;
+  const {x,W,H}=fit($('graph'));cols();x.clearRect(0,0,W,H);
+  const g=E.graphs[gTab],h=S.hist,th=E.theory(P,T);
+  const gx=g.x,xv=p=>gx?p[gx[0]]:p.t;let tm=gx?Math.max(1e-9,(gx[2]?gx[2](P,th):0),...h.map(xv).filter(Number.isFinite)):Math.max(1,(th.tEnd||2)*1.04,S.t);if(gx)tm*=1.04;let x0=0;if(gx&&gx[3]){x0=Math.min(gx[3](P,th),...h.map(xv).filter(Number.isFinite))*1.04}
+  let lo=0,hi=0;
+  if(g.range){[lo,hi]=g.range(P,th)}
+  for(const s of g.s)for(const p of h){const v=p[s[0]];if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  if(g.ref)for(const r of g.ref){const v=r[0](P);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(hi-lo<1e-9)hi=lo+1;const pad=(hi-lo)*.08;if(lo<0)lo-=pad;hi+=pad;
+  const a=axes(x,W,H,x0,tm,hi,gx?gx[1]:'tempo t (s)',g.yl,lo);
+  if(g.ref)for(const r of g.ref){const v=r[0](P);line(x,[[a.X(x0),a.Y(v)],[a.X(tm),a.Y(v)]],C[r[2]],2,[6,5]);x.fillStyle=C[r[2]];x.font='600 13px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='bottom';x.fillText(r[1],a.l+6,a.Y(v)-3)}
+  for(const s of g.s)line(x,h.map(p=>[a.X(xv(p)),a.Y(p[s[0]])]),C[s[2]],s[3]||3,s[4]);
+  if(g.s.length>1&&h.length){const lp=h[h.length-1];
+    const labs=g.s.map(s=>({y:a.Y(lp[s[0]]),c:C[s[2]],n:s[1]})).sort((p,q)=>p.y-q.y);
+    for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    const lx=Math.min(a.X(xv(lp)),a.l+a.pw-120);
+    for(const L of labs){x.fillStyle=L.c;x.font='600 14px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(L.n,lx+6,L.y)}}
+}
+
+/* ---------- tabella e regressione ---------- */
+$('thead').innerHTML='<th>N.</th>'+E.cols.map(c=>`<th>${c[1]}</th>`).join('')+'<th>Previsione</th><th></th>';
+const RV=E.reg;
+$('rx').innerHTML=RV.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('ry').innerHTML=$('rx').innerHTML;$('rx').value=E.regDef[0];$('ry').value=E.regDef[1];
+$('rx').addEventListener('change',drawR);$('ry').addEventListener('change',drawR);
+const val=(r,k)=>{const d=RV.find(c=>c[0]===k);return d&&d[2]?d[2](r):r[k]};
+if(!rows)rows=E.examples().map(r=>({...r,pred:'—',ex:true}));
+function addRow(){if(!S.done||S.done.added)return;const {added,kind,...r}=S.done;rows.push(r);S.done.added=true;save();renderT();ui()}
+$('addRow').addEventListener('click',addRow);
+$('clear').addEventListener('click',()=>{rows=[];save();renderT()});
+const cell=(r,c)=>typeof r[c[0]]==='string'?r[c[0]]:c[3]?fs(r[c[0]],c[2]):f(r[c[0]],c[2]);
+$('copy').addEventListener('click',async()=>{
+  const tx=[['N.',...E.cols.map(c=>c[1]),'Previsione'].join('\t'),...rows.map((r,i)=>[i+1,...E.cols.map(c=>cell(r,c)),r.pred].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copy').textContent='Copiata'}catch(e){$('copy').textContent='Copia non riuscita'}
+  setTimeout(()=>$('copy').textContent='Copia per Excel',1800)});
+function renderT(){
+  const tb=$('tbl').tBodies[0],n=E.cols.length+3;
+  tb.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td>${E.cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td>${r.pred}</td><td><button type="button" data-i="${i}" aria-label="Elimina riga ${i+1}">×</button></td></tr>`).join(''):`<tr><td colspan="${n}" style="text-align:center;color:var(--mute);padding:18px">Nessuna misura. Avvia una prova e premi “Registra l'ultima prova”.</td></tr>`;
+  $('exNote').classList.toggle('hidden',!rows.some(r=>r.ex));
+  drawR();
+}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;rows.splice(+b.dataset.i,1);save();renderT()});
+function drawR(){
+  if(!T.tb)return;
+  const {x,W,H}=fit($('reg'));cols();x.clearRect(0,0,W,H);
+  const kx=$('rx').value,ky=$('ry').value,nx=$('rx').selectedOptions[0].textContent,ny=$('ry').selectedOptions[0].textContent;
+  const used=rows.filter(r=>Number.isFinite(val(r,kx))&&Number.isFinite(val(r,ky)));
+  const pts=used.map(r=>[val(r,kx),val(r,ky)]);
+  let xn=Math.min(...pts.map(p=>p[0]),0),xm=Math.max(...pts.map(p=>p[0]),0),ym=Math.max(...pts.map(p=>p[1]),0),yn=Math.min(...pts.map(p=>p[1]),0);
+  xm=xm>0?xm*1.1:(xn<0?0:1);xn=xn<0?xn*1.1:0;ym=ym>0?ym*1.1:(yn<0?0:1);yn=yn<0?yn*1.1:0;
+  const a=axes(x,W,H,xn,xm,ym,nx,ny,yn);
+  let eq='',note='';
+  if(pts.length>=2){
+    const n=pts.length,sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),syy=pts.reduce((s,p)=>s+p[1]*p[1],0);
+    const den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-12){const m=(n*sxy-sx*sy)/den,q=(sy-m*sx)/n;
+      const r2den=den*(n*syy-sy*sy),r2=r2den>1e-12?((n*sxy-sx*sy)**2)/r2den:1;
+      x.save();x.beginPath();x.rect(a.l,a.t,a.pw,a.ph);x.clip();line(x,[[a.X(xn),a.Y(m*xn+q)],[a.X(xm),a.Y(m*xm+q)]],C.fn,2.5);x.restore();
+      eq=`y = ${f(m,3)} · x ${q<0?'−':'+'} ${f(Math.abs(q),3)}`;note=`Pendenza ${f(m,3)}, intercetta ${f(q,3)}, R² = ${f(r2,3)}`;
+      const extra=E.regNote&&E.regNote(kx,ky,m,q,used);if(extra)note+='. '+extra}
+    else note='Servono almeno due valori di X diversi.';
+  } else note='Servono almeno due misure per tracciare la retta.';
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;
+  for(const p of pts){x.beginPath();x.arc(a.X(p[0]),a.Y(p[1]),6,0,7);x.fill();x.stroke()}
+  $('eq').textContent=eq;$('eqNote').textContent=note;
+}
+
+/* ---------- modalità docente ---------- */
+const LK=[...E.params.map(s=>[s.id,s.lab]),...(E.g?[['g','Gravità']]:[])];
+$('locks').innerHTML=LK.map(l=>`<label class="chk"><input type="checkbox" data-k="${l[0]}"> ${l[1]}</label>`).join('');
+$('tNBox').classList.toggle('hidden',!E.osc);
+const TB={tRo:'ro',tGr:'gr',tTh:'th',tTb:'tb',tDer:'der',tPoe:'poe'};
+function openTeach(){
+  for(const c of $('locks').querySelectorAll('input'))c.checked=!T.lock[c.dataset.k];
+  for(const id in TB)$(id).checked=!!T[TB[id]];
+  $('tN').value=String(T.n);$('tCode').value=T.code||'';$('teach').classList.remove('hidden');
+}
+$('teachBtn').addEventListener('click',()=>{if(T.code){$('codeIn').value='';$('codeErr').textContent='';$('codeDlg').classList.remove('hidden');$('codeIn').focus()}else openTeach()});
+$('codeOk').addEventListener('click',()=>{if($('codeIn').value===T.code){$('codeDlg').classList.add('hidden');openTeach()}else $('codeErr').textContent='Codice errato.'});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeOk').click()});
+$('codeNo').addEventListener('click',()=>$('codeDlg').classList.add('hidden'));
+function applyT(){
+  for(const c of $('locks').querySelectorAll('input'))T.lock[c.dataset.k]=!c.checked;
+  for(const id in TB)T[TB[id]]=$(id).checked;
+  const n=+$('tN').value,ch=n!==T.n;T.n=n;
+  T.code=$('tCode').value.trim();save();syncInputs();if(ch&&!S.run)reset();ui();drawG();renderT();
+}
+$('teach').addEventListener('change',applyT);
+$('tDone').addEventListener('click',()=>{applyT();$('teach').classList.add('hidden')});
+$('tReset').addEventListener('click',()=>{T=structuredClone(DEFT);openTeach();save();syncInputs();ui();drawG();renderT()});
+
+/* ---------- ciclo ---------- */
+let last=null;const HS=E.h||.001;
+function frame(ts){
+  if(S.run){
+    const dt=last==null?0:Math.min(.05,(ts-last)/1000)*SPD[spd];
+    let n=Math.ceil(dt/HS);const h=dt/Math.max(1,n);
+    while(n-->0&&S.run){const r=E.step(S,P,h,T);S.t+=h;if(r){finish(r);break}}
+    if(S.run){push();readouts()}
+    draw();drawG();
+  }
+  last=ts;requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{draw();drawG();drawR()});
+ro.observe($('stage'));ro.observe($('graph'));ro.observe($('reg'));
+document.fonts?.ready.then(()=>{draw();drawG();drawR()});
+syncInputs();reset();renderT();requestAnimationFrame(frame);
+
+
+}
+</script>
+</body>
+</html>

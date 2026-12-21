@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baricentro e stabilità</title>
+<meta name="claude:search" content="Simulazione interattiva sul baricentro e sull'equilibrio dei corpi appoggiati e sospesi, pensata per la classe e la LIM. Tre esperimenti: un blocco su un piano che si inclina (si ribalta o scivola?), una torre di mattoni sporgenti e una sagoma appesa con il filo a piombo per trovare il baricentro. Include la derivazione commentata delle condizioni di stabilità, una fase prevedi-osserva-spiega, una tabella dati con regressione e una modalità docente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--bandink:#ffffff;
+--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--wood2:light-dark(#b88d4f,#6b5130);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--accd:light-dark(#d94c10,#ff8a55);
+--fp:light-dark(#d7263d,#ff5c70);--fn:light-dark(#1769c2,#5aa7ff);--ff:light-dark(#7b3fe4,#b28bff);--fk:light-dark(#2e8b57,#52c98a);
+--grid:light-dark(#e3e8ec,#24323e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:var(--bandink);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
+.top p{margin:2px 0 0;opacity:.8;font-size:15px}
+.top .sp{flex:1}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template-columns:330px minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:clamp(300px,56vh,600px)}
+#sim{display:block;width:100%;height:100%}
+.badge{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chips{position:absolute;right:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:2px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.big{min-height:60px;min-width:120px;border-radius:14px;border:0;font-size:20px;font-weight:600;padding:8px 22px;background:var(--panel);color:var(--ink);border:2px solid var(--rule)}
+.big.go{background:var(--acc);color:#1a0d05;border-color:var(--acc);min-width:170px}
+.big:hover{filter:brightness(1.05)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.params{background:var(--panel);border-radius:16px;padding:16px}
+.params h2,.card h2{font-size:19px;margin:0 0 10px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:32px;accent-color:var(--acc)}
+.sl .lock{font-size:13px;color:var(--mute)}
+.sl.locked label{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.inp{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 10px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.pre button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.out{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.out{grid-template-columns:minmax(0,1fr) 330px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#graph,#reg{width:100%;height:260px;display:block}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro div{border-bottom:1px solid var(--rule);padding-bottom:6px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.th{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}
+.th p{margin:2px 0}
+.hidden{display:none!important}
+.tbl{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:18px}
+.regbox{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.regbox{grid-template-columns:300px minmax(0,1fr)}}
+.eq{font-size:20px;font-weight:600;margin:10px 0 4px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 14px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ov{position:absolute;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ov .box{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:100%;overflow:auto}
+.ov h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;border:2px solid var(--rule);background:var(--panel);border-radius:12px;min-height:46px;padding:6px 14px;font-size:17px}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:600}
+.res{border-radius:12px;padding:10px 12px;background:var(--panel);margin:10px 0}
+.res b.ok{color:var(--fk)}.res b.no{color:var(--fp)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);padding:8px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:10;overflow:auto}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;width:100%}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal h3{font-size:16px;margin:16px 0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.der{margin-top:16px}
+.der summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.der summary::-webkit-details-marker{display:none}
+.der summary h2{margin:0}
+.der summary span{font-size:15px;color:var(--mute)}
+.der details[open] summary span .op{display:none}.der details:not([open]) summary span .cl{display:none}
+.der ol{list-style:none;counter-reset:st;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.der li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.der li::before{content:counter(st);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.der li p{margin:0}
+.der .fx{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;overflow-x:auto;padding:4px 0;font-family:"Cambria Math","STIX Two Math",Lexend,serif}
+.der .fx i{font-style:italic;font-weight:500}
+.der .box{border:2px solid var(--acc);border-radius:10px;padding:2px 10px;display:inline-block}
+.der .v{position:relative;display:inline-block}.der .v::before{content:"→";position:absolute;top:-.62em;left:0;right:0;text-align:center;font-size:.72em;line-height:1}
+.der li.now{border:2px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#graph{height:300px}
+#status{top:auto;bottom:12px;max-width:calc(100% - 28px)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div><a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="sp"></div>
+  <button class="ghost" id="fsBtn" type="button">Schermo intero</button>
+  <button class="ghost" id="teachBtn" type="button">Modalità docente</button>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <aside class="params">
+      <h2>Parametri</h2>
+      <div id="sliders"></div>
+      <div class="sl hidden" id="gBox">
+        <label for="g">Gravità g</label>
+        <select id="g" style="width:100%">
+          <option value="9.81">Terra · 9,81 m/s²</option>
+          <option value="1.62">Luna · 1,62 m/s²</option>
+          <option value="3.71">Marte · 3,71 m/s²</option>
+          <option value="24.79">Giove · 24,79 m/s²</option>
+        </select>
+      </div>
+      <div id="preBox" class="hidden">
+        <span style="font-size:15px" id="preL">Esempi</span>
+        <div class="pre" id="pre"></div>
+      </div>
+      <p class="note" id="pNote"></p>
+    </aside>
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sim" aria-label="Animazione dell'esperimento"></canvas>
+        <div class="badge" id="status">Pronto</div>
+        <div class="chips" id="chips"></div>
+        <div class="ov hidden" id="poe">
+          <div class="box">
+            <h3 id="poeQ"></h3>
+            <p class="note" id="poeSet"></p>
+            <div class="opts" id="opts"></div>
+            <div id="guessBox"><label for="guessT" id="guessL"></label>
+            <div class="row" style="margin:6px 0 14px"><input class="inp" id="guessT" type="number" step="0.1" inputmode="decimal" style="width:120px"> <span id="guessU"></span></div></div>
+            <div class="row"><button class="btn pri" id="poeGo" type="button" disabled>Conferma e avvia</button><button class="btn" id="poeSkip" type="button">Salta la previsione</button></div>
+          </div>
+        </div>
+        <div class="ov hidden" id="obs">
+          <div class="box">
+            <h3>Osserva e spiega</h3>
+            <div class="res" id="obsRes"></div>
+            <label for="expl"><b>Spiega:</b> <span id="explQ"></span></label>
+            <p class="note" id="hint"></p>
+            <textarea id="expl" placeholder="Scrivi qui la tua spiegazione…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="obsAdd" type="button">Registra nella tabella</button><button class="btn" id="obsClose" type="button">Chiudi</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button class="big go" id="play" type="button">Avvia</button>
+        <button class="big" id="reset" type="button">Reset</button>
+        <button class="big" id="slow" type="button">Velocità 1×</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="out">
+    <div class="card" id="gCard">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <canvas id="graph" aria-label="Grafico in tempo reale"></canvas>
+    </div>
+    <div class="card" id="roCard">
+      <h2>Misure in tempo reale</h2>
+      <div class="ro" id="ro"></div>
+      <div class="th" id="thBox"></div>
+    </div>
+  </section>
+
+  <section class="card der" id="derCard"><details open>
+    <summary><h2>Come si ricava l’equazione del moto</h2><span><span class="op">Apri</span><span class="cl">Chiudi</span></span></summary>
+    <p class="note" id="derIntro"></p>
+    <ol id="derOl"></ol>
+  </details></section>
+
+  <section class="card tbl" id="tblCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tabella dati</h2>
+      <div class="row">
+        <button class="btn pri" id="addRow" type="button" disabled>Registra l'ultima prova</button>
+        <button class="btn" id="copy" type="button">Copia per Excel</button>
+        <button class="btn" id="clear" type="button">Svuota tabella</button>
+      </div>
+    </div>
+    <p class="note" id="exNote">Le prime righe sono dati di esempio: usa “Svuota tabella” per iniziare con la classe.</p>
+    <div class="scroll" style="margin-top:8px">
+      <table class="stack" id="tbl"><thead><tr id="thead"></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="regbox">
+      <div>
+        <h2>Grafico e retta di regressione</h2>
+        <label for="rx">Asse X</label><select id="rx" style="width:100%;margin-bottom:8px"></select>
+        <label for="ry">Asse Y</label><select id="ry" style="width:100%"></select>
+        <p class="eq" id="eq"></p>
+        <p class="note" id="eqNote"></p>
+      </div>
+      <canvas id="reg" aria-label="Grafico dei dati con retta di regressione"></canvas>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="codeDlg">
+  <div class="box">
+    <h2>Codice docente</h2>
+    <p>Inserisci il codice per aprire la modalità docente.</p>
+    <div class="row"><input class="inp" id="codeIn" type="password" inputmode="numeric" autocomplete="off"><button class="btn pri" id="codeOk" type="button">Apri</button><button class="btn" id="codeNo" type="button">Annulla</button></div>
+    <p class="note" id="codeErr"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="teach">
+  <div class="box">
+    <h2>Modalità docente</h2>
+    <p class="note">Scegli cosa possono fare e vedere gli studenti. Le impostazioni restano salvate su questo browser.</p>
+    <h3>Parametri modificabili dagli studenti</h3>
+    <div class="locks" id="locks"></div>
+    <h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="tRo"> Misure in tempo reale</label>
+    <label class="chk"><input type="checkbox" id="tGr"> Grafici</label>
+    <label class="chk"><input type="checkbox" id="tTh"> Valori teorici attesi</label>
+    <label class="chk"><input type="checkbox" id="tTb"> Tabella dati</label>
+    <label class="chk"><input type="checkbox" id="tDer"> Procedimento per ricavare l’equazione del moto</label>
+    <h3>Didattica</h3>
+    <label class="chk"><input type="checkbox" id="tPoe"> Chiedi una previsione prima di ogni avvio</label>
+    <div id="tNBox" class="hidden"><label for="tN" style="display:block;margin-top:6px">Oscillazioni da cronometrare in ogni prova</label>
+    <select id="tN" style="margin-top:4px"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></div>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <p class="note">Se imposti un codice, servirà per riaprire questo pannello.</p>
+    <input class="inp" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nessun codice">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tDone" type="button">Fatto</button><button class="btn" id="tReset" type="button">Ripristina impostazioni</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fs=(x,d=2)=>Number.isFinite(x)?(x>0?'+':x<0?'−':'')+f(Math.abs(x),d):'—';
+const RAD=Math.PI/180;
+const V=s=>`<span class="v">${s}</span>`; // vettore con freccia
+/* ---- aiuti per cinematica e statica (META "inc":["kin"]) ---- */
+// righello orizzontale: X(v) da metri a pixel, valori da a a b
+function kRuler(G,X,y,a,b,u='m',col){const {x,C}=G,st=nice((b-a)/8),dd=st<1?1:0;x.save();x.strokeStyle=col||C.ink;x.fillStyle=col||C.ink;x.lineWidth=1.5;x.font='13px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='top';
+ x.beginPath();x.moveTo(X(a),y);x.lineTo(X(b),y);x.stroke();
+ for(let i=Math.ceil(a/st-1e-9);i*st<=b+1e-9;i++){const v=i*st+0;x.beginPath();x.moveTo(X(v),y);x.lineTo(X(v),y+8);x.stroke();x.fillText(f(v,dd)+(Math.abs(v)<1e-9?' '+u:''),X(v),y+10)}x.restore()}
+// righello verticale: Y(v) da metri a pixel
+function kRulerV(G,Y,xp,a,b,u='m'){const {x,C}=G,st=nice((b-a)/6),dd=st<1?1:0;x.save();x.strokeStyle=C.ink;x.fillStyle=C.ink;x.lineWidth=1.5;x.font='13px Lexend, system-ui, sans-serif';x.textAlign='right';x.textBaseline='middle';
+ x.beginPath();x.moveTo(xp,Y(a));x.lineTo(xp,Y(b));x.stroke();
+ for(let i=Math.ceil(a/st-1e-9);i*st<=b+1e-9;i++){const v=i*st+0;x.beginPath();x.moveTo(xp,Y(v));x.lineTo(xp-8,Y(v));x.stroke();x.fillText(f(v,dd)+(Math.abs(v)<1e-9?' '+u:''),xp-11,Y(v))}x.restore()}
+// automobile vista di lato, centrata in (px,py) = punto medio delle ruote a terra
+function kCar(G,px,py,col,dir,lab,w=58){const {x,C,label}=G,h=w*.3;x.save();x.translate(px,py);if(dir<0)x.scale(-1,1);
+ x.fillStyle=col;x.beginPath();x.moveTo(-w/2,-h*.35);x.lineTo(-w/2,-h);x.lineTo(-w*.22,-h);x.lineTo(-w*.1,-h*1.65);x.lineTo(w*.2,-h*1.65);x.lineTo(w*.32,-h);x.lineTo(w/2,-h*.85);x.lineTo(w/2,-h*.35);x.closePath();x.fill();
+ x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.moveTo(-w*.06,-h*1.5);x.lineTo(w*.17,-h*1.5);x.lineTo(w*.26,-h*1.05);x.lineTo(-w*.14,-h*1.05);x.closePath();x.fill();
+ x.fillStyle='#1d252c';for(const s of[-.3,.3]){x.beginPath();x.arc(s*w,-h*.32,h*.36,0,7);x.fill()}x.restore();
+ if(lab)label(x,lab,px,py-h*1.65-11,'center',col,14,700)}
+// stroboscopio: un segno ogni dt secondi lungo la storia
+function kStrobo(G,hist,dt,pos,col,r=5){const {x}=G;let nx=0;x.save();x.fillStyle=col;x.globalAlpha=.55;
+ for(const p of hist){if(!Number.isFinite(p.t))continue;if(p.t>=nx-1e-9){const q=pos(p);if(q){x.beginPath();x.arc(q[0],q[1],r,0,7);x.fill()}nx=Math.floor(p.t/dt+1e-6)*dt+dt}}x.restore()}
+// tratteggio di un muro o di un soffitto
+function kHatch(G,x0,y0,x1,y1){const {x,C}=G;x.save();x.fillStyle=C.mute;x.globalAlpha=.25;x.fillRect(x0,y0,x1-x0,y1-y0);x.globalAlpha=1;x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();
+ for(let s=-(y1-y0);s<x1-x0;s+=10){x.moveTo(x0+s,y1);x.lineTo(x0+s+(y1-y0),y0)}x.stroke();x.restore()}
+// massa a blocco con etichetta
+function kMass(G,px,py,sz,txt,col){const {x,C}=G;x.save();x.fillStyle=col||C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(px-sz/2,py,sz,sz);x.strokeRect(px-sz/2,py,sz,sz);
+ if(txt){x.fillStyle='#1a0d05';x.font=`600 ${Math.max(11,Math.min(16,sz*.3))}px Lexend, system-ui, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,px,py+sz/2)}x.restore()}
+// dinamometro sul segmento (x1,y1)-(x2,y2): cilindretto con la lettura in N
+function kDyn(G,x1,y1,x2,y2,F,d=1){const {x,C,label}=G,L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const ux=(x2-x1)/L,uy=(y2-y1)/L,mx=(x1+x2)/2,my=(y1+y2)/2,len=Math.min(54,L*.5);
+ x.save();x.translate(mx,my);x.rotate(Math.atan2(uy,ux));x.fillStyle='#e8eef3';x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(-len/2,-7,len,14);x.strokeRect(-len/2,-7,len,14);
+ x.strokeStyle=C.fp;x.lineWidth=2;x.beginPath();x.moveTo(-len/2+4,0);x.lineTo(len/2-4,0);x.stroke();x.restore();
+ label(x,f(F,d)+' N',mx-uy*20,my+ux*20,'center',C.fp,14,700)}
+// omino stilizzato con i piedi in (px,py), altezza hh
+function kMan(G,px,py,hh,col,ph=0){const {x,C}=G;x.save();x.strokeStyle=col||C.ink;x.fillStyle=col||C.ink;x.lineWidth=Math.max(2.5,hh*.06);x.lineCap='round';
+ const hip=py-hh*.47,sh=py-hh*.78,sw=Math.sin(ph)*hh*.16;
+ x.beginPath();x.arc(px,py-hh*.9,hh*.1,0,7);x.fill();
+ x.beginPath();x.moveTo(px,sh);x.lineTo(px,hip);x.moveTo(px,hip);x.lineTo(px+sw,py);x.moveTo(px,hip);x.lineTo(px-sw,py);x.moveTo(px,sh+hh*.04);x.lineTo(px-sw*.8,hip+hh*.05);x.moveTo(px,sh+hh*.04);x.lineTo(px+sw*.8,hip+hh*.05);x.stroke();x.restore()}
+// arco di angolo con etichetta
+function kAng(G,cx,cy,r,a0,a1,txt,col){const {x,C,label}=G;x.save();x.strokeStyle=col||C.ink;x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,Math.min(a0,a1),Math.max(a0,a1));x.stroke();x.restore();
+ const am=(a0+a1)/2;if(txt)label(x,txt,cx+Math.cos(am)*(r+14),cy+Math.sin(am)*(r+14),'center',col||C.ink,14,600)}
+// cronometro digitale
+function kClock(G,t,px,py){const {x,C}=G;x.save();x.fillStyle=C.ink;x.globalAlpha=.88;const w=118,h=34;x.beginPath();x.roundRect(px-w/2,py-h/2,w,h,8);x.fill();x.globalAlpha=1;
+ x.fillStyle='#7dffa8';x.font='600 18px ui-monospace, Menlo, Consolas, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(f(t,2)+' s',px,py+1);x.restore()}
+//META {"title":"Baricentro e stabilità","search":"Simulazione interattiva sul baricentro e sull'equilibrio dei corpi appoggiati e sospesi, pensata per la classe e la LIM. Tre esperimenti: un blocco su un piano che si inclina (si ribalta o scivola?), una torre di mattoni sporgenti e una sagoma appesa con il filo a piombo per trovare il baricentro. Include la derivazione commentata delle condizioni di stabilità, una fase prevedi-osserva-spiega, una tabella dati con regressione e una modalità docente.","inc":["kin"]}
+const BC_MU=1,BCW=3,BCS=['Blocco su un piano che si inclina','Torre di mattoni sporgenti','Sagoma appesa e filo a piombo'];
+const BCF=[{n:'Squadra a L',p:[[0,0],[.4,0],[.4,.1],[.1,.1],[.1,.4],[0,.4]],h:[[.05,.35],[.35,.05],[.05,.05]]},
+ {n:'Triangolo',p:[[0,0],[.45,0],[.1,.35]],h:[[.07,.03],[.38,.025],[.1,.3]]},
+ {n:'Mezzo disco',p:Array.from({length:25},(_,i)=>[.25+.25*Math.cos(Math.PI*i/24),.25*Math.sin(Math.PI*i/24)]),h:[[.03,.015],[.47,.015],[.25,.22]]}];
+const BCL={};
+function bcG(p){let A=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const [x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length],c=x0*y1-x1*y0;A+=c;cx+=(x0+x1)*c;cy+=(y0+y1)*c}A/=2;return[cx/(6*A),cy/(6*A)]}
+function bcEq(P){const F=BCF[P.fig],G=bcG(F.p),h=F.h[P.foro],dx=G[0]-h[0],dy=G[1]-h[1];let e=-Math.PI/2-Math.atan2(dy,dx);while(e>Math.PI)e-=2*Math.PI;while(e<=-Math.PI)e+=2*Math.PI;return{G,h,d:Math.hypot(dx,dy),eq:e}}
+function bcTow(P){const n=P.n,o=[];if(P.tp===0)for(let i=0;i<n;i++)o.push((i+1)*P.sp);else{let r=0;const a=[];for(let i=0;i<n;i++)a.push(.98/(2*(n-i)));for(let i=0;i<n;i++){r+=a[i];o.push(r)}}
+ // o[i] = estremo destro del mattone i (lunghezza 1); supporto del mattone 0: bordo del tavolo in x = 0
+ for(let k=0;k<n;k++){let c=0;for(let i=k;i<n;i++)c+=o[i]-.5;c/=(n-k);const sup=k?o[k-1]:0;if(c>sup+1e-9)return{o,fail:k,piv:sup,top:o[n-1]}}return{o,fail:-1,top:o[n-1]}}
+function bcBlock(P){const tip=Math.atan(P.bw/P.bh)/RAD,sl=Math.atan(BC_MU)/RAD;return{tip,sl,k:tip<sl?'ribalta':'scivola',at:Math.min(tip,sl)}}
+const E={
+ id:'baricentro',title:'Baricentro e stabilità',sub:'Quando un corpo si ribalta? Dove si trova il suo baricentro?',g:true,h:.001,derT:'Come si ricavano le condizioni di equilibrio',
+ params:[
+  {id:'sc',lab:'Esperimento',sym:'esperimento',opts:BCS,v:0},
+  {id:'bw',lab:'Base del blocco b',sym:'b',min:.1,max:.5,step:.02,u:'m',d:2,v:.2},
+  {id:'bh',lab:'Altezza del blocco h',sym:'h',min:.1,max:.8,step:.02,u:'m',d:2,v:.5},
+  {id:'n',lab:'Numero di mattoni',sym:'n',min:2,max:8,step:1,u:'',d:0,v:4},
+  {id:'tp',lab:'Sporgenze',sym:'sporgenze',opts:['Tutte uguali','Armoniche: ½, ¼, ⅙ … dall’alto'],v:0},
+  {id:'sp',lab:'Sporgenza di ogni mattone (frazione della lunghezza)',sym:'s',min:0,max:.5,step:.02,u:'',d:2,v:.16},
+  {id:'fig',lab:'Sagoma',sym:'sagoma',opts:BCF.map(F=>F.n),v:0},
+  {id:'foro',lab:'Foro di sospensione',sym:'foro',opts:['Foro A','Foro B','Foro C'],v:0}],
+ pNote:'Blocco: il piano si alza di 3° al secondo, l’attrito è alto (μₛ = 1). Torre: ogni mattone è lungo 20 cm. Sagoma: appendila da fori diversi; le verticali restano disegnate e si incontrano nel baricentro.',
+ pre:[['Blocco alto e stretto',{sc:0,bw:.12,bh:.6}],['Blocco basso e largo',{sc:0,bw:.4,bh:.2}],['Torre armonica',{sc:1,tp:1,n:6}],['Sagoma a L',{sc:2,fig:0}]],preL:'Esempi',
+ chips:[['G','Baricentro e verticale',true],['F','Forze',false],['R','Misure',true]],
+ init(P){const vis={0:['bw','bh'],1:['n','tp','sp'],2:['fig','foro']};for(const s of E.params)if(s.id!=='sc')$('b_'+s.id).classList.toggle('hidden',!vis[P.sc].includes(s.id));
+  $('b_sp').classList.toggle('hidden',P.sc!==1||P.tp===1);
+  const keys=[['ribalta','scivola'],['sta','cade'],['sotto','resta','sopra']][P.sc];for(const b of $('opts').children)b.hidden=!keys.includes(b.dataset.k);
+  $('poeQ').textContent=['Prevedi: mentre il piano si inclina, il blocco…','Prevedi: la torre di mattoni…','Prevedi: lasciata libera, la sagoma…'][P.sc];
+  return{th:0,ps:0,w:0,s:.55,v:0,ev:null,at:NaN,ph:0}},
+ step(S,P,h){
+  if(P.sc===0){const b=bcBlock(P);
+   if(!S.ev){S.th+=BCW*h;if(S.th>=b.at){S.th=b.at;S.ev=b.k;S.at=S.th;S.t0=S.t}return}
+   if(S.ev==='ribalta'){const th=S.th*RAD,a0=Math.atan2(P.bw,P.bh);S.w+=12*Math.max(.05,Math.sin(S.ps+th-a0+.0001)+.05)*h;S.ps+=S.w*h;if(S.ps>=Math.PI/2+.05)return'ribalta'}
+   else{const th=S.th*RAD;S.v+=P.g*(Math.sin(th)-.8*Math.cos(th))*h;S.s-=S.v*h;if(S.s<=.08){S.s=.08;return'scivola'}}
+   if(S.t-S.t0>4)return S.ev;return}
+  if(P.sc===1){const T=bcTow(P);if(T.fail<0)return S.t>=1.5?'sta':null;S.w+=(9+20*Math.sin(S.ps))*h;S.ps+=S.w*h;if(S.ps>=1.4)return'cade';return}
+  const q=bcEq(P),I=q.d*q.d+.012;S.w+=(-P.g*q.d/I*Math.sin(S.ps-q.eq)-1.6*S.w)*h;S.ps+=S.w*h;
+  if(S.t>1&&Math.abs(S.ps-q.eq)<.004&&Math.abs(S.w)<.01){S.ps=q.eq;const k=P.fig;(BCL[k]=BCL[k]||[]);if(!BCL[k].some(l=>l===P.foro))BCL[k].push(P.foro);return'sotto'}
+  if(S.t>15)return'sotto'},
+ sample:(S,P)=>({an:P.sc===0?S.th:S.ps/RAD,ps:S.ps/RAD}),
+ status:(S,P)=>P.sc===0?(S.why==='ribalta'?`Si è ribaltato a θ = ${f(S.at,1)}°`:`Ha cominciato a scivolare a θ = ${f(S.at,1)}°, senza ribaltarsi`):P.sc===1?(S.why==='sta'?'La torre sta in piedi':'La torre crolla!'):'Ferma: il baricentro è sotto il punto di sospensione',
+ ro:(S,P)=>{if(P.sc===0){const b=bcBlock(P);return[['Angolo del piano θ',f(S.th,1),'°'],['tan θ',f(Math.tan(S.th*RAD),3),''],['Rapporto b/h',f(P.bw/P.bh,3),''],['Angolo di ribaltamento',f(b.tip,1),'°'],['Angolo di scivolamento',f(b.sl,1),'°']]}
+  if(P.sc===1){const T=bcTow(P);return[['Mattoni',f(P.n,0),''],['Sporgenza totale in cima',f(T.top*20,1),'cm'],['Sporgenza totale / lunghezza',f(T.top,2),''],['Livello instabile',T.fail<0?'nessuno':T.fail===0?'sul tavolo':'sopra il mattone '+T.fail,'']]}
+  const q=bcEq(P);return[['Angolo della sagoma',fs(S.ps/RAD,1),'°'],['Angolo di equilibrio',fs(q.eq/RAD,1),'°'],['Distanza foro-baricentro',f(q.d*100,1),'cm'],['Verticali tracciate',f((BCL[P.fig]||[]).length,0),'']]},
+ theory(P){if(P.sc===0){const b=bcBlock(P);return{tEnd:b.at/BCW+2,html:`<p>Si ribalta quando tan θ = b/h ⇒ θ = <b>${f(b.tip,1)}°</b></p><p>Scivola quando tan θ = μₛ ⇒ θ = <b>${f(b.sl,1)}°</b></p><p>Succede prima: <b>${b.k==='ribalta'?'il ribaltamento':'lo scivolamento'}</b>.</p>`}}
+  if(P.sc===1){const T=bcTow(P);return{tEnd:2,html:`<p>Sporgenza in cima: <b>${f(T.top,2)}</b> lunghezze di mattone (${f(T.top*20,1)} cm)</p><p>${T.fail<0?'<b>Stabile</b>: a ogni livello il baricentro dei mattoni sopra cade sul mattone sotto.':`<b>Instabile</b>: il baricentro dei mattoni dal livello ${T.fail+1} in su cade oltre il bordo del supporto.`}</p>${P.tp===0?`<p>Con sporgenze uguali il massimo è s = 1/(n + 1) = <b>${f(1/(P.n+1),3)}</b></p>`:''}`}}
+  const q=bcEq(P);return{tEnd:6,html:`<p>Baricentro (dalla sagoma disegnata): ${f(q.G[0]*100,1)} cm, ${f(q.G[1]*100,1)} cm</p><p>All’equilibrio la sagoma ruota di <b>${fs(q.eq/RAD,1)}°</b>: il baricentro si porta sulla verticale sotto il foro.</p>`}},
+ graphs:[{lab:'Angolo',yl:'angolo (°)',s:[['an','angolo','ff']]}],
+ draw(G,S,P){
+  const {x,W,H,C,arrow,label,chips}=G;
+  if(P.sc===0){const th=S.th*RAD,c=Math.cos(th),sn=Math.sin(th),gy=H-60,L=1.2,sc=Math.min((W-140)/L,(gy-60)/(L*.87)),hx=70;
+   x.fillStyle=C.ground;x.fillRect(0,gy,W,H-gy);const ex=hx+L*sc*c,ey=gy-L*sc*sn;x.fillStyle=C.wood;x.beginPath();x.moveTo(hx,gy);x.lineTo(ex,ey);x.lineTo(ex,gy);x.closePath();x.fill();x.fillStyle=C.mute;x.fillRect(ex-6,ey,12,gy-ey);
+   x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.moveTo(hx,gy);x.lineTo(ex,ey);x.stroke();
+   if(chips.R){kAng(G,hx,gy,60,-th,0,'',C.ink);label(x,`θ = ${f(S.th,1)}°`,hx+150,gy-14,'left',C.ink,15,700)}
+   // spigolo a valle del blocco
+   const cxp=hx+(S.s-P.bw/2)*sc*c,cyp=gy-(S.s-P.bw/2)*sc*sn;x.save();x.translate(cxp,cyp);x.rotate(-th-S.ps);
+   const bw=P.bw*sc,bh=P.bh*sc;x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(0,-bh,bw,bh);x.strokeRect(0,-bh,bw,bh);
+   const gxl=bw/2,gyl=-bh/2,m=x.getTransform();x.restore();
+   const dp=devicePixelRatio||1,Gx=(m.a*gxl+m.c*gyl+m.e)/dp,Gy=(m.b*gxl+m.d*gyl+m.f)/dp;
+   if(chips.G){x.fillStyle=C.ink;x.beginPath();x.arc(Gx,Gy,6,0,7);x.fill();label(x,'G',Gx+14,Gy-10,'center',C.ink,14,700);x.save();x.strokeStyle=C.fp;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(Gx,Gy);x.lineTo(Gx,gy);x.stroke();x.restore();
+    const inside=Gx>=cxp-1;x.strokeStyle=inside?C.fk:C.fp;x.lineWidth=5;x.beginPath();x.moveTo(cxp,cyp);x.lineTo(cxp+bw*c,cyp-bw*sn);x.stroke();
+    label(x,inside?'la verticale da G cade dentro la base':'la verticale da G cade fuori dalla base',W-20,64,'right',inside?C.fk:C.fp,15,700)}
+   if(chips.F){const k=60;arrow(x,Gx,Gy,Gx,Gy+k,C.fp,'P')}
+   return}
+  if(P.sc===1){const T=bcTow(P),bl=Math.min(150,W*.18),bh=Math.min(28,(H-120)/9),gy=H-50,ex=W*.42,X=u=>ex+u*bl;
+   x.fillStyle=C.wood2;x.fillRect(0,gy,ex,H-gy);x.fillStyle=C.wood;x.fillRect(0,gy,ex,8);x.fillStyle=C.ground;x.globalAlpha=.3;x.fillRect(ex,H-14,W-ex,14);x.globalAlpha=1;
+   for(let i=0;i<P.n;i++){const r=T.o[i],y=gy-(i+1)*bh;x.save();
+    if(T.fail>=0&&i>=T.fail&&S.ps>0){const px=X(T.piv),py=gy-T.fail*bh;x.translate(px,py);x.rotate(S.ps);x.translate(-px,-py)}
+    x.fillStyle=i%2?'#c8553d':'#d9673f';x.strokeStyle=C.ink;x.lineWidth=1.2;x.fillRect(X(r-1),y,bl,bh);x.strokeRect(X(r-1),y,bl,bh);x.restore()}
+   if(chips.G&&!(S.ps>0)){for(let k=0;k<P.n;k++){let c=0;for(let i=k;i<P.n;i++)c+=T.o[i]-.5;c/=(P.n-k);const y=gy-k*bh-((P.n-k)*bh)/2;const ok=k!==T.fail;x.fillStyle=ok?C.fk:C.fp;x.beginPath();x.arc(X(c),y,5,0,7);x.fill();
+     x.save();x.strokeStyle=ok?C.fk:C.fp;x.globalAlpha=.55;x.setLineDash([3,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(X(c),y);x.lineTo(X(c),gy-k*bh);x.stroke();x.restore()}
+    label(x,'● baricentro dei mattoni da quel livello in su',W-20,64,'right',C.ink,13,500)}
+   if(chips.R){x.save();x.strokeStyle=C.ff;x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.moveTo(X(0),gy);x.lineTo(X(0),gy-P.n*bh-30);x.moveTo(X(T.top),gy-P.n*bh);x.lineTo(X(T.top),gy-P.n*bh-30);x.stroke();x.restore();
+    arrow(x,X(0),gy-P.n*bh-22,X(T.top),gy-P.n*bh-22,C.ff,null,false,2);label(x,`sporgenza ${f(T.top*20,1)} cm`,X(T.top/2),gy-P.n*bh-38,'center',C.ff,14,700)}
+   return}
+  const q=bcEq(P),F=BCF[P.fig],sc=Math.min(W*.5,(H-90)/.55)*1,px=W*.45,py=60,c=Math.cos(S.ps),s=Math.sin(S.ps);
+  const tr=([u,v])=>{u-=q.h[0];v-=q.h[1];return[px+(u*c-v*s)*sc,py-(u*s+v*c)*sc]};
+  x.fillStyle=C.ink;x.fillRect(px-60,py-30,120,8);x.fillRect(px-3,py-22,6,22);
+  x.fillStyle=C.wood;x.strokeStyle=C.wood2;x.lineWidth=3;x.beginPath();F.p.forEach((p,i)=>{const [a,b]=tr(p);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fill();x.stroke();
+  F.h.forEach((hh,i)=>{const [a,b]=tr(hh);x.fillStyle=C.stage;x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.arc(a,b,6,0,7);x.fill();x.stroke();if(i!==P.foro)label(x,'ABC'[i],a+14,b,'center',C.ink,13,700)});
+  label(x,'ABC'[P.foro],px+16,py+12,'center',C.fp,14,700);
+  for(const k of (BCL[P.fig]||[])){const h0=F.h[k],G0=q.G,dx=G0[0]-h0[0],dy=G0[1]-h0[1],L=Math.hypot(dx,dy)||1,a=[h0[0]-dx/L*.1,h0[1]-dy/L*.1],b=[h0[0]+dx/L*.9,h0[1]+dy/L*.9],A=tr(a),B=tr(b);
+   x.save();x.strokeStyle=C.ff;x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.moveTo(...A);x.lineTo(...B);x.stroke();x.restore()}
+  x.save();x.strokeStyle=C.fp;x.lineWidth=1.5;x.beginPath();x.moveTo(px,py);x.lineTo(px,H-40);x.stroke();x.restore();x.fillStyle=C.fp;x.beginPath();x.moveTo(px-8,H-40);x.lineTo(px+8,H-40);x.lineTo(px,H-22);x.closePath();x.fill();label(x,'filo a piombo',px+14,H-70,'left',C.fp,13,600);
+  x.fillStyle=C.ink;x.beginPath();x.arc(px,py,4,0,7);x.fill();
+  if(chips.G){const [a,b]=tr(q.G);x.fillStyle=C.ink;x.beginPath();x.arc(a,b,6,0,7);x.fill();label(x,'G',a+14,b-10,'center',C.ink,15,700);if(chips.F)arrow(x,a,b,a,b+60,C.fp,'P')}
+  if((BCL[P.fig]||[]).length>=2)label(x,'le verticali si incontrano nel baricentro',W-20,64,'right',C.ff,14,700);
+ },
+ setup(){const b=document.createElement('button');b.type='button';b.className='btn';b.style.marginTop='8px';b.textContent='Cancella le verticali tracciate';b.addEventListener('click',()=>{for(const k in BCL)delete BCL[k];draw()});$('preBox').appendChild(b)},
+ poe:{q:'Prevedi: mentre il piano si inclina, il blocco…',opts:[['ribalta','si ribalta'],['scivola','scivola senza ribaltarsi'],['sta','resta in piedi'],['cade','crolla'],['sotto','ruota finché il baricentro è sotto il foro'],['resta','resta nella posizione in cui la lasci'],['sopra','ruota finché il baricentro è sopra il foro']],
+  guess:null,meas:()=>NaN,
+  kind:(S,P)=>P.sc===0?S.why:P.sc===1?S.why:'sotto',
+  why:'che ruolo ha avuto il baricentro?',hint:'Suggerimento: segui la retta verticale che passa per il baricentro. Dove va a finire rispetto alla base d’appoggio o al punto di sospensione?'},
+ record:(S,P)=>P.sc===0?{sc:'blocco',p1:`b = ${f(P.bw,2)} m, h = ${f(P.bh,2)} m`,bh:P.bw/P.bh,th:S.at,tt:Math.tan(S.at*RAD),es:S.why}:P.sc===1?{sc:'torre',p1:`${P.n} mattoni, ${P.tp?'armoniche':'s = '+f(P.sp,2)}`,bh:NaN,th:NaN,tt:NaN,es:S.why==='sta'?'sta in piedi':'crolla'}:{sc:'sagoma',p1:`${BCF[P.fig].n}, foro ${'ABC'[P.foro]}`,bh:NaN,th:S.ps/RAD,tt:NaN,es:'G sotto il foro'},
+ cols:[['sc','Esperimento',0],['p1','Parametri',0],['bh','b/h',3],['th','Angolo (°)',1],['tt','tan θ',3],['es','Esito',0]],
+ reg:[['bh','Rapporto b/h'],['tt','tan θ di ribaltamento'],['th','Angolo θ (°)']],
+ regDef:['bh','tt'],
+ regNote(kx,ky,m,q,R){const ok=R.every(r=>r.es==='ribalta');if(kx==='bh'&&ky==='tt')return(ok?'':'Usa solo prove con il blocco che si ribalta. ')+'Il blocco si ribalta quando tan θ = b/h: la retta ha pendenza 1 e passa per l’origine.'},
+ examples:()=>[[.1,.6],[.14,.5],[.2,.5],[.24,.4],[.3,.4]].map(([b,h])=>{const th=Math.atan(b/h)/RAD;return{sc:'blocco',p1:`b = ${f(b,2)} m, h = ${f(h,2)} m`,bh:b/h,th,tt:b/h,es:'ribalta'}}),
+ der:{intro:'Il peso di un corpo esteso si può pensare applicato in un solo punto, il baricentro G. Le condizioni di equilibrio e di stabilità dipendono da dove si trova G rispetto agli appoggi o al punto di sospensione.',
+  steps:[
+   ['Il baricentro.','È il punto in cui si può considerare concentrato il peso. Per una lastra omogenea è il centro geometrico della figura; per più corpi è la media delle posizioni pesata con le masse.','<i>x</i><sub>G</sub> = Σ<i>m</i><sub>i</sub><i>x</i><sub>i</sub> / Σ<i>m</i><sub>i</sub>'],
+   ['Equilibrio di un corpo rigido.','Servono due condizioni: la risultante delle forze nulla (non trasla) e la somma dei momenti nulla rispetto a un punto qualsiasi (non ruota).',`Σ${V('F')} = 0 &nbsp;&nbsp; Σ<i>M</i> = 0`,true],
+   ['Corpo appoggiato.','La reazione del piano agisce dentro la base d’appoggio. Se la verticale per G cade fuori dalla base, il momento del peso rispetto allo spigolo non può essere bilanciato: il corpo si ribalta.','equilibrio ⇔ la verticale da G cade dentro la base',true],
+   ['Il blocco sul piano.','Il baricentro sta a metà altezza e a metà base. La verticale da G passa per lo spigolo a valle quando l’angolo del piano soddisfa questa relazione. Un blocco alto e stretto si ribalta prima di scivolare.','tan θ<sub>rib</sub> = <i>b</i> / <i>h</i> &nbsp;&nbsp; (scivola se tan θ = μ<sub>s</sub>)'],
+   ['La torre di mattoni.','A ogni livello, il baricentro di tutti i mattoni sopra deve cadere sul mattone sotto (o sul tavolo). Con sporgenze armoniche ½, ¼, ⅙ … la sporgenza totale può superare la lunghezza di un mattone.','<i>x</i><sub>G, sopra</sub> ≤ bordo del supporto'],
+   ['Corpo sospeso.','Un corpo appeso a un punto è in equilibrio quando G si trova sulla verticale del punto di sospensione: così il momento del peso è nullo. L’equilibrio è stabile se G è sotto il punto, instabile se è sopra.','<i>M</i> = <i>P</i> · <i>b</i> = 0 ⇔ <i>b</i> = 0'],
+   ['Trovare il baricentro.','Si appende la sagoma da un foro e si traccia la verticale con il filo a piombo; poi da un altro foro. G sta su entrambe le rette: è il loro punto d’incontro.','G = intersezione delle verticali']],
+  now:(P)=>{if(P.sc===0){const b=bcBlock(P);return`<p>tan θ = ${f(P.bw,2)} / ${f(P.bh,2)} = ${f(P.bw/P.bh,3)} ⇒ θ<sub>rib</sub> = <b>${f(b.tip,1)}°</b>; θ<sub>sciv</sub> = arctan ${f(BC_MU,1)} = ${f(b.sl,1)}° ⇒ <b>${b.k}</b></p>`}
+   if(P.sc===1){const T=bcTow(P);return`<p>${T.fail<0?'Tutti i livelli verificati: <b>stabile</b>.':`<b>Instabile</b> al livello ${T.fail+1}.`} Sporgenza totale ${f(T.top,2)} mattoni.</p>`}
+   const q=bcEq(P);return`<p>G = (${f(q.G[0]*100,1)} cm; ${f(q.G[1]*100,1)} cm), a ${f(q.d*100,1)} cm dal foro ${'ABC'[P.foro]}.</p>`}}
+};
+
+/* ================= motore comune ================= */
+$('title').textContent=E.title;$('sub').textContent=E.sub;
+const P={};for(const s of E.params)P[s.id]=s.v;if(E.g)P.g=9.81;
+const DEFT={lock:{},ro:true,gr:true,th:false,tb:true,der:true,poe:true,n:5,code:''};
+const KEY=E.id+'.v1';
+let T=structuredClone(DEFT),rows=null;
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){T={...DEFT,...sv.T,lock:{...(sv.T||{}).lock}};for(const k in sv.P||{})if(k in P)P[k]=sv.P[k];rows=sv.rows||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,P,rows}))}catch(e){}};
+const fix=()=>{E.fix&&E.fix(P)};fix();
+
+/* ---------- parametri ---------- */
+$('sliders').innerHTML=E.params.map(s=>`<div class="sl" id="b_${s.id}"><label for="s_${s.id}"><span>${s.lab}</span><output id="o_${s.id}"></output></label>${s.opts?`<select id="s_${s.id}" style="width:100%">${s.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`:`<input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}">`}<div class="lock hidden">Bloccato dal docente</div></div>`).join('');
+$('gBox').classList.toggle('hidden',!E.g);
+if(E.pNote)$('pNote').innerHTML=E.pNote;
+if(E.pre){$('preBox').classList.remove('hidden');$('preL').textContent=E.preL||'Esempi';$('pre').innerHTML=E.pre.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('')}
+function syncInputs(){
+  for(const s of E.params){const el=$('s_'+s.id);el.value=P[s.id];$('o_'+s.id).textContent=s.opts?'':(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'');
+    const lk=!!T.lock[s.id];el.disabled=lk;$('b_'+s.id).classList.toggle('locked',lk);$('b_'+s.id).querySelector('.lock').classList.toggle('hidden',!lk)}
+  $('g').value=String(P.g);$('g').disabled=!!T.lock.g;
+  if(E.pre)for(const b of $('pre').children)b.disabled=Object.keys(E.pre[b.dataset.i][1]).some(k=>T.lock[k]);
+}
+for(const s of E.params)$('s_'+s.id).addEventListener('input',e=>{P[s.id]=+e.target.value;fix();syncInputs();save();reset()});
+$('g').addEventListener('change',e=>{P.g=+e.target.value;fix();syncInputs();save();reset()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(P,E.pre[b.dataset.i][1]);fix();syncInputs();save();reset()});
+
+/* ---------- stato ---------- */
+let S={};
+function reset(){
+  S={t:0,run:false,phase:'pronto',hist:[],pred:null,guess:null,done:null,skip:false,...E.init(P,T)};
+  push();$('poe').classList.add('hidden');$('obs').classList.add('hidden');ui();draw();drawG();
+}
+const push=()=>S.hist.push({t:S.t,...E.sample(S,P)});
+function finish(why){
+  S.phase='fine';S.run=false;S.why=why;
+  const kind=E.poe.kind(S,P);
+  S.done={...E.record(S,P),kind,pred:S.pred?(S.pred===kind?'Corretta':'Da rivedere'):'—',added:false};
+  push();ui();if(S.pred)showObs();
+}
+
+/* ---------- comandi ---------- */
+const SPD=[1,2,.5,.25],SPL=['1×','2×','½×','¼×'];let spd=0;
+$('slow').addEventListener('click',()=>{spd=(spd+1)%SPD.length;$('slow').textContent='Velocità '+SPL[spd]});
+function play(){
+  if(S.run){S.run=false;ui();return}
+  if(S.phase==='fine')reset();
+  if(T.poe&&S.t===0&&!S.pred&&!S.skip){showPoe();return}
+  S.run=true;S.phase='moto';last=null;ui();
+}
+$('play').addEventListener('click',play);$('reset').addEventListener('click',reset);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||!$('teach').classList.contains('hidden'))return;
+  if(e.code==='Space'){e.preventDefault();play()}
+  if(e.key==='r'||e.key==='R')reset();
+});
+$('fsBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('fsBtn').textContent='Non disponibile qui'}});
+const chips={};for(const c of E.chips)chips[c[0]]=c[2];
+$('chips').innerHTML=E.chips.map(c=>`<button class="chip" type="button" data-c="${c[0]}" aria-pressed="${c[2]}">${c[1]}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;chips[k]=!chips[k];b.setAttribute('aria-pressed',chips[k]);draw()});
+
+/* ---------- prevedi, osserva, spiega ---------- */
+const OPTL=Object.fromEntries(E.poe.opts);
+$('poeQ').textContent=E.poe.q;$('explQ').textContent=E.poe.why;$('hint').textContent=E.poe.hint;
+$('opts').innerHTML=E.poe.opts.map(o=>`<button type="button" data-k="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+if(E.poe.guess){$('guessL').textContent=E.poe.guess[0];$('guessU').textContent=E.poe.guess[1]}else $('guessBox').classList.add('hidden');
+let choice=null;
+function showPoe(){
+  choice=null;$('guessT').value='';$('poeGo').disabled=true;
+  for(const b of $('opts').children)b.setAttribute('aria-pressed','false');
+  $('poeSet').textContent=E.params.map(s=>s.sym+' = '+(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'')).join(', ')+(E.g?', g = '+f(P.g)+' m/s²':'');
+  $('poe').classList.remove('hidden');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;choice=b.dataset.k;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});
+$('poeGo').addEventListener('click',()=>{S.pred=choice;const g=parseFloat(String($('guessT').value).replace(',','.'));S.guess=Number.isFinite(g)?g:null;$('poe').classList.add('hidden');S.run=true;S.phase='moto';last=null;ui()});
+$('poeSkip').addEventListener('click',()=>{$('poe').classList.add('hidden');S.skip=true;play()});
+function showObs(){
+  const d=S.done,ok=d.pred==='Corretta';
+  let h=`<p>La tua previsione: <b>${OPTL[S.pred]}</b></p><p>Cosa è successo: <b>${OPTL[d.kind]}</b></p><p><b class="${ok?'ok':'no'}">${ok?'Previsione corretta':'Previsione da rivedere'}</b></p>`;
+  if(S.guess!=null&&E.poe.guess){const m=E.poe.meas(S,P);h+=Number.isFinite(m)?`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, il valore misurato è <b>${f(m,2)} ${E.poe.guess[1]}</b>.</p>`:`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, ma in questa prova non c’è un valore da confrontare.</p>`}
+  $('obsRes').innerHTML=h;$('expl').value='';$('obs').classList.remove('hidden');
+}
+$('obsClose').addEventListener('click',()=>$('obs').classList.add('hidden'));
+$('obsAdd').addEventListener('click',()=>{addRow();$('obs').classList.add('hidden')});
+
+/* ---------- interfaccia ---------- */
+function ui(){
+  $('play').textContent=S.run?'Pausa':(S.t>0&&S.phase==='moto'?'Riprendi':'Avvia');
+  $('status').textContent=S.phase==='pronto'?'Pronto':S.phase==='moto'?(S.run?'In movimento':'In pausa'):E.status(S,P);
+  $('addRow').disabled=!(S.done&&!S.done.added);
+  readouts();
+  const th=E.theory(P,T);$('thBox').innerHTML='<p><b>Valori teorici attesi</b></p>'+th.html;
+  $('roCard').classList.toggle('hidden',!T.ro&&!T.th);
+  $('ro').classList.toggle('hidden',!T.ro);$('roCard').querySelector('h2').classList.toggle('hidden',!T.ro);
+  $('thBox').classList.toggle('hidden',!T.th);
+  $('gCard').classList.toggle('hidden',!T.gr);
+  $('tblCard').classList.toggle('hidden',!T.tb);
+  $('derCard').classList.toggle('hidden',!T.der);$('derNow').innerHTML=E.der.now(P,th);
+}
+function readouts(){$('ro').innerHTML=E.ro(S,P).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b> ${r[2]}</div>`).join('')}
+
+/* ---------- derivazione ---------- */
+$('derIntro').innerHTML=E.der.intro;
+if(E.derT){$('derCard').querySelector('h2').textContent=E.derT;$('tDer').parentNode.lastChild.textContent=' Procedimento: '+E.derT.toLowerCase()}
+if(E.setup)E.setup();
+$('derOl').innerHTML=E.der.steps.map(s=>`<li><p><b>${s[0]}</b> ${s[1]}</p><div class="fx">${s[3]?`<span class="box">${s[2]}</span>`:s[2]}</div></li>`).join('')+`<li class="now"><p><b>Con i valori impostati adesso</b></p><div id="derNow"></div></li>`;
+
+/* ---------- colori ---------- */
+let C={},cdirty=true;const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function cols(){if(!cdirty)return C;for(const n of['bg','ink','mute','stage','wood','wood2','ground','acc','accd','fp','fn','ff','fk','grid','rule','panel','band']){probe.style.color=`var(--${n})`;C[n]=getComputedStyle(probe).color}cdirty=false;return C}
+new MutationObserver(()=>{cdirty=true;draw();drawG();drawR()}).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cdirty=true;draw();drawG();drawR()});
+function fit(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x,W:r.width,H:r.height}}
+function arrow(x,x1,y1,x2,y2,col,lab,dash,lw){
+  const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||(dash?2.5:4);x.setLineDash(dash?[7,5]:[]);
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hl=Math.min(14,L*.5);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.closePath();x.fill();
+  if(lab){x.font='600 16px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const lx=x2+ux*16,ly=y2+uy*16;x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(lab,lx,ly);x.fillText(lab,lx,ly)}
+  x.restore();
+}
+function label(x,txt,px,py,al='center',col,size=15,w=500){x.save();x.font=`${w} ${size}px Lexend, system-ui, sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(txt,px,py);x.fillStyle=col||C.ink;x.fillText(txt,px,py);x.restore()}
+function draw(){const {x,W,H}=fit($('sim'));cols();x.fillStyle=C.stage;x.fillRect(0,0,W,H);E.draw({x,W,H,C,arrow,label,chips},S,P)}
+
+/* ---------- grafici ---------- */
+let gTab=0;
+$('tabs').innerHTML=E.graphs.map((g,i)=>`<button type="button" role="tab" data-g="${i}" aria-selected="${i===0}">${g.lab}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gTab=+b.dataset.g;for(const o of $('tabs').children)o.setAttribute('aria-selected',o===b);drawG()});
+const nice=s=>{const p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+const dec=s=>s<.01?3:s<.1?2:s<1?1:0;
+function axes(x,W,H,x0,xm,ym,xl,yl,y0=0){
+  const l=62,r=16,t=14,b=40,pw=W-l-r,ph=H-t-b;
+  const X=v=>l+(v-x0)/(xm-x0)*pw,Y=v=>t+ph-(v-y0)/(ym-y0)*ph;
+  x.strokeStyle=C.grid;x.lineWidth=1;x.fillStyle=C.mute;x.font='13px Lexend, system-ui, sans-serif';
+  const xs=nice((xm-x0)/5),ys=nice((ym-y0)/4);
+  x.textAlign='center';x.textBaseline='top';
+  for(let i=Math.ceil(x0/xs-1e-9),v=i*xs;v<=xm+1e-9;v=++i*xs){x.strokeStyle=Math.abs(v)<1e-12&&x0<0?C.mute:C.grid;x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),t+ph);x.stroke();x.fillText(f(v||0,dec(xs)),X(v),t+ph+5)}
+  x.textAlign='right';x.textBaseline='middle';
+  for(let i=Math.ceil(y0/ys-1e-9),v=i*ys;v<=ym+1e-9;v=++i*ys){x.strokeStyle=Math.abs(v)<1e-12&&y0<0?C.mute:C.grid;x.beginPath();x.moveTo(l,Y(v));x.lineTo(l+pw,Y(v));x.stroke();x.fillText(f(v||0,dec(ys)),l-6,Y(v))}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+ph);x.lineTo(l+pw,t+ph);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='right';x.textBaseline='bottom';x.fillText(xl,l+pw,H-2);
+  x.save();x.translate(14,t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+  return{X,Y,l,t,pw,ph};
+}
+function line(x,pts,col,w=3,dash){if(!pts.length)return;x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([])}
+function drawG(){
+  if(!T.gr)return;
+  const {x,W,H}=fit($('graph'));cols();x.clearRect(0,0,W,H);
+  const g=E.graphs[gTab],h=S.hist,th=E.theory(P,T);
+  const gx=g.x,xv=p=>gx?p[gx[0]]:p.t;let tm=gx?Math.max(1e-9,(gx[2]?gx[2](P,th):0),...h.map(xv).filter(Number.isFinite)):Math.max(1,(th.tEnd||2)*1.04,S.t);if(gx)tm*=1.04;let x0=0;if(gx&&gx[3]){x0=Math.min(gx[3](P,th),...h.map(xv).filter(Number.isFinite))*1.04}
+  let lo=0,hi=0;
+  if(g.range){[lo,hi]=g.range(P,th)}
+  for(const s of g.s)for(const p of h){const v=p[s[0]];if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  if(g.ref)for(const r of g.ref){const v=r[0](P);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(hi-lo<1e-9)hi=lo+1;const pad=(hi-lo)*.08;if(lo<0)lo-=pad;hi+=pad;
+  const a=axes(x,W,H,x0,tm,hi,gx?gx[1]:'tempo t (s)',g.yl,lo);
+  if(g.ref)for(const r of g.ref){const v=r[0](P);line(x,[[a.X(x0),a.Y(v)],[a.X(tm),a.Y(v)]],C[r[2]],2,[6,5]);x.fillStyle=C[r[2]];x.font='600 13px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='bottom';x.fillText(r[1],a.l+6,a.Y(v)-3)}
+  for(const s of g.s)line(x,h.map(p=>[a.X(xv(p)),a.Y(p[s[0]])]),C[s[2]],s[3]||3,s[4]);
+  if(g.s.length>1&&h.length){const lp=h[h.length-1];
+    const labs=g.s.map(s=>({y:a.Y(lp[s[0]]),c:C[s[2]],n:s[1]})).sort((p,q)=>p.y-q.y);
+    for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    const lx=Math.min(a.X(xv(lp)),a.l+a.pw-120);
+    for(const L of labs){x.fillStyle=L.c;x.font='600 14px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(L.n,lx+6,L.y)}}
+}
+
+/* ---------- tabella e regressione ---------- */
+$('thead').innerHTML='<th>N.</th>'+E.cols.map(c=>`<th>${c[1]}</th>`).join('')+'<th>Previsione</th><th></th>';
+const RV=E.reg;
+$('rx').innerHTML=RV.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('ry').innerHTML=$('rx').innerHTML;$('rx').value=E.regDef[0];$('ry').value=E.regDef[1];
+$('rx').addEventListener('change',drawR);$('ry').addEventListener('change',drawR);
+const val=(r,k)=>{const d=RV.find(c=>c[0]===k);return d&&d[2]?d[2](r):r[k]};
+if(!rows)rows=E.examples().map(r=>({...r,pred:'—',ex:true}));
+function addRow(){if(!S.done||S.done.added)return;const {added,kind,...r}=S.done;rows.push(r);S.done.added=true;save();renderT();ui()}
+$('addRow').addEventListener('click',addRow);
+$('clear').addEventListener('click',()=>{rows=[];save();renderT()});
+const cell=(r,c)=>typeof r[c[0]]==='string'?r[c[0]]:c[3]?fs(r[c[0]],c[2]):f(r[c[0]],c[2]);
+$('copy').addEventListener('click',async()=>{
+  const tx=[['N.',...E.cols.map(c=>c[1]),'Previsione'].join('\t'),...rows.map((r,i)=>[i+1,...E.cols.map(c=>cell(r,c)),r.pred].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copy').textContent='Copiata'}catch(e){$('copy').textContent='Copia non riuscita'}
+  setTimeout(()=>$('copy').textContent='Copia per Excel',1800)});
+function renderT(){
+  const tb=$('tbl').tBodies[0],n=E.cols.length+3;
+  tb.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td>${E.cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td>${r.pred}</td><td><button type="button" data-i="${i}" aria-label="Elimina riga ${i+1}">×</button></td></tr>`).join(''):`<tr><td colspan="${n}" style="text-align:center;color:var(--mute);padding:18px">Nessuna misura. Avvia una prova e premi “Registra l'ultima prova”.</td></tr>`;
+  $('exNote').classList.toggle('hidden',!rows.some(r=>r.ex));
+  drawR();
+}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;rows.splice(+b.dataset.i,1);save();renderT()});
+function drawR(){
+  if(!T.tb)return;
+  const {x,W,H}=fit($('reg'));cols();x.clearRect(0,0,W,H);
+  const kx=$('rx').value,ky=$('ry').value,nx=$('rx').selectedOptions[0].textContent,ny=$('ry').selectedOptions[0].textContent;
+  const used=rows.filter(r=>Number.isFinite(val(r,kx))&&Number.isFinite(val(r,ky)));
+  const pts=used.map(r=>[val(r,kx),val(r,ky)]);
+  let xn=Math.min(...pts.map(p=>p[0]),0),xm=Math.max(...pts.map(p=>p[0]),0),ym=Math.max(...pts.map(p=>p[1]),0),yn=Math.min(...pts.map(p=>p[1]),0);
+  xm=xm>0?xm*1.1:(xn<0?0:1);xn=xn<0?xn*1.1:0;ym=ym>0?ym*1.1:(yn<0?0:1);yn=yn<0?yn*1.1:0;
+  const a=axes(x,W,H,xn,xm,ym,nx,ny,yn);
+  let eq='',note='';
+  if(pts.length>=2){
+    const n=pts.length,sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),syy=pts.reduce((s,p)=>s+p[1]*p[1],0);
+    const den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-12){const m=(n*sxy-sx*sy)/den,q=(sy-m*sx)/n;
+      const r2den=den*(n*syy-sy*sy),r2=r2den>1e-12?((n*sxy-sx*sy)**2)/r2den:1;
+      x.save();x.beginPath();x.rect(a.l,a.t,a.pw,a.ph);x.clip();line(x,[[a.X(xn),a.Y(m*xn+q)],[a.X(xm),a.Y(m*xm+q)]],C.fn,2.5);x.restore();
+      eq=`y = ${f(m,3)} · x ${q<0?'−':'+'} ${f(Math.abs(q),3)}`;note=`Pendenza ${f(m,3)}, intercetta ${f(q,3)}, R² = ${f(r2,3)}`;
+      const extra=E.regNote&&E.regNote(kx,ky,m,q,used);if(extra)note+='. '+extra}
+    else note='Servono almeno due valori di X diversi.';
+  } else note='Servono almeno due misure per tracciare la retta.';
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;
+  for(const p of pts){x.beginPath();x.arc(a.X(p[0]),a.Y(p[1]),6,0,7);x.fill();x.stroke()}
+  $('eq').textContent=eq;$('eqNote').textContent=note;
+}
+
+/* ---------- modalità docente ---------- */
+const LK=[...E.params.map(s=>[s.id,s.lab]),...(E.g?[['g','Gravità']]:[])];
+$('locks').innerHTML=LK.map(l=>`<label class="chk"><input type="checkbox" data-k="${l[0]}"> ${l[1]}</label>`).join('');
+$('tNBox').classList.toggle('hidden',!E.osc);
+const TB={tRo:'ro',tGr:'gr',tTh:'th',tTb:'tb',tDer:'der',tPoe:'poe'};
+function openTeach(){
+  for(const c of $('locks').querySelectorAll('input'))c.checked=!T.lock[c.dataset.k];
+  for(const id in TB)$(id).checked=!!T[TB[id]];
+  $('tN').value=String(T.n);$('tCode').value=T.code||'';$('teach').classList.remove('hidden');
+}
+$('teachBtn').addEventListener('click',()=>{if(T.code){$('codeIn').value='';$('codeErr').textContent='';$('codeDlg').classList.remove('hidden');$('codeIn').focus()}else openTeach()});
+$('codeOk').addEventListener('click',()=>{if($('codeIn').value===T.code){$('codeDlg').classList.add('hidden');openTeach()}else $('codeErr').textContent='Codice errato.'});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeOk').click()});
+$('codeNo').addEventListener('click',()=>$('codeDlg').classList.add('hidden'));
+function applyT(){
+  for(const c of $('locks').querySelectorAll('input'))T.lock[c.dataset.k]=!c.checked;
+  for(const id in TB)T[TB[id]]=$(id).checked;
+  const n=+$('tN').value,ch=n!==T.n;T.n=n;
+  T.code=$('tCode').value.trim();save();syncInputs();if(ch&&!S.run)reset();ui();drawG();renderT();
+}
+$('teach').addEventListener('change',applyT);
+$('tDone').addEventListener('click',()=>{applyT();$('teach').classList.add('hidden')});
+$('tReset').addEventListener('click',()=>{T=structuredClone(DEFT);openTeach();save();syncInputs();ui();drawG();renderT()});
+
+/* ---------- ciclo ---------- */
+let last=null;const HS=E.h||.001;
+function frame(ts){
+  if(S.run){
+    const dt=last==null?0:Math.min(.05,(ts-last)/1000)*SPD[spd];
+    let n=Math.ceil(dt/HS);const h=dt/Math.max(1,n);
+    while(n-->0&&S.run){const r=E.step(S,P,h,T);S.t+=h;if(r){finish(r);break}}
+    if(S.run){push();readouts()}
+    draw();drawG();
+  }
+  last=ts;requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{draw();drawG();drawR()});
+ro.observe($('stage'));ro.observe($('graph'));ro.observe($('reg'));
+document.fonts?.ready.then(()=>{draw();drawG();drawR()});
+syncInputs();reset();renderT();requestAnimationFrame(frame);
+
+
+}
+</script>
+</body>
+</html>

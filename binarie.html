@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stelle doppie e centro di massa</title>
+<meta name="claude:search" content="Simulazione interattiva di due corpi che orbitano attorno al centro di massa comune, pensata per la classe e la LIM: due stelle uguali, una stella e una nana rossa, il Sole e Giove. Si regolano masse, distanza ed eccentricità e si osserva il moto a dondolo della stella e la sua velocità radiale, il metodo con cui si scoprono i pianeti extrasolari. Include la derivazione commentata, una fase prevedi-osserva-spiega, una tabella dati con regressione (terza legge di Keplero generalizzata e rapporto delle distanze) e una modalità docente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--bandink:#ffffff;
+--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--wood2:light-dark(#b88d4f,#6b5130);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--accd:light-dark(#d94c10,#ff8a55);
+--fp:light-dark(#d7263d,#ff5c70);--fn:light-dark(#1769c2,#5aa7ff);--ff:light-dark(#7b3fe4,#b28bff);--fk:light-dark(#2e8b57,#52c98a);
+--grid:light-dark(#e3e8ec,#24323e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:var(--bandink);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
+.top p{margin:2px 0 0;opacity:.8;font-size:15px}
+.top .sp{flex:1}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template-columns:330px minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:clamp(300px,56vh,600px)}
+#sim{display:block;width:100%;height:100%}
+.badge{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chips{position:absolute;right:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:2px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.big{min-height:60px;min-width:120px;border-radius:14px;border:0;font-size:20px;font-weight:600;padding:8px 22px;background:var(--panel);color:var(--ink);border:2px solid var(--rule)}
+.big.go{background:var(--acc);color:#1a0d05;border-color:var(--acc);min-width:170px}
+.big:hover{filter:brightness(1.05)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.params{background:var(--panel);border-radius:16px;padding:16px}
+.params h2,.card h2{font-size:19px;margin:0 0 10px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:32px;accent-color:var(--acc)}
+.sl .lock{font-size:13px;color:var(--mute)}
+.sl.locked label{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.inp{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 10px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.pre button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.out{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.out{grid-template-columns:minmax(0,1fr) 330px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#graph,#reg{width:100%;height:260px;display:block}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro div{border-bottom:1px solid var(--rule);padding-bottom:6px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.th{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}
+.th p{margin:2px 0}
+.hidden{display:none!important}
+.tbl{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:18px}
+.regbox{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.regbox{grid-template-columns:300px minmax(0,1fr)}}
+.eq{font-size:20px;font-weight:600;margin:10px 0 4px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 14px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ov{position:absolute;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ov .box{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:100%;overflow:auto}
+.ov h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;border:2px solid var(--rule);background:var(--panel);border-radius:12px;min-height:46px;padding:6px 14px;font-size:17px}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:600}
+.res{border-radius:12px;padding:10px 12px;background:var(--panel);margin:10px 0}
+.res b.ok{color:var(--fk)}.res b.no{color:var(--fp)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);padding:8px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:10;overflow:auto}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;width:100%}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal h3{font-size:16px;margin:16px 0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.der{margin-top:16px}
+.der summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.der summary::-webkit-details-marker{display:none}
+.der summary h2{margin:0}
+.der summary span{font-size:15px;color:var(--mute)}
+.der details[open] summary span .op{display:none}.der details:not([open]) summary span .cl{display:none}
+.der ol{list-style:none;counter-reset:st;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.der li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.der li::before{content:counter(st);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.der li p{margin:0}
+.der .fx{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;overflow-x:auto;padding:4px 0;font-family:"Cambria Math","STIX Two Math",Lexend,serif}
+.der .fx i{font-style:italic;font-weight:500}
+.der .box{border:2px solid var(--acc);border-radius:10px;padding:2px 10px;display:inline-block}
+.der .v{position:relative;display:inline-block}.der .v::before{content:"→";position:absolute;top:-.62em;left:0;right:0;text-align:center;font-size:.72em;line-height:1}
+.der li.now{border:2px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#graph{height:300px}
+#status{top:auto;bottom:12px;max-width:calc(100% - 28px)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div><a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="sp"></div>
+  <button class="ghost" id="fsBtn" type="button">Schermo intero</button>
+  <button class="ghost" id="teachBtn" type="button">Modalità docente</button>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <aside class="params">
+      <h2>Parametri</h2>
+      <div id="sliders"></div>
+      <div class="sl hidden" id="gBox">
+        <label for="g">Gravità g</label>
+        <select id="g" style="width:100%">
+          <option value="9.81">Terra · 9,81 m/s²</option>
+          <option value="1.62">Luna · 1,62 m/s²</option>
+          <option value="3.71">Marte · 3,71 m/s²</option>
+          <option value="24.79">Giove · 24,79 m/s²</option>
+        </select>
+      </div>
+      <div id="preBox" class="hidden">
+        <span style="font-size:15px" id="preL">Esempi</span>
+        <div class="pre" id="pre"></div>
+      </div>
+      <p class="note" id="pNote"></p>
+    </aside>
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sim" aria-label="Animazione dell'esperimento"></canvas>
+        <div class="badge" id="status">Pronto</div>
+        <div class="chips" id="chips"></div>
+        <div class="ov hidden" id="poe">
+          <div class="box">
+            <h3 id="poeQ"></h3>
+            <p class="note" id="poeSet"></p>
+            <div class="opts" id="opts"></div>
+            <div id="guessBox"><label for="guessT" id="guessL"></label>
+            <div class="row" style="margin:6px 0 14px"><input class="inp" id="guessT" type="number" step="0.1" inputmode="decimal" style="width:120px"> <span id="guessU"></span></div></div>
+            <div class="row"><button class="btn pri" id="poeGo" type="button" disabled>Conferma e avvia</button><button class="btn" id="poeSkip" type="button">Salta la previsione</button></div>
+          </div>
+        </div>
+        <div class="ov hidden" id="obs">
+          <div class="box">
+            <h3>Osserva e spiega</h3>
+            <div class="res" id="obsRes"></div>
+            <label for="expl"><b>Spiega:</b> <span id="explQ"></span></label>
+            <p class="note" id="hint"></p>
+            <textarea id="expl" placeholder="Scrivi qui la tua spiegazione…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="obsAdd" type="button">Registra nella tabella</button><button class="btn" id="obsClose" type="button">Chiudi</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button class="big go" id="play" type="button">Avvia</button>
+        <button class="big" id="reset" type="button">Reset</button>
+        <button class="big" id="slow" type="button">Velocità 1×</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="out">
+    <div class="card" id="gCard">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <canvas id="graph" aria-label="Grafico in tempo reale"></canvas>
+    </div>
+    <div class="card" id="roCard">
+      <h2>Misure in tempo reale</h2>
+      <div class="ro" id="ro"></div>
+      <div class="th" id="thBox"></div>
+    </div>
+  </section>
+
+  <section class="card der" id="derCard"><details open>
+    <summary><h2>Come si ricava l’equazione del moto</h2><span><span class="op">Apri</span><span class="cl">Chiudi</span></span></summary>
+    <p class="note" id="derIntro"></p>
+    <ol id="derOl"></ol>
+  </details></section>
+
+  <section class="card tbl" id="tblCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tabella dati</h2>
+      <div class="row">
+        <button class="btn pri" id="addRow" type="button" disabled>Registra l'ultima prova</button>
+        <button class="btn" id="copy" type="button">Copia per Excel</button>
+        <button class="btn" id="clear" type="button">Svuota tabella</button>
+      </div>
+    </div>
+    <p class="note" id="exNote">Le prime righe sono dati di esempio: usa “Svuota tabella” per iniziare con la classe.</p>
+    <div class="scroll" style="margin-top:8px">
+      <table class="stack" id="tbl"><thead><tr id="thead"></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="regbox">
+      <div>
+        <h2>Grafico e retta di regressione</h2>
+        <label for="rx">Asse X</label><select id="rx" style="width:100%;margin-bottom:8px"></select>
+        <label for="ry">Asse Y</label><select id="ry" style="width:100%"></select>
+        <p class="eq" id="eq"></p>
+        <p class="note" id="eqNote"></p>
+      </div>
+      <canvas id="reg" aria-label="Grafico dei dati con retta di regressione"></canvas>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="codeDlg">
+  <div class="box">
+    <h2>Codice docente</h2>
+    <p>Inserisci il codice per aprire la modalità docente.</p>
+    <div class="row"><input class="inp" id="codeIn" type="password" inputmode="numeric" autocomplete="off"><button class="btn pri" id="codeOk" type="button">Apri</button><button class="btn" id="codeNo" type="button">Annulla</button></div>
+    <p class="note" id="codeErr"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="teach">
+  <div class="box">
+    <h2>Modalità docente</h2>
+    <p class="note">Scegli cosa possono fare e vedere gli studenti. Le impostazioni restano salvate su questo browser.</p>
+    <h3>Parametri modificabili dagli studenti</h3>
+    <div class="locks" id="locks"></div>
+    <h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="tRo"> Misure in tempo reale</label>
+    <label class="chk"><input type="checkbox" id="tGr"> Grafici</label>
+    <label class="chk"><input type="checkbox" id="tTh"> Valori teorici attesi</label>
+    <label class="chk"><input type="checkbox" id="tTb"> Tabella dati</label>
+    <label class="chk"><input type="checkbox" id="tDer"> Procedimento per ricavare l’equazione del moto</label>
+    <h3>Didattica</h3>
+    <label class="chk"><input type="checkbox" id="tPoe"> Chiedi una previsione prima di ogni avvio</label>
+    <div id="tNBox" class="hidden"><label for="tN" style="display:block;margin-top:6px">Oscillazioni da cronometrare in ogni prova</label>
+    <select id="tN" style="margin-top:4px"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></div>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <p class="note">Se imposti un codice, servirà per riaprire questo pannello.</p>
+    <input class="inp" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nessun codice">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tDone" type="button">Fatto</button><button class="btn" id="tReset" type="button">Ripristina impostazioni</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fs=(x,d=2)=>Number.isFinite(x)?(x>0?'+':x<0?'−':'')+f(Math.abs(x),d):'—';
+const RAD=Math.PI/180;
+const V=s=>`<span class="v">${s}</span>`; // vettore con freccia
+/* ---- aiuti per elettromagnetismo ---- */
+const MU0=4*Math.PI*1e-7,QE=1.602e-19,UMA=1.6605e-27;
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+function sci(x,d=2){if(!Number.isFinite(x))return'—';if(x===0)return'0';const e=Math.floor(Math.log10(Math.abs(x))),m=x/10**e;if(e>=-2&&e<=3)return f(x,Math.max(0,d-e));return f(m,d)+' · 10'+sup(e)}
+function lenS(m,d=1){const a=Math.abs(m);return a<.01?f(m*1000,d)+' mm':a<1?f(m*100,d)+' cm':f(m,d+1)+' m'}
+function dotX(x,cx,cy,r,out,col,lw=2){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+ if(out){x.beginPath();x.arc(cx,cy,Math.max(1.5,r*.28),0,7);x.fill()}else{const k=r*.62;x.beginPath();x.moveTo(cx-k,cy-k);x.lineTo(cx+k,cy+k);x.moveTo(cx+k,cy-k);x.lineTo(cx-k,cy+k);x.stroke()}x.restore()}
+function Bsym(x,x0,y0,x1,y1,out,col,st=46,r=7){x.save();x.globalAlpha=.45;for(let yy=y0+st/2;yy<y1;yy+=st)for(let xx=x0+st/2;xx<x1;xx+=st)dotX(x,xx,yy,r,out,col,1.5);x.restore()}
+function scaleBar(G,sc,px,py){const {x,C,label}=G;const want=110/sc,p=10**Math.floor(Math.log10(want)),q=want/p,L=(q<2?1:q<5?2:5)*p,w=L*sc;
+ x.save();x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.moveTo(px,py-6);x.lineTo(px,py);x.lineTo(px+w,py);x.lineTo(px+w,py-6);x.stroke();x.restore();
+ label(x,L<.01?f(L*1000,L<.001?1:0)+' mm':L<1?f(L*100,0)+' cm':f(L,0)+' m',px+w/2,py-14,'center',C.ink,14,600)}
+function grid(G,x0,y0,x1,y1,cx,cy,stp){const {x,C}=G;x.save();x.strokeStyle=C.grid;x.lineWidth=1;x.beginPath();
+ for(let v=cx-Math.ceil((cx-x0)/stp)*stp;v<=x1;v+=stp){x.moveTo(v,y0);x.lineTo(v,y1)}for(let v=cy-Math.ceil((cy-y0)/stp)*stp;v<=y1;v+=stp){x.moveTo(x0,v);x.lineTo(x1,v)}x.stroke();x.restore()}
+function niceStep(want){const p=10**Math.floor(Math.log10(want)),q=want/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p}
+function dragOn(cv,{down,move,up,hover}){let on=false;const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{if(down(...pt(e))){on=true;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+ cv.addEventListener('pointermove',e=>{if(on)move(...pt(e));else if(hover)cv.style.cursor=hover(...pt(e))?'grab':''});
+ const end=()=>{if(on){on=false;up&&up()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.style.touchAction='none'}
+/* ---- aiuti per la gravitazione (META "inc":["mag","grav"]) ---- */
+const GN=6.674e-11,MT=5.972e24,RT=6.371e6,MS=1.989e30,UA=1.496e11,ANNO=3.156e7;
+// corpi celesti: nome, massa (kg), raggio (m), colore, periodo di rotazione (h)
+const CORPI=[['Terra',5.972e24,6.371e6,'#3b7dd8',23.93],['Luna',7.342e22,1.737e6,'#9c9c9c',655.7],['Marte',6.417e23,3.390e6,'#c1440e',24.62],
+ ['Mercurio',3.301e23,2.440e6,'#8f8f8f',1407.6],['Venere',4.867e24,6.052e6,'#d9b45a',5832.5],['Giove',1.898e27,6.9911e7,'#c99a63',9.93],['Cerere',9.39e20,4.73e5,'#7d7469',9.07]];
+// durata leggibile a partire dai secondi
+function tfm(s,d=1){if(!Number.isFinite(s))return'—';const a=Math.abs(s);return a<120?f(s,d)+' s':a<7200?f(s/60,d)+' min':a<172800?f(s/3600,d)+' h':a<2*ANNO?f(s/86400,d)+' giorni':f(s/ANNO,d)+' anni'}
+// distanza leggibile a partire dai metri
+function dfm(m,d=0){const a=Math.abs(m);return a<1e3?f(m,d+1)+' m':a<1e8?f(m/1e3,d)+' km':a<1e10?f(m/1e6,d)+' mila km':f(m/UA,2)+' UA'}
+// pianeta disegnato come disco con sfumatura
+function gPlanet(G,cx,cy,r,col,lab){const {x,C,label}=G;r=Math.max(r,2);x.save();x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ const g=x.createRadialGradient(cx-r*.4,cy-r*.4,0,cx-r*.4,cy-r*.4,r*1.1);g.addColorStop(0,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fill();
+ const s=x.createRadialGradient(cx+r*.3,cy+r*.3,r*.2,cx,cy,r);s.addColorStop(0,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=s;x.fill();
+ x.globalAlpha=.3;x.strokeStyle=C.ink;x.lineWidth=1.5;x.stroke();x.restore();if(lab)label(x,lab,cx,cy+r+14,'center',C.ink,14,600)}
+// stella (Sole)
+function gStar(G,cx,cy,r,col='#ffb627'){const {x}=G;x.save();const g=x.createRadialGradient(cx,cy,0,cx,cy,r*2.2);g.addColorStop(0,'#fff6d5');g.addColorStop(.4,col);g.addColorStop(.46,'rgba(255,182,39,.35)');g.addColorStop(1,'rgba(255,182,39,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*2.2,0,7);x.fill();x.restore()}
+// scia: pts = [[px,py],...]
+function gTrail(G,pts,col,w=2.5,dash){const {x}=G;if(pts.length<2)return;x.save();x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.restore()}
+// piccolo satellite con pannelli
+function gSat(G,px,py,ang,col){const {x,C}=G;x.save();x.translate(px,py);x.rotate(ang||0);x.fillStyle='#2f6fb0';x.fillRect(-17,-4,10,8);x.fillRect(7,-4,10,8);x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(-7,0);x.lineTo(7,0);x.stroke();x.fillStyle=col||C.acc;x.fillRect(-5,-5,10,10);x.strokeRect(-5,-5,10,10);x.restore()}
+// risolve l'equazione di Keplero M = E − e sin E
+function kepE(M,e){let E=e<.8?M:Math.PI;for(let i=0;i<40;i++){const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=d;if(Math.abs(d)<1e-12)break}return E}
+// campo stellato fisso (decorativo, leggero)
+function gSky(G){const {x,W,H,C}=G;x.save();x.fillStyle=C.mute;x.globalAlpha=.35;let s=7;for(let i=0;i<70;i++){s=(s*9301+49297)%233280;const px=s/233280*W;s=(s*9301+49297)%233280;const py=s/233280*H;x.fillRect(px,py,1.6,1.6)}x.restore()}
+//META {"title":"Stelle doppie e centro di massa","search":"Simulazione interattiva di due corpi che orbitano attorno al centro di massa comune, pensata per la classe e la LIM: due stelle uguali, una stella e una nana rossa, il Sole e Giove. Si regolano masse, distanza ed eccentricità e si osserva il moto a dondolo della stella e la sua velocità radiale, il metodo con cui si scoprono i pianeti extrasolari. Include la derivazione commentata, una fase prevedi-osserva-spiega, una tabella dati con regressione (terza legge di Keplero generalizzata e rapporto delle distanze) e una modalità docente.","inc":["mag","grav"]}
+const Mt=P=>P.m1+P.m2;
+const TB2=P=>2*Math.PI*Math.sqrt((P.a*UA)**3/(GN*MS*Mt(P)));
+function rel(P,t){const Mn=2*Math.PI*t/TB2(P),E=kepE(((Mn%(2*Math.PI))+2*Math.PI)%(2*Math.PI),P.e),b=P.a*Math.sqrt(1-P.e*P.e);return[P.a*(Math.cos(E)-P.e),b*Math.sin(E)]}
+function bod(P,t){const r=rel(P,t),k1=-P.m2/Mt(P),k2=P.m1/Mt(P);return{x1:k1*r[0],y1:k1*r[1],x2:k2*r[0],y2:k2*r[1],d:Math.hypot(...r)}}
+function vel(P,t){const dt=TB2(P)*1e-5,a=bod(P,t-dt),b=bod(P,t+dt),k=UA/(2*dt);return{vx1:(b.x1-a.x1)*k,vy1:(b.y1-a.y1)*k,vx2:(b.x2-a.x2)*k,vy2:(b.y2-a.y2)*k}}
+const K1=P=>{let m=0;for(let i=0;i<200;i++)m=Math.max(m,Math.abs(vel(P,TB2(P)*i/200).vy1));return m};
+const rs=m=>m<.01?5:7+11*Math.sqrt(m);
+const E={
+ id:'binarie',title:'Stelle doppie e centro di massa',sub:'Due corpi che orbitano l’uno attorno all’altro',h:.01,
+ derT:'Come si ricava il moto dei due corpi',
+ params:[
+  {id:'m1',lab:'Massa del corpo 1 (Sole = 1)',sym:'m₁',min:.1,max:3,step:.01,u:'',d:2,v:1},
+  {id:'m2',lab:'Massa del corpo 2 (Sole = 1)',sym:'m₂',min:.001,max:3,step:.001,u:'',d:3,v:.5},
+  {id:'a',lab:'Distanza media tra i corpi a',sym:'a',min:.1,max:10,step:.01,u:'UA',d:2,v:2},
+  {id:'e',lab:'Eccentricità e',sym:'e',min:0,max:.8,step:.01,u:'',d:2,v:.3}],
+ pNote:'Le masse sono in masse solari: 0,001 è circa la massa di Giove. La croce segna il centro di massa, che resta fermo. L’osservatore guarda dal basso, nel piano dell’orbita. Il tempo scorre accelerato.',
+ pre:[['Due stelle uguali',{m1:1,m2:1,a:2,e:0}],['Stella e nana rossa',{m1:1.2,m2:.3,a:1.5,e:.3}],['Sole e Giove',{m1:1,m2:.001,a:5.2,e:.05}],['Orbite molto ellittiche',{e:.7}]],preL:'Esempi',
+ chips:[['O','Orbite',true],['C','Centro di massa',true],['L','Congiungente',true],['V','Velocità',true]],
+ init:P=>({tt:0,K:TB2(P)/12}),
+ step(S,P,h){S.tt+=h*S.K;if(S.tt>=TB2(P)){S.tt=TB2(P);return'giro'}},
+ sample:(S,P)=>{const v=vel(P,S.tt);return{ty:S.tt/ANNO,vr:v.vy1,v1:Math.hypot(v.vx1,v.vy1)/1e3,v2:Math.hypot(v.vx2,v.vy2)/1e3}},
+ status:(S,P)=>`Orbita completa in ${f(TB2(P)/ANNO,3)} anni`,
+ ro:(S,P)=>{const b=bod(P,S.tt),v=vel(P,S.tt),r1=Math.hypot(b.x1,b.y1),r2=Math.hypot(b.x2,b.y2);return[['Tempo trascorso',f(S.tt/ANNO,3),'anni'],['Distanza tra i corpi',f(b.d,3),'UA'],['Corpo 1 dal centro di massa',f(r1,4),'UA'],['Corpo 2 dal centro di massa',f(r2,4),'UA'],['Rapporto r₁/r₂',f(r1/r2,3),''],['Velocità del corpo 1',f(Math.hypot(v.vx1,v.vy1)/1e3,3),'km/s'],['Velocità del corpo 2',f(Math.hypot(v.vx2,v.vy2)/1e3,2),'km/s'],['Velocità radiale del corpo 1',fs(v.vy1,1),'m/s']]},
+ theory(P){return{html:`<p>Periodo: T = √(a³/(m₁+m₂)) = <b>${f(TB2(P)/ANNO,3)} anni</b></p><p>Distanze dal centro di massa: r₁/r₂ = m₂/m₁ = <b>${f(P.m2/P.m1,3)}</b></p><p>Velocità radiale massima del corpo 1: <b>${f(K1(P),1)} m/s</b></p>`}},
+ graphs:[
+  {lab:'Velocità radiale',yl:'velocità radiale del corpo 1 (m/s)',x:['ty','tempo (anni)',P=>TB2(P)/ANNO],s:[['vr','v radiale','acc']]},
+  {lab:'Velocità',yl:'velocità (km/s)',x:['ty','tempo (anni)',P=>TB2(P)/ANNO],s:[['v1','corpo 1','acc'],['v2','corpo 2','fn']]}],
+ draw(G,S,P){
+  const {x,W,H,C,arrow,label,chips}=G,M=Mt(P),ra=P.a*(1+P.e),ext=ra*Math.max(P.m1,P.m2)/M;
+  const cx=W/2,cy=H/2+12,sc=Math.min((W/2-50)/ext,(H/2-56)/(ext*Math.sqrt(1-P.e*P.e))),X=v=>cx+v*sc,Y=v=>cy-v*sc,b=bod(P,S.tt);
+  if(chips.O){const T=TB2(P);for(const k of[1,2]){const pts=[];for(let i=0;i<=200;i++){const q=bod(P,T*i/200);pts.push([X(q['x'+k]),Y(q['y'+k])])}gTrail(G,pts,k===1?'#e08a00':C.fn,1.6,[5,5])}}
+  if(chips.L){x.save();x.strokeStyle=C.mute;x.lineWidth=1.2;x.beginPath();x.moveTo(X(b.x1),Y(b.y1));x.lineTo(X(b.x2),Y(b.y2));x.stroke();x.restore()}
+  const s1=rs(P.m1),s2=rs(P.m2);
+  if(P.m2<.01)gPlanet(G,X(b.x2),Y(b.y2),s2,'#c99a63');else gStar(G,X(b.x2),Y(b.y2),s2,'#ff7a4a');
+  gStar(G,X(b.x1),Y(b.y1),s1);
+  label(x,'1',X(b.x1),Y(b.y1)-s1-12,'center',C.ink,14,700);label(x,'2',X(b.x2),Y(b.y2)-s2-12,'center',C.ink,14,700);
+  if(chips.C){x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.moveTo(cx-8,cy);x.lineTo(cx+8,cy);x.moveTo(cx,cy-8);x.lineTo(cx,cy+8);x.stroke();label(x,'CM',cx+12,cy+12,'left',C.ink,12,700)}
+  if(chips.V){const v=vel(P,S.tt),vm=Math.max(Math.hypot(v.vx1,v.vy1),Math.hypot(v.vx2,v.vy2));for(const k of[1,2]){const vx=v['vx'+k],vy=v['vy'+k],vv=Math.hypot(vx,vy);if(vv/vm<.02)continue;const L=60*vv/vm,px=X(b['x'+k]),py=Y(b['y'+k]);arrow(x,px,py,px+vx/vv*L,py-vy/vv*L,C.fn,'v'+(k===1?'₁':'₂'),false,3)}}
+  label(x,`Tempo: ${f(S.tt/ANNO,2)} anni`,16,24,'left',C.ink,15,600);
+  label(x,'↑ osservatore',W/2,H-12,'center',C.mute,12,600);
+ },
+ poe:{q:'Prevedi: come si muovono i due corpi?',opts:[['cm','Girano entrambi attorno a un punto tra loro, più vicino al corpo più pesante'],['fermo','Il corpo più pesante resta fermo e l’altro gli gira attorno'],['meta','Girano attorno al punto a metà strada, qualunque siano le masse'],['leggero','Girano attorno a un punto più vicino al corpo più leggero']],
+  guess:['Quanto dura un’orbita completa? (facoltativo)','anni'],meas:(S,P)=>TB2(P)/ANNO,
+  kind:(S,P)=>P.m1===P.m2?'meta':'cm',
+  why:'perché anche il corpo più pesante si muove, e attorno a quale punto girano i due corpi?',hint:'Suggerimento: per il terzo principio le due forze sono uguali e opposte. Su un sistema isolato la forza esterna è nulla: cosa fa il centro di massa?'},
+ record:(S,P)=>({m1:P.m1,m2:P.m2,a:P.a,e:P.e,T:TB2(P)/ANNO,rr:P.m2/P.m1,K:K1(P)}),
+ cols:[['m1','m₁',2],['m2','m₂',3],['a','a (UA)',2],['e','e',2],['T','Periodo (anni)',3],['rr','r₁/r₂',3],['K','v radiale max (m/s)',1]],
+ reg:[['a3M','a³/(m₁+m₂)',r=>r.a**3/(r.m1+r.m2)],['T2','T² (anni²)',r=>r.T**2],['q','m₂/m₁',r=>r.m2/r.m1],['rr','r₁/r₂'],['m2','m₂'],['K','v radiale max (m/s)']],
+ regDef:['a3M','T2'],
+ regNote(kx,ky,m){
+  if(kx==='a3M'&&ky==='T2')return'Terza legge di Keplero con la massa totale: la pendenza è 1 (a in UA, T in anni, masse in masse solari).';
+  if(kx==='q'&&ky==='rr')return'Le distanze dal centro di massa sono inversamente proporzionali alle masse: la pendenza è 1.';
+  if(kx==='m2'&&ky==='K')return'Più è pesante il compagno, più la stella “dondola”: così si scoprono i pianeti extrasolari.';
+ },
+ examples:()=>[[1,1,2,0],[1.2,.3,1.5,.3],[1,.5,3,.2],[2,.8,4,.1],[1,.001,5.2,.05]].map(([m1,m2,a,e])=>{const P={m1,m2,a,e};return{m1,m2,a,e,T:TB2(P)/ANNO,rr:m2/m1,K:K1(P)}}),
+ der:{intro:'Due corpi si attraggono con la stessa forza. Vediamo perché girano entrambi attorno al centro di massa e quanto dura un’orbita.',
+  steps:[
+   ['Forze uguali e opposte.','Per la gravitazione universale e il terzo principio, i due corpi si attirano con forze della stessa intensità, dirette l’uno verso l’altro.','<i>F</i> = <i>G m</i><sub>1</sub> <i>m</i><sub>2</sub> / <i>d</i>²'],
+   ['Il centro di massa.','Il sistema dei due corpi è isolato: la somma delle forze esterne è zero, quindi il centro di massa resta fermo (o si muove di moto rettilineo uniforme).','<i>m</i><sub>1</sub> <i>r</i><sub>1</sub> = <i>m</i><sub>2</sub> <i>r</i><sub>2</sub>'],
+   ['Le distanze dal centro di massa.','Il centro di massa sta sempre sulla congiungente, più vicino al corpo più pesante. I due corpi stanno sempre da parti opposte.','<i>r</i><sub>1</sub> / <i>r</i><sub>2</sub> = <i>m</i><sub>2</sub> / <i>m</i><sub>1</sub>',true],
+   ['Orbite simili.','Ogni corpo descrive un’ellisse attorno al centro di massa, con lo stesso periodo. Le due ellissi hanno la stessa forma ma dimensioni in proporzione inversa alle masse.','<i>r</i><sub>1</sub> = <i>d</i> · <i>m</i><sub>2</sub>/(<i>m</i><sub>1</sub>+<i>m</i><sub>2</sub>) &nbsp;&nbsp; <i>r</i><sub>2</sub> = <i>d</i> · <i>m</i><sub>1</sub>/(<i>m</i><sub>1</sub>+<i>m</i><sub>2</sub>)'],
+   ['La terza legge di Keplero corretta.','Per orbite circolari: la forza di gravità fa da forza centripeta per il corpo 1, che gira a distanza r₁. Sostituendo r₁ si trova che conta la massa totale.','<i>T</i>² = 4π² <i>a</i>³ / [<i>G</i>(<i>m</i><sub>1</sub>+<i>m</i><sub>2</sub>)]',true],
+   ['Il Sole e Giove.','Anche il Sole gira attorno al centro di massa con Giove, che si trova appena fuori dalla superficie del Sole. Il Sole si muove a circa 12 m/s.',''],
+   ['La velocità radiale e gli esopianeti.','Guardando la stella di lato, una volta si avvicina e una volta si allontana: le righe del suo spettro si spostano un po’ verso il blu e verso il rosso (effetto Doppler). Da questo “dondolio” si scoprono pianeti attorno ad altre stelle.','<i>v</i><sub>1</sub> = <i>v</i><sub>rel</sub> · <i>m</i><sub>2</sub>/(<i>m</i><sub>1</sub>+<i>m</i><sub>2</sub>)']],
+  now:(P)=>`<p>T = √(${f(P.a,2)}³ / ${f(Mt(P),3)}) = <b>${f(TB2(P)/ANNO,3)} anni</b></p><p>r₁ : r₂ = ${f(P.m2,3)} : ${f(P.m1,2)} &nbsp;&nbsp; il centro di massa dista <b>${f(P.a*P.m2/Mt(P),4)} UA</b> dal corpo 1 (in media)</p>`}
+};
+
+/* ================= motore comune ================= */
+$('title').textContent=E.title;$('sub').textContent=E.sub;
+const P={};for(const s of E.params)P[s.id]=s.v;if(E.g)P.g=9.81;
+const DEFT={lock:{},ro:true,gr:true,th:false,tb:true,der:true,poe:true,n:5,code:''};
+const KEY=E.id+'.v1';
+let T=structuredClone(DEFT),rows=null;
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){T={...DEFT,...sv.T,lock:{...(sv.T||{}).lock}};for(const k in sv.P||{})if(k in P)P[k]=sv.P[k];rows=sv.rows||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,P,rows}))}catch(e){}};
+const fix=()=>{E.fix&&E.fix(P)};fix();
+
+/* ---------- parametri ---------- */
+$('sliders').innerHTML=E.params.map(s=>`<div class="sl" id="b_${s.id}"><label for="s_${s.id}"><span>${s.lab}</span><output id="o_${s.id}"></output></label>${s.opts?`<select id="s_${s.id}" style="width:100%">${s.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`:`<input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}">`}<div class="lock hidden">Bloccato dal docente</div></div>`).join('');
+$('gBox').classList.toggle('hidden',!E.g);
+if(E.pNote)$('pNote').innerHTML=E.pNote;
+if(E.pre){$('preBox').classList.remove('hidden');$('preL').textContent=E.preL||'Esempi';$('pre').innerHTML=E.pre.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('')}
+function syncInputs(){
+  for(const s of E.params){const el=$('s_'+s.id);el.value=P[s.id];$('o_'+s.id).textContent=s.opts?'':(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'');
+    const lk=!!T.lock[s.id];el.disabled=lk;$('b_'+s.id).classList.toggle('locked',lk);$('b_'+s.id).querySelector('.lock').classList.toggle('hidden',!lk)}
+  $('g').value=String(P.g);$('g').disabled=!!T.lock.g;
+  if(E.pre)for(const b of $('pre').children)b.disabled=Object.keys(E.pre[b.dataset.i][1]).some(k=>T.lock[k]);
+}
+for(const s of E.params)$('s_'+s.id).addEventListener('input',e=>{P[s.id]=+e.target.value;fix();syncInputs();save();reset()});
+$('g').addEventListener('change',e=>{P.g=+e.target.value;fix();syncInputs();save();reset()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(P,E.pre[b.dataset.i][1]);fix();syncInputs();save();reset()});
+
+/* ---------- stato ---------- */
+let S={};
+function reset(){
+  S={t:0,run:false,phase:'pronto',hist:[],pred:null,guess:null,done:null,skip:false,...E.init(P,T)};
+  push();$('poe').classList.add('hidden');$('obs').classList.add('hidden');ui();draw();drawG();
+}
+const push=()=>S.hist.push({t:S.t,...E.sample(S,P)});
+function finish(why){
+  S.phase='fine';S.run=false;S.why=why;
+  const kind=E.poe.kind(S,P);
+  S.done={...E.record(S,P),kind,pred:S.pred?(S.pred===kind?'Corretta':'Da rivedere'):'—',added:false};
+  push();ui();if(S.pred)showObs();
+}
+
+/* ---------- comandi ---------- */
+const SPD=[1,2,.5,.25],SPL=['1×','2×','½×','¼×'];let spd=0;
+$('slow').addEventListener('click',()=>{spd=(spd+1)%SPD.length;$('slow').textContent='Velocità '+SPL[spd]});
+function play(){
+  if(S.run){S.run=false;ui();return}
+  if(S.phase==='fine')reset();
+  if(T.poe&&S.t===0&&!S.pred&&!S.skip){showPoe();return}
+  S.run=true;S.phase='moto';last=null;ui();
+}
+$('play').addEventListener('click',play);$('reset').addEventListener('click',reset);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||!$('teach').classList.contains('hidden'))return;
+  if(e.code==='Space'){e.preventDefault();play()}
+  if(e.key==='r'||e.key==='R')reset();
+});
+$('fsBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('fsBtn').textContent='Non disponibile qui'}});
+const chips={};for(const c of E.chips)chips[c[0]]=c[2];
+$('chips').innerHTML=E.chips.map(c=>`<button class="chip" type="button" data-c="${c[0]}" aria-pressed="${c[2]}">${c[1]}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;chips[k]=!chips[k];b.setAttribute('aria-pressed',chips[k]);draw()});
+
+/* ---------- prevedi, osserva, spiega ---------- */
+const OPTL=Object.fromEntries(E.poe.opts);
+$('poeQ').textContent=E.poe.q;$('explQ').textContent=E.poe.why;$('hint').textContent=E.poe.hint;
+$('opts').innerHTML=E.poe.opts.map(o=>`<button type="button" data-k="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+if(E.poe.guess){$('guessL').textContent=E.poe.guess[0];$('guessU').textContent=E.poe.guess[1]}else $('guessBox').classList.add('hidden');
+let choice=null;
+function showPoe(){
+  choice=null;$('guessT').value='';$('poeGo').disabled=true;
+  for(const b of $('opts').children)b.setAttribute('aria-pressed','false');
+  $('poeSet').textContent=E.params.map(s=>s.sym+' = '+(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'')).join(', ')+(E.g?', g = '+f(P.g)+' m/s²':'');
+  $('poe').classList.remove('hidden');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;choice=b.dataset.k;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});
+$('poeGo').addEventListener('click',()=>{S.pred=choice;const g=parseFloat(String($('guessT').value).replace(',','.'));S.guess=Number.isFinite(g)?g:null;$('poe').classList.add('hidden');S.run=true;S.phase='moto';last=null;ui()});
+$('poeSkip').addEventListener('click',()=>{$('poe').classList.add('hidden');S.skip=true;play()});
+function showObs(){
+  const d=S.done,ok=d.pred==='Corretta';
+  let h=`<p>La tua previsione: <b>${OPTL[S.pred]}</b></p><p>Cosa è successo: <b>${OPTL[d.kind]}</b></p><p><b class="${ok?'ok':'no'}">${ok?'Previsione corretta':'Previsione da rivedere'}</b></p>`;
+  if(S.guess!=null&&E.poe.guess){const m=E.poe.meas(S,P);h+=Number.isFinite(m)?`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, il valore misurato è <b>${f(m,2)} ${E.poe.guess[1]}</b>.</p>`:`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, ma in questa prova non c’è un valore da confrontare.</p>`}
+  $('obsRes').innerHTML=h;$('expl').value='';$('obs').classList.remove('hidden');
+}
+$('obsClose').addEventListener('click',()=>$('obs').classList.add('hidden'));
+$('obsAdd').addEventListener('click',()=>{addRow();$('obs').classList.add('hidden')});
+
+/* ---------- interfaccia ---------- */
+function ui(){
+  $('play').textContent=S.run?'Pausa':(S.t>0&&S.phase==='moto'?'Riprendi':'Avvia');
+  $('status').textContent=S.phase==='pronto'?'Pronto':S.phase==='moto'?(S.run?'In movimento':'In pausa'):E.status(S,P);
+  $('addRow').disabled=!(S.done&&!S.done.added);
+  readouts();
+  const th=E.theory(P,T);$('thBox').innerHTML='<p><b>Valori teorici attesi</b></p>'+th.html;
+  $('roCard').classList.toggle('hidden',!T.ro&&!T.th);
+  $('ro').classList.toggle('hidden',!T.ro);$('roCard').querySelector('h2').classList.toggle('hidden',!T.ro);
+  $('thBox').classList.toggle('hidden',!T.th);
+  $('gCard').classList.toggle('hidden',!T.gr);
+  $('tblCard').classList.toggle('hidden',!T.tb);
+  $('derCard').classList.toggle('hidden',!T.der);$('derNow').innerHTML=E.der.now(P,th);
+}
+function readouts(){$('ro').innerHTML=E.ro(S,P).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b> ${r[2]}</div>`).join('')}
+
+/* ---------- derivazione ---------- */
+$('derIntro').innerHTML=E.der.intro;
+if(E.derT){$('derCard').querySelector('h2').textContent=E.derT;$('tDer').parentNode.lastChild.textContent=' Procedimento: '+E.derT.toLowerCase()}
+if(E.setup)E.setup();
+$('derOl').innerHTML=E.der.steps.map(s=>`<li><p><b>${s[0]}</b> ${s[1]}</p><div class="fx">${s[3]?`<span class="box">${s[2]}</span>`:s[2]}</div></li>`).join('')+`<li class="now"><p><b>Con i valori impostati adesso</b></p><div id="derNow"></div></li>`;
+
+/* ---------- colori ---------- */
+let C={},cdirty=true;const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function cols(){if(!cdirty)return C;for(const n of['bg','ink','mute','stage','wood','wood2','ground','acc','accd','fp','fn','ff','fk','grid','rule','panel','band']){probe.style.color=`var(--${n})`;C[n]=getComputedStyle(probe).color}cdirty=false;return C}
+new MutationObserver(()=>{cdirty=true;draw();drawG();drawR()}).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cdirty=true;draw();drawG();drawR()});
+function fit(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x,W:r.width,H:r.height}}
+function arrow(x,x1,y1,x2,y2,col,lab,dash,lw){
+  const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||(dash?2.5:4);x.setLineDash(dash?[7,5]:[]);
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hl=Math.min(14,L*.5);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.closePath();x.fill();
+  if(lab){x.font='600 16px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const lx=x2+ux*16,ly=y2+uy*16;x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(lab,lx,ly);x.fillText(lab,lx,ly)}
+  x.restore();
+}
+function label(x,txt,px,py,al='center',col,size=15,w=500){x.save();x.font=`${w} ${size}px Lexend, system-ui, sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(txt,px,py);x.fillStyle=col||C.ink;x.fillText(txt,px,py);x.restore()}
+function draw(){const {x,W,H}=fit($('sim'));cols();x.fillStyle=C.stage;x.fillRect(0,0,W,H);E.draw({x,W,H,C,arrow,label,chips},S,P)}
+
+/* ---------- grafici ---------- */
+let gTab=0;
+$('tabs').innerHTML=E.graphs.map((g,i)=>`<button type="button" role="tab" data-g="${i}" aria-selected="${i===0}">${g.lab}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gTab=+b.dataset.g;for(const o of $('tabs').children)o.setAttribute('aria-selected',o===b);drawG()});
+const nice=s=>{const p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+const dec=s=>s<.01?3:s<.1?2:s<1?1:0;
+function axes(x,W,H,x0,xm,ym,xl,yl,y0=0){
+  const l=62,r=16,t=14,b=40,pw=W-l-r,ph=H-t-b;
+  const X=v=>l+(v-x0)/(xm-x0)*pw,Y=v=>t+ph-(v-y0)/(ym-y0)*ph;
+  x.strokeStyle=C.grid;x.lineWidth=1;x.fillStyle=C.mute;x.font='13px Lexend, system-ui, sans-serif';
+  const xs=nice((xm-x0)/5),ys=nice((ym-y0)/4);
+  x.textAlign='center';x.textBaseline='top';
+  for(let i=Math.ceil(x0/xs-1e-9),v=i*xs;v<=xm+1e-9;v=++i*xs){x.strokeStyle=Math.abs(v)<1e-12&&x0<0?C.mute:C.grid;x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),t+ph);x.stroke();x.fillText(f(v||0,dec(xs)),X(v),t+ph+5)}
+  x.textAlign='right';x.textBaseline='middle';
+  for(let i=Math.ceil(y0/ys-1e-9),v=i*ys;v<=ym+1e-9;v=++i*ys){x.strokeStyle=Math.abs(v)<1e-12&&y0<0?C.mute:C.grid;x.beginPath();x.moveTo(l,Y(v));x.lineTo(l+pw,Y(v));x.stroke();x.fillText(f(v||0,dec(ys)),l-6,Y(v))}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+ph);x.lineTo(l+pw,t+ph);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='right';x.textBaseline='bottom';x.fillText(xl,l+pw,H-2);
+  x.save();x.translate(14,t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+  return{X,Y,l,t,pw,ph};
+}
+function line(x,pts,col,w=3,dash){if(!pts.length)return;x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([])}
+function drawG(){
+  if(!T.gr)return;
+  const {x,W,H}=fit($('graph'));cols();x.clearRect(0,0,W,H);
+  const g=E.graphs[gTab],h=S.hist,th=E.theory(P,T);
+  const gx=g.x,xv=p=>gx?p[gx[0]]:p.t;let tm=gx?Math.max(1e-9,(gx[2]?gx[2](P,th):0),...h.map(xv).filter(Number.isFinite)):Math.max(1,(th.tEnd||2)*1.04,S.t);if(gx)tm*=1.04;let x0=0;if(gx&&gx[3]){x0=Math.min(gx[3](P,th),...h.map(xv).filter(Number.isFinite))*1.04}
+  let lo=0,hi=0;
+  if(g.range){[lo,hi]=g.range(P,th)}
+  for(const s of g.s)for(const p of h){const v=p[s[0]];if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  if(g.ref)for(const r of g.ref){const v=r[0](P);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(hi-lo<1e-9)hi=lo+1;const pad=(hi-lo)*.08;if(lo<0)lo-=pad;hi+=pad;
+  const a=axes(x,W,H,x0,tm,hi,gx?gx[1]:'tempo t (s)',g.yl,lo);
+  if(g.ref)for(const r of g.ref){const v=r[0](P);line(x,[[a.X(x0),a.Y(v)],[a.X(tm),a.Y(v)]],C[r[2]],2,[6,5]);x.fillStyle=C[r[2]];x.font='600 13px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='bottom';x.fillText(r[1],a.l+6,a.Y(v)-3)}
+  for(const s of g.s)line(x,h.map(p=>[a.X(xv(p)),a.Y(p[s[0]])]),C[s[2]],s[3]||3,s[4]);
+  if(g.s.length>1&&h.length){const lp=h[h.length-1];
+    const labs=g.s.map(s=>({y:a.Y(lp[s[0]]),c:C[s[2]],n:s[1]})).sort((p,q)=>p.y-q.y);
+    for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    const lx=Math.min(a.X(xv(lp)),a.l+a.pw-120);
+    for(const L of labs){x.fillStyle=L.c;x.font='600 14px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(L.n,lx+6,L.y)}}
+}
+
+/* ---------- tabella e regressione ---------- */
+$('thead').innerHTML='<th>N.</th>'+E.cols.map(c=>`<th>${c[1]}</th>`).join('')+'<th>Previsione</th><th></th>';
+const RV=E.reg;
+$('rx').innerHTML=RV.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('ry').innerHTML=$('rx').innerHTML;$('rx').value=E.regDef[0];$('ry').value=E.regDef[1];
+$('rx').addEventListener('change',drawR);$('ry').addEventListener('change',drawR);
+const val=(r,k)=>{const d=RV.find(c=>c[0]===k);return d&&d[2]?d[2](r):r[k]};
+if(!rows)rows=E.examples().map(r=>({...r,pred:'—',ex:true}));
+function addRow(){if(!S.done||S.done.added)return;const {added,kind,...r}=S.done;rows.push(r);S.done.added=true;save();renderT();ui()}
+$('addRow').addEventListener('click',addRow);
+$('clear').addEventListener('click',()=>{rows=[];save();renderT()});
+const cell=(r,c)=>typeof r[c[0]]==='string'?r[c[0]]:c[3]?fs(r[c[0]],c[2]):f(r[c[0]],c[2]);
+$('copy').addEventListener('click',async()=>{
+  const tx=[['N.',...E.cols.map(c=>c[1]),'Previsione'].join('\t'),...rows.map((r,i)=>[i+1,...E.cols.map(c=>cell(r,c)),r.pred].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copy').textContent='Copiata'}catch(e){$('copy').textContent='Copia non riuscita'}
+  setTimeout(()=>$('copy').textContent='Copia per Excel',1800)});
+function renderT(){
+  const tb=$('tbl').tBodies[0],n=E.cols.length+3;
+  tb.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td>${E.cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td>${r.pred}</td><td><button type="button" data-i="${i}" aria-label="Elimina riga ${i+1}">×</button></td></tr>`).join(''):`<tr><td colspan="${n}" style="text-align:center;color:var(--mute);padding:18px">Nessuna misura. Avvia una prova e premi “Registra l'ultima prova”.</td></tr>`;
+  $('exNote').classList.toggle('hidden',!rows.some(r=>r.ex));
+  drawR();
+}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;rows.splice(+b.dataset.i,1);save();renderT()});
+function drawR(){
+  if(!T.tb)return;
+  const {x,W,H}=fit($('reg'));cols();x.clearRect(0,0,W,H);
+  const kx=$('rx').value,ky=$('ry').value,nx=$('rx').selectedOptions[0].textContent,ny=$('ry').selectedOptions[0].textContent;
+  const used=rows.filter(r=>Number.isFinite(val(r,kx))&&Number.isFinite(val(r,ky)));
+  const pts=used.map(r=>[val(r,kx),val(r,ky)]);
+  let xn=Math.min(...pts.map(p=>p[0]),0),xm=Math.max(...pts.map(p=>p[0]),0),ym=Math.max(...pts.map(p=>p[1]),0),yn=Math.min(...pts.map(p=>p[1]),0);
+  xm=xm>0?xm*1.1:(xn<0?0:1);xn=xn<0?xn*1.1:0;ym=ym>0?ym*1.1:(yn<0?0:1);yn=yn<0?yn*1.1:0;
+  const a=axes(x,W,H,xn,xm,ym,nx,ny,yn);
+  let eq='',note='';
+  if(pts.length>=2){
+    const n=pts.length,sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),syy=pts.reduce((s,p)=>s+p[1]*p[1],0);
+    const den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-12){const m=(n*sxy-sx*sy)/den,q=(sy-m*sx)/n;
+      const r2den=den*(n*syy-sy*sy),r2=r2den>1e-12?((n*sxy-sx*sy)**2)/r2den:1;
+      x.save();x.beginPath();x.rect(a.l,a.t,a.pw,a.ph);x.clip();line(x,[[a.X(xn),a.Y(m*xn+q)],[a.X(xm),a.Y(m*xm+q)]],C.fn,2.5);x.restore();
+      eq=`y = ${f(m,3)} · x ${q<0?'−':'+'} ${f(Math.abs(q),3)}`;note=`Pendenza ${f(m,3)}, intercetta ${f(q,3)}, R² = ${f(r2,3)}`;
+      const extra=E.regNote&&E.regNote(kx,ky,m,q,used);if(extra)note+='. '+extra}
+    else note='Servono almeno due valori di X diversi.';
+  } else note='Servono almeno due misure per tracciare la retta.';
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;
+  for(const p of pts){x.beginPath();x.arc(a.X(p[0]),a.Y(p[1]),6,0,7);x.fill();x.stroke()}
+  $('eq').textContent=eq;$('eqNote').textContent=note;
+}
+
+/* ---------- modalità docente ---------- */
+const LK=[...E.params.map(s=>[s.id,s.lab]),...(E.g?[['g','Gravità']]:[])];
+$('locks').innerHTML=LK.map(l=>`<label class="chk"><input type="checkbox" data-k="${l[0]}"> ${l[1]}</label>`).join('');
+$('tNBox').classList.toggle('hidden',!E.osc);
+const TB={tRo:'ro',tGr:'gr',tTh:'th',tTb:'tb',tDer:'der',tPoe:'poe'};
+function openTeach(){
+  for(const c of $('locks').querySelectorAll('input'))c.checked=!T.lock[c.dataset.k];
+  for(const id in TB)$(id).checked=!!T[TB[id]];
+  $('tN').value=String(T.n);$('tCode').value=T.code||'';$('teach').classList.remove('hidden');
+}
+$('teachBtn').addEventListener('click',()=>{if(T.code){$('codeIn').value='';$('codeErr').textContent='';$('codeDlg').classList.remove('hidden');$('codeIn').focus()}else openTeach()});
+$('codeOk').addEventListener('click',()=>{if($('codeIn').value===T.code){$('codeDlg').classList.add('hidden');openTeach()}else $('codeErr').textContent='Codice errato.'});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeOk').click()});
+$('codeNo').addEventListener('click',()=>$('codeDlg').classList.add('hidden'));
+function applyT(){
+  for(const c of $('locks').querySelectorAll('input'))T.lock[c.dataset.k]=!c.checked;
+  for(const id in TB)T[TB[id]]=$(id).checked;
+  const n=+$('tN').value,ch=n!==T.n;T.n=n;
+  T.code=$('tCode').value.trim();save();syncInputs();if(ch&&!S.run)reset();ui();drawG();renderT();
+}
+$('teach').addEventListener('change',applyT);
+$('tDone').addEventListener('click',()=>{applyT();$('teach').classList.add('hidden')});
+$('tReset').addEventListener('click',()=>{T=structuredClone(DEFT);openTeach();save();syncInputs();ui();drawG();renderT()});
+
+/* ---------- ciclo ---------- */
+let last=null;const HS=E.h||.001;
+function frame(ts){
+  if(S.run){
+    const dt=last==null?0:Math.min(.05,(ts-last)/1000)*SPD[spd];
+    let n=Math.ceil(dt/HS);const h=dt/Math.max(1,n);
+    while(n-->0&&S.run){const r=E.step(S,P,h,T);S.t+=h;if(r){finish(r);break}}
+    if(S.run){push();readouts()}
+    draw();drawG();
+  }
+  last=ts;requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{draw();drawG();drawR()});
+ro.observe($('stage'));ro.observe($('graph'));ro.observe($('reg'));
+document.fonts?.ready.then(()=>{draw();drawG();drawR()});
+syncInputs();reset();renderT();requestAnimationFrame(frame);
+
+
+}
+</script>
+</body>
+</html>

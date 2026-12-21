@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fili percorsi da corrente</title>
+<meta name="claude:search" content="Simulazione interattiva di magnetismo con fili rettilinei percorsi da corrente, perpendicolari allo schermo, pensata per la classe e la LIM. Si aggiungono e trascinano fili con corrente uscente o entrante e si osservano le linee del campo magnetico, gli aghi delle bussole, l'intensità del campo e le forze tra i fili. Include una sonda che misura il campo B, una previsione sulla direzione della forza, una tabella dati con regressione e una modalità docente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--bandink:#ffffff;
+--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--wood2:light-dark(#b88d4f,#6b5130);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--accd:light-dark(#d94c10,#ff8a55);
+--fp:light-dark(#d7263d,#ff5c70);--fn:light-dark(#1769c2,#5aa7ff);--ff:light-dark(#7b3fe4,#b28bff);--fk:light-dark(#2e8b57,#52c98a);
+--grid:light-dark(#e3e8ec,#24323e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:var(--bandink);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
+.top p{margin:2px 0 0;opacity:.8;font-size:15px}
+.top .sp{flex:1}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template-columns:330px minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:clamp(300px,56vh,600px)}
+#sim{display:block;width:100%;height:100%}
+.badge{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chips{position:absolute;right:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:2px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.big{min-height:60px;min-width:120px;border-radius:14px;border:0;font-size:20px;font-weight:600;padding:8px 22px;background:var(--panel);color:var(--ink);border:2px solid var(--rule)}
+.big.go{background:var(--acc);color:#1a0d05;border-color:var(--acc);min-width:170px}
+.big:hover{filter:brightness(1.05)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.params{background:var(--panel);border-radius:16px;padding:16px}
+.params h2,.card h2{font-size:19px;margin:0 0 10px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:32px;accent-color:var(--acc)}
+.sl .lock{font-size:13px;color:var(--mute)}
+.sl.locked label{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.inp{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 10px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.pre button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.out{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.out{grid-template-columns:minmax(0,1fr) 330px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#graph,#reg{width:100%;height:260px;display:block}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro div{border-bottom:1px solid var(--rule);padding-bottom:6px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.th{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}
+.th p{margin:2px 0}
+.hidden{display:none!important}
+.tbl{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:18px}
+.regbox{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.regbox{grid-template-columns:300px minmax(0,1fr)}}
+.eq{font-size:20px;font-weight:600;margin:10px 0 4px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 14px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ov{position:absolute;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ov .box{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:100%;overflow:auto}
+.ov h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;border:2px solid var(--rule);background:var(--panel);border-radius:12px;min-height:46px;padding:6px 14px;font-size:17px}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:600}
+.res{border-radius:12px;padding:10px 12px;background:var(--panel);margin:10px 0}
+.res b.ok{color:var(--fk)}.res b.no{color:var(--fp)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);padding:8px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:10;overflow:auto}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;width:100%}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal h3{font-size:16px;margin:16px 0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#graph{height:300px}
+.stage{height:clamp(360px,64vh,680px)}
+#status{top:auto;bottom:12px;left:auto;right:12px}
+.add{flex:1;font-weight:600;color:#fff;border:0;min-height:48px}
+.add.pos{background:var(--fp)}.add.neg{background:var(--fn)}
+.add:disabled{opacity:.45;cursor:not-allowed}
+.selbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.selbox h3{font-size:17px;margin:0 0 8px}
+.qsel{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--fp);color:#fff;font-weight:700}
+.qsel.n{background:var(--fn)}.qsel.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--bg) inset}
+.compass{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:14px 0}
+.compass button{height:64px;border-radius:12px;border:2px solid var(--rule);background:var(--panel);font-size:28px;font-weight:600}
+.compass button small{font-size:14px}
+.compass button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg))}
+.ft td,.ft th{padding:6px 8px}
+#reg{height:300px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div><a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a><h1>Fili percorsi da corrente</h1><p>Magnetismo: campo di un filo rettilineo e forze tra correnti</p></div>
+  <div class="sp"></div>
+  <button class="ghost" id="fsBtn" type="button">Schermo intero</button>
+  <button class="ghost" id="teachBtn" type="button">Modalità docente</button>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <aside class="params">
+      <h2>Fili</h2><p class="note" style="margin-top:-4px">I fili sono perpendicolari allo schermo. ⊙ corrente uscente verso di te, ⊗ corrente entrante.</p>
+      <div class="row" id="addBox">
+        <button class="btn add pos" id="addP" type="button">+ Filo uscente ⊙</button>
+        <button class="btn add neg" id="addN" type="button">+ Filo entrante ⊗</button>
+      </div>
+      <p class="lock hidden" id="addLock">Aggiungere e togliere fili è bloccato dal docente.</p>
+      <div id="preBox" style="margin-top:12px">
+        <span style="font-size:15px">Configurazioni pronte</span>
+        <div class="pre" id="pre"></div>
+      </div>
+      <div class="selbox" id="selBox"></div>
+      <p class="note">Trascina i fili per spostarli. Tocca un punto vuoto per spostare la sonda.</p>
+    </aside>
+
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sim" aria-label="Sezione dei fili con le linee del campo magnetico e la sonda"></canvas>
+        <div class="badge" id="status"></div>
+        <div class="chips" id="chips"></div>
+
+        <div class="ov hidden" id="poe">
+          <div class="box">
+            <h3 id="poeH">Prevedi: in che direzione è la forza sul filo?</h3>
+            <p class="note">Ricorda: tra due fili con correnti nello stesso verso, e tra fili con correnti in versi opposti, le forze sono diverse. Poi somma le forze.</p>
+            <div class="compass" id="compass"></div>
+            <div class="row"><button class="btn pri" id="poeGo" type="button" disabled>Conferma e mostra le forze</button><button class="btn" id="poeNo" type="button">Annulla</button></div>
+          </div>
+        </div>
+
+        <div class="ov hidden" id="obs">
+          <div class="box">
+            <h3>Osserva e spiega</h3>
+            <div class="res" id="obsRes"></div>
+            <label for="expl"><b>Spiega:</b> perché la forza sul filo ha questa direzione?</label>
+            <p class="note">Suggerimento: correnti concordi si attraggono, correnti discordi si respingono. Disegna la forza dovuta a ogni filo e sommale con la regola del parallelogramma.</p>
+            <textarea id="expl" placeholder="Scrivi qui la tua spiegazione…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="obsClose" type="button">Chiudi</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrls">
+        <button class="big go" id="predict" type="button">Prevedi la forza</button>
+        <button class="big" id="measure" type="button">Registra la misura della sonda</button>
+        <button class="big" id="reset" type="button">Ricomincia</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="out">
+    <div class="card" id="selCard">
+      <h2 id="selH">Forza sul filo selezionato</h2>
+      <div id="forces"></div>
+    </div>
+    <div class="card" id="roCard">
+      <h2>Sonda</h2>
+      <div class="ro" id="ro"></div>
+    </div>
+  </section>
+
+  <section class="card tbl" id="tblCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tabella dati</h2>
+      <div class="row">
+        <button class="btn" id="copy" type="button">Copia per Excel</button>
+        <button class="btn" id="clear" type="button">Svuota tabella</button>
+      </div>
+    </div>
+    <p class="note">Ogni misura registra l’intensità del campo B nel punto della sonda e la distanza r dal filo selezionato. Le forze sono per metro di filo (N/m).</p>
+    <p class="note" id="exNote">Le prime righe sono dati di esempio (un solo filo con 5 A): usa “Svuota tabella” per iniziare con la classe.</p>
+    <div class="scroll" style="margin-top:8px">
+      <table class="stack" id="tbl"><thead><tr><th>N.</th><th>Fili</th><th>I filo selezionato (A)</th><th>r (m)</th><th>B (μT)</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="regbox">
+      <div>
+        <h2>Grafico e retta di regressione</h2>
+        <label for="rx">Asse X</label><select id="rx" style="width:100%;margin-bottom:8px"></select>
+        <label for="ry">Asse Y</label><select id="ry" style="width:100%"></select>
+        <p class="eq" id="eq"></p>
+        <p class="note" id="eqNote"></p>
+      </div>
+      <canvas id="reg" aria-label="Grafico dei dati con retta di regressione"></canvas>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="codeDlg">
+  <div class="box">
+    <h2>Codice docente</h2>
+    <p>Inserisci il codice per aprire la modalità docente.</p>
+    <div class="row"><input class="inp" id="codeIn" type="password" inputmode="numeric" autocomplete="off"><button class="btn pri" id="codeOk" type="button">Apri</button><button class="btn" id="codeNo" type="button">Annulla</button></div>
+    <p class="note" id="codeErr"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="teach">
+  <div class="box">
+    <h2>Modalità docente</h2>
+    <p class="note">Scegli cosa possono fare e vedere gli studenti. Le impostazioni restano salvate su questo browser.</p>
+    <h3>Cosa possono fare gli studenti</h3>
+    <label class="chk"><input type="checkbox" data-k="add"> Aggiungere e togliere fili</label>
+    <label class="chk"><input type="checkbox" data-k="move"> Spostare i fili</label>
+    <label class="chk"><input type="checkbox" data-k="val"> Cambiare l’intensità e il verso delle correnti</label>
+    <h3>Strumenti disponibili</h3>
+    <div class="locks" id="tools"></div>
+    <h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="tFo"> Valori delle forze tra i fili</label>
+    <label class="chk"><input type="checkbox" id="tRo"> Misure della sonda</label>
+    <label class="chk"><input type="checkbox" id="tTb"> Tabella dati</label>
+    <h3>Didattica</h3>
+    <label class="chk"><input type="checkbox" id="tPoe"> Chiedi di prevedere la direzione della forza prima di mostrarla</label>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <p class="note">Se imposti un codice, servirà per riaprire questo pannello.</p>
+    <input class="inp" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nessun codice">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tDone" type="button">Fatto</button><button class="btn" id="tReset" type="button">Ripristina impostazioni</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fs=(x,d=1)=>(x>0?'+':x<0?'−':'')+f(Math.abs(x),d);
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(x,d=2){ // notazione scientifica all'italiana
+  if(!Number.isFinite(x))return'—';if(x===0)return'0';
+  const e=Math.floor(Math.log10(Math.abs(x)));
+  if(e>=-1&&e<4)return f(x,Math.max(0,d-e));
+  let m=x/10**e;if(Math.abs(+m.toFixed(d))>=10){m/=10}
+  const ee=Math.abs(x/10**e)>=9.995?e+1:e;
+  return f(x/10**ee,d)+' × 10'+String(ee).split('').map(c=>SUP[c]).join('');
+}
+const KM=2e-7,MAXQ=8,RPX=17; // μ0/2π in T·m/A
+const LET='ABCDEFGH';
+const PRESETS={
+ 'Un filo':[[5,0,0]],
+ 'Correnti concordi':[[5,-.2,0],[5,.2,0]],
+ 'Correnti opposte':[[5,-.2,0],[-5,.2,0]],
+ 'Tre in fila':[[5,-.3,0],[-5,0,0],[5,.3,0]],
+ 'Triangolo':[[5,0,.2],[5,-.2,-.15],[-5,.2,-.15]],
+ 'Quadrato':[[5,-.18,.18],[-5,.18,.18],[5,.18,-.18],[-5,-.18,-.18]]};
+const TOOLS=[['lines','Linee di campo'],['vec','Bussole'],['pot','Intensità di B (colori)'],['force','Forze'],['probe','Sonda'],['grid','Griglia']];
+const DEFT={lock:{},tools:{lines:true,vec:true,pot:true,force:true,probe:true,grid:true},fo:true,ro:true,tb:true,poe:false,code:''};
+const KEY='filiCorrente.v1';
+let T=structuredClone(DEFT),Q=null,rows=null,probe={x:.25,y:.2},sel=0;
+const show={lines:true,vec:false,pot:false,force:true,probe:true,grid:true};
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){T={...DEFT,...sv.T,lock:{...(sv.T||{}).lock},tools:{...DEFT.tools,...(sv.T||{}).tools}};Q=sv.Q||null;rows=sv.rows||null;if(sv.probe)probe=sv.probe;if(sv.show)Object.assign(show,sv.show)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,Q,rows,probe,show}))}catch(e){}};
+let nid=1;const mk=([q,x,y])=>({id:nid++,q,x,y});
+if(!Q||!Q.length)Q=PRESETS['Correnti concordi'].map(mk);else Q=Q.map(c=>({...c,id:nid++}));
+sel=Math.min(sel,Q.length-1);
+
+/* ---------- fisica ---------- */
+function field(x,y,skip){ // B in μT (Ex,Ey,E per riusare i nomi); V = Σ I·ln r per le linee di campo
+  let Bx=0,By=0,a=0;
+  for(const c of Q){if(c===skip)continue;const dx=x-c.x,dy=y-c.y,r2=dx*dx+dy*dy;if(r2<1e-12)continue;
+    const k=KM*c.q*1e6/r2;Bx+=-k*dy;By+=k*dx;a+=c.q*Math.log(r2)/2}
+  return{Ex:Bx,Ey:By,V:a,E:Math.hypot(Bx,By)};
+}
+function forceOn(c){ // forza per unità di lunghezza (N/m); F>0 repulsiva
+  const parts=Q.filter(o=>o!==c).map(o=>{const dx=c.x-o.x,dy=c.y-o.y,r=Math.hypot(dx,dy),F=-KM*c.q*o.q/r;return{o,r,F,Fx:F*dx/r,Fy:F*dy/r}});
+  const Fx=parts.reduce((s,p)=>s+p.Fx,0),Fy=parts.reduce((s,p)=>s+p.Fy,0);
+  return{parts,Fx,Fy,F:Math.hypot(Fx,Fy)};
+}
+const ang=(x,y)=>{let a=Math.atan2(y,x)*180/Math.PI;return a<0?a+360:a};
+
+/* ---------- stato didattico ---------- */
+let revealed=!T.poe,pred=null;
+function changed(){if(T.poe){revealed=false}save();ui();req()}
+
+/* ---------- pannello cariche ---------- */
+$('pre').innerHTML=Object.keys(PRESETS).map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q=PRESETS[b.dataset.n].map(mk);sel=0;changed()});
+function addQ(sign){
+  if(Q.length>=MAXQ||T.lock.add)return;
+  const b=bounds();let best=null;
+  for(let i=0;i<60&&!best;i++){const x=Math.round((Math.random()*1.4-.7)*b.x*100)/100,y=Math.round((Math.random()*1.4-.7)*b.y*100)/100;
+    if(Q.every(c=>Math.hypot(c.x-x,c.y-y)>.12)&&Math.hypot(probe.x-x,probe.y-y)>.06)best={x,y}}
+  best=best||{x:0,y:0};Q.push({id:nid++,q:sign*5,...best});sel=Q.length-1;changed();
+}
+$('addP').addEventListener('click',()=>addQ(1));$('addN').addEventListener('click',()=>addQ(-1));
+function renderSel(){
+  const c=Q[sel],box=$('selBox');
+  if(!c){box.innerHTML='<p class="note">Nessun filo. Aggiungine uno con i pulsanti qui sopra.</p>';return}
+  const lv=!!T.lock.val;
+  const cur=q=>`${f(Math.abs(q),0)} A ${q>0?'uscente ⊙':q<0?'entrante ⊗':''}`;
+  box.innerHTML=`<h3>Filo ${LET[sel]} selezionato</h3>
+   <div class="sl${lv?' locked':''}"><label for="qv"><span>Corrente I</span><output id="qo">${cur(c.q)}</output></label>
+   <input type="range" id="qv" min="-10" max="10" step="1" value="${c.q}" ${lv?'disabled':''}>${lv?'<div class="lock">Bloccato dal docente</div>':''}</div>
+   <div class="note" style="display:flex;justify-content:space-between;margin:-10px 0 10px"><span>⊗ entrante</span><span>uscente ⊙</span></div><p style="margin:0 0 8px;font-size:15px">Posizione: x = ${f(c.x)} m, y = ${f(c.y)} m</p>
+   <div class="row">${Q.map((o,i)=>`<button type="button" class="qsel${i===sel?' on':''}${o.q<0?' n':''}" data-i="${i}" aria-label="Seleziona il filo ${LET[i]}">${LET[i]}</button>`).join('')}
+   ${T.lock.add?'':`<button type="button" class="btn" id="delQ" style="margin-left:auto">Elimina ${LET[sel]}</button>`}</div>`;
+  $('qv').addEventListener('input',e=>{c.q=+e.target.value;$('qo').textContent=cur(c.q);if(T.poe)revealed=false;save();ui(false);req()});
+  $('qv').addEventListener('change',()=>renderSel());
+  $('delQ')?.addEventListener('click',()=>{Q.splice(sel,1);sel=Math.max(0,Math.min(sel,Q.length-1));changed()});
+}
+$('selBox').addEventListener('click',e=>{const b=e.target.closest('.qsel');if(!b)return;sel=+b.dataset.i;ui();req()});
+
+/* ---------- strumenti (chip) ---------- */
+function renderChips(){
+  $('chips').innerHTML=TOOLS.filter(t=>T.tools[t[0]]).map(t=>`<button class="chip" type="button" data-t="${t[0]}" aria-pressed="${!!show[t[0]]}">${t[1]}</button>`).join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t;
+  if(t==='force'&&T.poe&&!revealed&&!show.force){openPoe();return}
+  show[t]=!show[t];b.setAttribute('aria-pressed',show[t]);save();ui();req()});
+
+/* ---------- comandi ---------- */
+$('reset').addEventListener('click',()=>{Q=PRESETS['Correnti concordi'].map(mk);sel=0;probe={x:.25,y:.2};changed()});
+$('fsBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('fsBtn').textContent='Non disponibile qui'}});
+$('measure').addEventListener('click',()=>{
+  const c=Q[sel],F=field(probe.x,probe.y);
+  rows.push({n:Q.length,q:c?c.q:NaN,r:c?Math.hypot(probe.x-c.x,probe.y-c.y):NaN,E:F.E});save();renderT();
+  $('measure').textContent='Misura registrata';setTimeout(()=>$('measure').textContent='Registra la misura della sonda',1400);
+});
+
+/* ---------- prevedi, osserva, spiega ---------- */
+const DIRS=[[135,'↖','in alto a sinistra'],[90,'↑','in alto'],[45,'↗','in alto a destra'],[180,'←','a sinistra'],[null,'0','forza nulla'],[0,'→','a destra'],[225,'↙','in basso a sinistra'],[270,'↓','in basso'],[315,'↘','in basso a destra']];
+$('compass').innerHTML=DIRS.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="false" aria-label="${d[2]}">${d[1]==='0'?'<small>Nulla</small>':d[1]}</button>`).join('');
+$('compass').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pred=+b.dataset.i;for(const x of $('compass').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});
+function openPoe(){
+  if(!Q[sel])return;pred=null;$('poeGo').disabled=true;for(const x of $('compass').children)x.setAttribute('aria-pressed','false');
+  $('poeH').textContent=`Prevedi: in che direzione è la forza sul filo ${LET[sel]}?`;$('poe').classList.remove('hidden');
+}
+$('predict').addEventListener('click',openPoe);
+$('poeNo').addEventListener('click',()=>$('poe').classList.add('hidden'));
+$('poeGo').addEventListener('click',()=>{
+  const c=Q[sel],Fo=forceOn(c),d=DIRS[pred];
+  const small=Fo.F<1e-12||Q.length<2,a=ang(Fo.Fx,Fo.Fy);
+  let ok;if(d[0]==null)ok=small;else if(small)ok=false;else{const df=Math.abs(((a-d[0])%360+540)%360-180);ok=df<=22.5}
+  const real=small?'forza nulla':DIRS.filter(x=>x[0]!=null).reduce((b,x)=>{const df=Math.abs(((a-x[0])%360+540)%360-180);return df<b[0]?[df,x]:b},[999,null])[1][2];
+  $('obsRes').innerHTML=`<p>La tua previsione: <b>${d[2]}</b></p><p>La forza risultante sul filo ${LET[sel]} è <b>${real}</b>${small?'':` (${f(a,0)}° dall’asse x, ${sci(Fo.F)} N/m)`}.</p><p><b class="${ok?'ok':'no'}">${ok?'Previsione corretta':'Previsione da rivedere'}</b></p>`;
+  revealed=true;show.force=true;$('poe').classList.add('hidden');$('expl').value='';$('obs').classList.remove('hidden');ui();req();
+});
+$('obsClose').addEventListener('click',()=>$('obs').classList.add('hidden'));
+
+/* ---------- interfaccia ---------- */
+function ui(full=true){
+  if(full){renderSel();renderChips()}
+  const nP=Q.filter(c=>c.q>0).length,nN=Q.filter(c=>c.q<0).length;
+  $('status').textContent=`${Q.length} ${Q.length===1?'filo':'fili'}: ${nP} uscenti, ${nN} entranti`;
+  $('addBox').classList.toggle('hidden',!!T.lock.add);$('addLock').classList.toggle('hidden',!T.lock.add);
+  $('addP').disabled=$('addN').disabled=Q.length>=MAXQ;
+  $('preBox').classList.toggle('hidden',!!(T.lock.add||T.lock.move||T.lock.val));
+  $('predict').classList.toggle('hidden',!T.poe||!T.tools.force);
+  $('measure').classList.toggle('hidden',!T.tools.probe||!T.tb);
+  readouts();
+  $('selCard').classList.toggle('hidden',!T.fo||!T.tools.force);
+  $('roCard').classList.toggle('hidden',!T.ro||!T.tools.probe);
+  $('tblCard').classList.toggle('hidden',!T.tb);
+}
+const forcesVisible=()=>show.force&&T.tools.force&&revealed;
+function readouts(){
+  const c=Q[sel];
+  if(!c)$('forces').innerHTML='<p class="note">Nessun filo selezionato.</p>';
+  else if(!revealed&&T.poe)$('forces').innerHTML=`<p>Prima fai la tua previsione con <b>Prevedi la forza</b>.</p>`;
+  else{const Fo=forceOn(c);
+    $('selH').textContent=`Forza sul filo ${LET[sel]} (${f(Math.abs(c.q),0)} A ${c.q>0?'uscente':c.q<0?'entrante':''})`;
+    let h=Fo.parts.length?`<table class="ft"><thead><tr><th>Dovuta a</th><th>Distanza</th><th>Intensità</th><th>Tipo</th></tr></thead><tbody>${Fo.parts.map(p=>`<tr><td>${LET[Q.indexOf(p.o)]} (${f(Math.abs(p.o.q),0)} A ${p.o.q>0?'⊙':p.o.q<0?'⊗':''})</td><td>${f(p.r)} m</td><td>${sci(Math.abs(p.F))} N/m</td><td>${p.F>0?'repulsiva':p.F<0?'attrattiva':'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">C’è un solo filo: nessuna forza.</p>';
+    if(Fo.parts.length)h+=`<div class="ro" style="margin-top:12px"><div><span>Forza risultante (per metro)</span><b>${sci(Fo.F)}</b> N/m</div><div><span>Direzione (dall’asse x)</span><b>${Fo.F>1e-12?f(ang(Fo.Fx,Fo.Fy),0):'—'}</b> °</div><div><span>Componente Fx</span><b>${sci(Fo.Fx)}</b> N/m</div><div><span>Componente Fy</span><b>${sci(Fo.Fy)}</b> N/m</div></div>`;
+    $('forces').innerHTML=h}
+  const F=field(probe.x,probe.y),r=c?Math.hypot(probe.x-c.x,probe.y-c.y):NaN;
+  const R=[['Posizione',`${f(probe.x)}; ${f(probe.y)}`,'m'],[`Distanza da ${c?LET[sel]:'—'}`,f(r),'m'],['Campo B',sci(F.E),'μT'],['Direzione di B',F.E>1e-9?f(ang(F.Ex,F.Ey),0):'—','°'],['Bx',sci(F.Ex),'μT'],['By',sci(F.Ey),'μT']];
+  $('ro').innerHTML=R.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b> ${x[2]}</div>`).join('');
+}
+
+/* ---------- colori ---------- */
+let C={},cdirty=true;const probeEl=document.createElement('i');probeEl.style.display='none';document.body.appendChild(probeEl);
+function cols(){if(!cdirty)return C;for(const n of['bg','ink','mute','stage','acc','fp','fn','ff','fk','grid','rule','panel']){probeEl.style.color=`var(--${n})`;C[n]=getComputedStyle(probeEl).color}
+  C.rgbP=C.fp.match(/\d+/g).slice(0,3).map(Number);C.rgbN=C.fn.match(/\d+/g).slice(0,3).map(Number);C.rgbK=C.fk.match(/\d+/g).slice(0,3).map(Number);C.rgbS=C.stage.match(/\d+/g).slice(0,3).map(Number);cdirty=false;return C}
+new MutationObserver(()=>{cdirty=true;req();drawR()}).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cdirty=true;req();drawR()});
+function fit(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x,W:r.width,H:r.height}}
+function arrow(x,x1,y1,x2,y2,col,lab,dash,lw){
+  const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||(dash?2.5:4);x.setLineDash(dash?[7,5]:[]);
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hl=Math.min(14,L*.5);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.closePath();x.fill();
+  if(lab){x.font='600 16px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const lx=x2+ux*16,ly=y2+uy*16;x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(lab,lx,ly);x.fillText(lab,lx,ly)}
+  x.restore();
+}
+
+/* ---------- geometria ---------- */
+let V={W:1,H:1,sc:1};
+const tp=(x,y)=>[V.W/2+x*V.sc,V.H/2-y*V.sc];
+const tw=(px,py)=>[(px-V.W/2)/V.sc,(V.H/2-py)/V.sc];
+const bounds=()=>({x:V.W/2/V.sc-.03,y:V.H/2/V.sc-.03});
+
+/* ---------- disegno ---------- */
+let pend=false;const req=()=>{if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;draw()})}};
+function draw(){
+  const {x,W,H}=fit($('sim'));cols();
+  V={W,H,sc:Math.min(W/1.2,H/.8)};
+  x.fillStyle=C.stage;x.fillRect(0,0,W,H);
+  if(show.pot&&T.tools.pot)drawPot(x,W,H);
+  if(show.grid&&T.tools.grid)drawGrid(x,W,H);
+  if(show.vec&&T.tools.vec)drawVec(x,W,H);
+  if(show.lines&&T.tools.lines)drawLines(x,W,H);
+  // fili
+  Q.forEach((c,i)=>{const [px,py]=tp(c.x,c.y),col=c.q>0?C.fp:c.q<0?C.fn:C.mute;
+    if(i===sel){x.strokeStyle=C.acc;x.lineWidth=4;x.beginPath();x.arc(px,py,RPX+6,0,7);x.stroke()}
+    x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.arc(px+2,py+3,RPX,0,7);x.fill();
+    x.fillStyle=col;x.beginPath();x.arc(px,py,RPX,0,7);x.fill();
+    x.fillStyle='#fff';x.strokeStyle='#fff';if(c.q>0){x.beginPath();x.arc(px,py,4.5,0,7);x.fill()}else if(c.q<0){x.lineWidth=3;x.beginPath();x.moveTo(px-7,py-7);x.lineTo(px+7,py+7);x.moveTo(px+7,py-7);x.lineTo(px-7,py+7);x.stroke()}
+    x.textAlign='center';x.textBaseline='middle';
+    x.font='600 14px Lexend, system-ui, sans-serif';x.lineWidth=4;x.strokeStyle=C.stage;x.fillStyle=C.ink;
+    const lab=`${LET[i]}  ${f(Math.abs(c.q),0)} A`;x.strokeText(lab,px,py+RPX+15);x.fillText(lab,px,py+RPX+15)});
+  // forze
+  if(forcesVisible()&&Q.length>1){
+    const all=Q.map(forceOn),Fm=Math.max(...all.map(a=>a.F),1e-12);
+    Q.forEach((c,i)=>{const Fo=all[i];if(Fo.F<1e-12)return;const [px,py]=tp(c.x,c.y);
+      const L=24+76*Math.sqrt(Fo.F/Fm),ux=Fo.Fx/Fo.F,uy=-Fo.Fy/Fo.F;
+      if(i===sel)for(const p of Fo.parts){const l=24+76*Math.sqrt(Math.abs(p.F)/Fm),m=Math.abs(p.F);if(m<1e-12)continue;arrow(x,px+p.Fx/m*RPX,py-p.Fy/m*RPX,px+p.Fx/m*(RPX+l),py-p.Fy/m*(RPX+l),C.ff,'',true,2.5)}
+      arrow(x,px+ux*RPX,py+uy*RPX,px+ux*(RPX+L),py+uy*(RPX+L),C.ff,i===sel?'F':'')})}
+  // sonda
+  if(show.probe&&T.tools.probe){const [px,py]=tp(probe.x,probe.y),F=field(probe.x,probe.y);
+    if(F.E>1e-9){const L=Math.min(110,22+30*Math.log10(1+F.E/.5));arrow(x,px,py,px+F.Ex/F.E*L,py-F.Ey/F.E*L,C.fk,'B')}
+    x.strokeStyle=C.ink;x.lineWidth=2.5;x.fillStyle=C.bg;x.beginPath();x.arc(px,py,10,0,7);x.fill();x.stroke();
+    x.beginPath();x.moveTo(px-6,py);x.lineTo(px+6,py);x.moveTo(px,py-6);x.lineTo(px,py+6);x.lineWidth=1.5;x.stroke()}
+  // scala
+  const [sx]=[16],sy=H-16;x.strokeStyle=C.ink;x.fillStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(sx,sy-6);x.lineTo(sx,sy);x.lineTo(sx+.1*V.sc,sy);x.lineTo(sx+.1*V.sc,sy-6);x.stroke();
+  x.font='13px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='bottom';x.fillText('10 cm',sx+.1*V.sc+6,sy+2);
+}
+function drawGrid(x,W,H){
+  x.strokeStyle=C.grid;x.lineWidth=1;const s=.05*V.sc;
+  for(let i=Math.ceil(-W/2/s);i*s<=W/2;i++){x.globalAlpha=i%2?.5:1;x.beginPath();x.moveTo(W/2+i*s,0);x.lineTo(W/2+i*s,H);x.stroke()}
+  for(let i=Math.ceil(-H/2/s);i*s<=H/2;i++){x.globalAlpha=i%2?.5:1;x.beginPath();x.moveTo(0,H/2+i*s);x.lineTo(W,H/2+i*s);x.stroke()}
+  x.globalAlpha=1;
+}
+function drawPot(x,W,H){ // intensità di B
+  const cs=5,nx=Math.ceil(W/cs),ny=Math.ceil(H/cs),img=x.createImageData(nx,ny),d=img.data;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const [wx,wy]=tw(i*cs+cs/2,j*cs+cs/2),b=field(wx,wy).E;
+    const t=Math.min(1,Math.log10(1+b/.5)/Math.log10(1+200))*.65,o=(j*nx+i)*4;
+    for(let k=0;k<3;k++)d[o+k]=C.rgbS[k]+(C.rgbK[k]-C.rgbS[k])*t;d[o+3]=255}
+  const oc=new OffscreenCanvas(nx,ny);oc.getContext('2d').putImageData(img,0,0);
+  x.save();x.imageSmoothingEnabled=true;x.drawImage(oc,0,0,nx*cs,ny*cs);x.restore();
+}
+function drawVec(x,W,H){ // aghi di bussola: rosso = nord, verso B
+  const s=Math.max(40,.09*V.sc),L=s*.36;
+  for(let py=s/2;py<H;py+=s)for(let px=s/2;px<W;px+=s){const [wx,wy]=tw(px,py);
+    if(Q.some(c=>{const [cx,cy]=tp(c.x,c.y);return Math.hypot(cx-px,cy-py)<RPX+10}))continue;
+    const F=field(wx,wy);if(F.E<1e-6)continue;const ux=F.Ex/F.E,uy=-F.Ey/F.E,w=L*.28;
+    x.fillStyle=C.fp;x.beginPath();x.moveTo(px+ux*L,py+uy*L);x.lineTo(px-uy*w,py+ux*w);x.lineTo(px+uy*w,py-ux*w);x.closePath();x.fill();
+    x.fillStyle=C.mute;x.beginPath();x.moveTo(px-ux*L,py-uy*L);x.lineTo(px-uy*w,py+ux*w);x.lineTo(px+uy*w,py-ux*w);x.closePath();x.fill();
+    x.fillStyle=C.ink;x.beginPath();x.arc(px,py,2,0,7);x.fill()}
+}
+function drawLines(x,W,H){ // linee di campo = curve di livello di Σ I·ln r
+  if(!Q.some(c=>c.q))return;
+  const cs=5,nx=Math.ceil(W/cs)+1,ny=Math.ceil(H/cs)+1,G=new Float64Array(nx*ny);let lo=Infinity,hi=-Infinity;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const [wx,wy]=tw(i*cs,j*cs),v=field(wx,wy).V;G[j*nx+i]=v;
+    if(Q.every(c=>{const [cx,cy]=tp(c.x,c.y);return Math.hypot(cx-i*cs,cy-j*cs)>RPX+4})){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  const D=1.5;x.strokeStyle=C.ink;x.globalAlpha=.75;x.lineWidth=1.6;const heads=[];
+  for(let L=Math.ceil(lo/D)*D,n=0;L<=hi&&n<80;L+=D,n++){x.beginPath();let cnt=0;
+    for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+      const a=G[j*nx+i],b=G[j*nx+i+1],c=G[(j+1)*nx+i+1],d=G[(j+1)*nx+i];
+      const pts=[];const e=(p,q,x1,y1,x2,y2)=>{if((p>L)!==(q>L)){const t=(L-p)/(q-p);pts.push([x1+(x2-x1)*t,y1+(y2-y1)*t])}};
+      const X=i*cs,Y=j*cs;e(a,b,X,Y,X+cs,Y);e(b,c,X+cs,Y,X+cs,Y+cs);e(d,c,X,Y+cs,X+cs,Y+cs);e(a,d,X,Y,X,Y+cs);
+      if(pts.length>=2){x.moveTo(...pts[0]);x.lineTo(...pts[1]);if(pts.length===4){x.moveTo(...pts[2]);x.lineTo(...pts[3])}
+        if(++cnt%45===0)heads.push([(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2])}}
+    x.stroke()}
+  x.fillStyle=C.ink;
+  for(const [px,py] of heads){const [wx,wy]=tw(px,py),F=field(wx,wy);if(F.E<1e-9)continue;const vx=F.Ex/F.E,vy=-F.Ey/F.E;
+    x.beginPath();x.moveTo(px+vx*6,py+vy*6);x.lineTo(px-vx*5-vy*5,py-vy*5+vx*5);x.lineTo(px-vx*5+vy*5,py-vy*5-vx*5);x.closePath();x.fill()}
+  x.globalAlpha=1;
+}
+
+/* ---------- trascinamento ---------- */
+let drag=null;
+const ptr=e=>{const r=$('sim').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const overlayOpen=()=>!$('poe').classList.contains('hidden')||!$('obs').classList.contains('hidden');
+function hit(px,py){
+  for(let i=Q.length-1;i>=0;i--){const [cx,cy]=tp(Q[i].x,Q[i].y);if(Math.hypot(cx-px,cy-py)<=RPX+6)return{t:'q',i}}
+  if(show.probe&&T.tools.probe){const [cx,cy]=tp(probe.x,probe.y);if(Math.hypot(cx-px,cy-py)<=16)return{t:'p'}}
+  return null;
+}
+$('sim').addEventListener('pointerdown',e=>{
+  if(overlayOpen())return;const [px,py]=ptr(e),h=hit(px,py);
+  if(h&&h.t==='q'){sel=h.i;ui();req();if(!T.lock.move){drag=h;$('sim').setPointerCapture(e.pointerId)}}
+  else if(h&&h.t==='p'){drag=h;$('sim').setPointerCapture(e.pointerId)}
+  else if(show.probe&&T.tools.probe){const [wx,wy]=tw(px,py);probe={x:Math.round(wx*100)/100,y:Math.round(wy*100)/100};drag={t:'p'};$('sim').setPointerCapture(e.pointerId);readouts();req()}
+  if(drag)e.preventDefault();
+});
+$('sim').addEventListener('pointermove',e=>{
+  const [px,py]=ptr(e);
+  if(!drag){const h=hit(px,py);$('sim').style.cursor=h&&(h.t==='p'||!T.lock.move)?'grab':'';return}
+  const b=bounds();let [wx,wy]=tw(px,py);wx=Math.round(Math.max(-b.x,Math.min(b.x,wx))*100)/100;wy=Math.round(Math.max(-b.y,Math.min(b.y,wy))*100)/100;
+  if(drag.t==='q'){const c=Q[drag.i];if(Q.every(o=>o===c||Math.hypot(o.x-wx,o.y-wy)>=.04)&&(c.x!==wx||c.y!==wy)){c.x=wx;c.y=wy;if(T.poe)revealed=false;ui(false);req()}}
+  else{probe={x:wx,y:wy};readouts();req()}
+  $('sim').style.cursor='grabbing';
+});
+const endDrag=()=>{if(drag){const wasQ=drag.t==='q';drag=null;$('sim').style.cursor='';save();if(wasQ)renderSel()}};
+$('sim').addEventListener('pointerup',endDrag);$('sim').addEventListener('pointercancel',endDrag);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||overlayOpen()||!$('teach').classList.contains('hidden'))return;
+  const c=Q[sel];if(!c||T.lock.move)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!m)return;
+  e.preventDefault();c.x=Math.round((c.x+m[0]*.01)*100)/100;c.y=Math.round((c.y+m[1]*.01)*100)/100;if(T.poe)revealed=false;save();ui();req()});
+
+/* ---------- tabella e regressione ---------- */
+const COLS=[['r','Distanza r (m)'],['ir','1/r (1/m)'],['ir2','1/r² (1/m²)'],['E','Campo B (μT)']];
+const val=(r,k)=>k==='ir'?1/r.r:k==='ir2'?1/(r.r*r.r):r[k];
+$('rx').innerHTML=COLS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('ry').innerHTML=$('rx').innerHTML;$('rx').value='ir';$('ry').value='E';
+$('rx').addEventListener('change',drawR);$('ry').addEventListener('change',drawR);
+if(!rows)rows=[.05,.1,.15,.2,.3,.4].map(r=>({n:1,q:5,r,E:KM*5*1e6/r,ex:true}));
+$('clear').addEventListener('click',()=>{rows=[];save();renderT()});
+const xl=x=>Number.isFinite(x)?x.toExponential(4).replace('.',',').toUpperCase():'';
+$('copy').addEventListener('click',async()=>{
+  const tx=[['N.','Fili','I filo selezionato (A)','r (m)','B (uT)'].join('\t'),...rows.map((r,i)=>[i+1,r.n,f(r.q,0),f(r.r,3),f(r.E,3)].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copy').textContent='Copiata'}catch(e){$('copy').textContent='Copia non riuscita'}
+  setTimeout(()=>$('copy').textContent='Copia per Excel',1800)});
+function renderT(){
+  const tb=$('tbl').tBodies[0];
+  tb.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.n}</td><td>${fs(r.q,0)}</td><td>${f(r.r,3)}</td><td>${sci(r.E)}</td><td><button type="button" data-i="${i}" aria-label="Elimina riga ${i+1}">×</button></td></tr>`).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--mute);padding:18px">Nessuna misura. Sposta la sonda e premi “Registra la misura della sonda”.</td></tr>`;
+  $('exNote').classList.toggle('hidden',!rows.some(r=>r.ex));
+  drawR();
+}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;rows.splice(+b.dataset.i,1);save();renderT()});
+const tick=(v,s)=>{if(v===0)return'0';const a=Math.abs(s);return a>=1e4||a<1e-2?sci(v,1):f(v,a<.1?2:a<1?1:0)};
+function axes(x,W,H,xm,ym,xl,yl,y0=0){
+  const l=78,r=16,t=14,b=40,pw=W-l-r,ph=H-t-b;
+  const X=v=>l+v/xm*pw,Y=v=>t+ph-(v-y0)/(ym-y0)*ph;
+  x.strokeStyle=C.grid;x.lineWidth=1;x.fillStyle=C.mute;x.font='13px Lexend, system-ui, sans-serif';
+  const nice=s=>{const p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+  const xs=nice(xm/4),ys=nice((ym-y0)/4);
+  x.textAlign='center';x.textBaseline='top';
+  for(let i=0,v=0;v<=xm*(1+1e-9);v=++i*xs){x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),t+ph);x.stroke();x.fillText(tick(v,xs),X(v),t+ph+5)}
+  x.textAlign='right';x.textBaseline='middle';
+  for(let i=Math.ceil(y0/ys-1e-9),v=i*ys;v<=ym*(1+1e-9);v=++i*ys){x.beginPath();x.moveTo(l,Y(v));x.lineTo(l+pw,Y(v));x.stroke();x.fillText(tick(v||0,ys),l-6,Y(v))}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+ph);x.lineTo(l+pw,t+ph);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='right';x.textBaseline='bottom';x.fillText(xl,l+pw,H-2);
+  x.save();x.translate(14,t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+  return{X,Y,l,t,pw,ph};
+}
+function drawR(){
+  if(!T.tb)return;
+  const {x,W,H}=fit($('reg'));cols();x.clearRect(0,0,W,H);
+  const kx=$('rx').value,ky=$('ry').value,nx=$('rx').selectedOptions[0].textContent,ny=$('ry').selectedOptions[0].textContent;
+  const used=rows.filter(r=>Number.isFinite(val(r,kx))&&Number.isFinite(val(r,ky)));
+  const pts=used.map(r=>[val(r,kx),val(r,ky)]);
+  let xm=Math.max(...pts.map(p=>p[0]),0),ym=Math.max(...pts.map(p=>p[1]),0),yn=Math.min(...pts.map(p=>p[1]),0);
+  xm=xm>0?xm*1.1:1;ym=ym>0?ym*1.1:(yn<0?0:1);yn=yn<0?yn*1.1:0;
+  const a=axes(x,W,H,xm,ym,nx,ny,yn);
+  let eq='',note='';
+  if(pts.length>=2){
+    const n=pts.length,sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),syy=pts.reduce((s,p)=>s+p[1]*p[1],0);
+    const den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-30){const m=(n*sxy-sx*sy)/den,q=(sy-m*sx)/n;
+      const r2den=den*(n*syy-sy*sy),r2=r2den>0?((n*sxy-sx*sy)**2)/r2den:1;
+      x.save();x.beginPath();x.rect(a.l,a.t,a.pw,a.ph);x.clip();x.strokeStyle=C.fn;x.lineWidth=2.5;x.beginPath();x.moveTo(a.X(0),a.Y(q));x.lineTo(a.X(xm),a.Y(m*xm+q));x.stroke();x.restore();
+      eq=`y = ${sci(m,3)} · x ${q<0?'−':'+'} ${sci(Math.abs(q),3)}`;note=`Pendenza ${sci(m,3)}, intercetta ${sci(q,3)}, R² = ${f(r2,3)}`;
+      const one=used.every(r=>r.n===1),qs=[...new Set(used.map(r=>r.q))];
+      if(kx==='ir'&&ky==='E'){note+='. Con questi assi la pendenza è μ₀·I/(2π)';
+        if(one&&qs.length===1)note+=`: ne ricavi I = 2π·pendenza/μ₀ = ${f(Math.abs(m)/(KM*1e6),2)} A (valore impostato ${f(Math.abs(qs[0]),0)} A).`;else note+=', se le misure sono fatte attorno a un solo filo.'}
+      else if(kx==='r'&&ky==='E')note+='. I punti non stanno su una retta: B è inversamente proporzionale a r. Prova 1/r sull’asse X.';
+      else if(kx==='ir2'&&ky==='E')note+='. Con 1/r² i punti si incurvano: per un filo B dipende da 1/r, non da 1/r² come il campo di una carica.'}
+    else note='Servono almeno due valori di X diversi.';
+  } else note='Servono almeno due misure per tracciare la retta.';
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;
+  for(const p of pts){x.beginPath();x.arc(a.X(p[0]),a.Y(p[1]),6,0,7);x.fill();x.stroke()}
+  $('eq').textContent=eq;$('eqNote').textContent=note;
+}
+
+/* ---------- modalità docente ---------- */
+$('tools').innerHTML=TOOLS.map(t=>`<label class="chk"><input type="checkbox" data-tool="${t[0]}"> ${t[1]}</label>`).join('');
+const TB={tFo:'fo',tRo:'ro',tTb:'tb',tPoe:'poe'};
+function openTeach(){
+  for(const c of $('teach').querySelectorAll('input[data-k]'))c.checked=!T.lock[c.dataset.k];
+  for(const c of $('tools').querySelectorAll('input'))c.checked=!!T.tools[c.dataset.tool];
+  for(const id in TB)$(id).checked=!!T[TB[id]];
+  $('tCode').value=T.code||'';$('teach').classList.remove('hidden');
+}
+$('teachBtn').addEventListener('click',()=>{if(T.code){$('codeIn').value='';$('codeErr').textContent='';$('codeDlg').classList.remove('hidden');$('codeIn').focus()}else openTeach()});
+$('codeOk').addEventListener('click',()=>{if($('codeIn').value===T.code){$('codeDlg').classList.add('hidden');openTeach()}else $('codeErr').textContent='Codice errato.'});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeOk').click()});
+$('codeNo').addEventListener('click',()=>$('codeDlg').classList.add('hidden'));
+function applyT(){
+  for(const c of $('teach').querySelectorAll('input[data-k]'))T.lock[c.dataset.k]=!c.checked;
+  for(const c of $('tools').querySelectorAll('input'))T.tools[c.dataset.tool]=c.checked;
+  const wasPoe=T.poe;for(const id in TB)T[TB[id]]=$(id).checked;
+  if(T.poe!==wasPoe)revealed=!T.poe;
+  T.code=$('tCode').value.trim();save();ui();req();renderT();
+}
+$('teach').addEventListener('change',applyT);
+$('tDone').addEventListener('click',()=>{applyT();$('teach').classList.add('hidden')});
+$('tReset').addEventListener('click',()=>{T=structuredClone(DEFT);revealed=true;openTeach();save();ui();req();renderT()});
+
+/* ---------- avvio ---------- */
+const ro=new ResizeObserver(()=>{req();drawR()});
+ro.observe($('stage'));ro.observe($('reg'));
+document.fonts?.ready.then(()=>{req();drawR()});
+ui();renderT();req();
+}
+</script>
+</body>
+</html>
