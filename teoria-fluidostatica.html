@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La statica dei fluidi</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sulla statica dei fluidi: pressione e densità, legge di Stevino, vasi comunicanti, principio di Pascal e torchio idraulico, pressione atmosferica e barometro di Torricelli, principio di Archimede e galleggiamento. Tre animazioni interattive (sonda nel recipiente, torchio idraulico, cubo che galleggia), esempi svolti, errori comuni, riepilogo e quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:330px}#c3{height:300px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>La statica dei fluidi</h1>
+  <p>Teoria di Fluidi, prima parte. Liquidi e gas fermi: che cos’è la pressione, perché cresce con la profondità, come si trasmette in un liquido e perché alcune cose galleggiano e altre affondano.</p>
+  <div class="laws">
+    <a href="#stevino"><b>Legge di Stevino</b><span>p = p₀ + ρgh</span></a>
+    <a href="#pascal"><b>Principio di Pascal</b><span>F₂ = F₁ · S₂/S₁</span></a>
+    <a href="#archimede"><b>Principio di Archimede</b><span>S = ρ<sub>l</sub>·V<sub>imm</sub>·g</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#pressione">Pressione e densità</a><a href="#stevino">Stevino</a><a href="#vasi">Vasi comunicanti</a><a href="#pascal">Pascal</a><a href="#atmosfera">Pressione atmosferica</a><a href="#archimede">Archimede</a><a href="#galleggiamento">Galleggiamento</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="pressione">
+  <h2><small>Le grandezze di base</small>Pressione e densità</h2>
+  <div class="txt">
+    <p>Un <b>fluido</b> è una sostanza che non ha forma propria e scorre: sono fluidi i liquidi e i gas. In un fluido fermo non ha senso parlare di una forza applicata in un punto, perché il fluido spinge su tutta la superficie con cui è a contatto. Per questo si usa la <b>pressione</b>, la forza perpendicolare per unità di superficie: <span class="eqline">p = F<sub>⊥</sub> / S</span> Si misura in <b>pascal</b>: 1 Pa = 1 N/m². È una pressione piccola, quella di un foglio di carta appoggiato su un tavolo: per questo si usano spesso il kilopascal (kPa), il bar (100 000 Pa) e l’atmosfera (1 atm = 101 325 Pa).</p>
+    <p>La stessa forza produce effetti molto diversi a seconda della superficie: con gli sci si cammina sulla neve fresca, con le scarpe si affonda; un ago buca la pelle perché la superficie della punta è minuscola. La pressione è uno <b>scalare</b>: in un fluido fermo, in un punto, ha lo stesso valore in tutte le direzioni.</p>
+    <p>La <b>densità</b> è la massa per unità di volume, <span class="eqline">ρ = m / V</span> e si misura in kg/m³. L’acqua ha ρ = 1000 kg/m³ (1 kg per litro), il mercurio 13 600 kg/m³, l’aria al livello del mare circa 1,2 kg/m³. I liquidi sono quasi incomprimibili: la loro densità resta praticamente la stessa anche sotto pressioni enormi. I gas invece si comprimono facilmente.</p>
+  </div>
+</section>
+
+<section id="stevino">
+  <h2><small>Il peso del liquido</small>La legge di Stevino</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>In un liquido fermo la pressione cresce linearmente con la profondità h sotto la superficie libera.</p><p class="eq">p = p₀ + ρ·g·h</p></div>
+    <p>Immagina, dentro il liquido, una colonnina verticale di base S che va dalla superficie fino alla profondità h. È ferma, quindi le forze verticali su di essa si bilanciano. Sopra preme l’aria con la forza p₀·S, sotto spinge il liquido con p·S, e il peso della colonnina è m·g = ρ·S·h·g: <span class="eqline">p·S = p₀·S + ρ·S·h·g</span> Dividendo per S si ottiene la legge di Stevino. Il termine ρgh è la <b>pressione idrostatica</b>: è il peso della colonna di liquido sopra un metro quadrato.</p>
+    <p>Conseguenze importanti: tutti i punti alla stessa profondità hanno la stessa pressione (le superfici di uguale pressione sono orizzontali), e la pressione <b>non dipende dalla forma del recipiente</b>. In acqua la pressione aumenta di circa 1 atmosfera ogni 10 m di profondità.</p>
+    <div class="box"><h4>Esempio svolto: il subacqueo</h4>
+      <p>Un subacqueo scende a 25 m di profondità in mare (ρ = 1030 kg/m³). Quale pressione sente?</p>
+      <ol class="steps">
+        <li>Pressione idrostatica: <span class="eqline">ρgh = 1030 · 9,81 · 25 ≈ 253 000 Pa</span></li>
+        <li>Aggiungiamo la pressione atmosferica sulla superficie: <span class="eqline">p = 101 325 + 253 000 ≈ 354 000 Pa</span></li>
+        <li>Sono circa 3,5 atm: su ogni cm² del corpo premono circa 3,5 kg-peso. Il manometro dell’orologio subacqueo mostra di solito solo la pressione relativa, 2,5 bar.</li>
+      </ol>
+    </div>
+    <p id="vasi"><b>Vasi comunicanti.</b> In recipienti collegati alla base e aperti in alto, uno stesso liquido raggiunge la stessa altezza in tutti i rami, qualunque sia la loro forma: è il principio degli acquedotti, delle livelle ad acqua e dei sifoni del lavandino. Se nei due rami di un tubo a U ci sono due liquidi che non si mescolano, all’equilibrio vale <span class="eqline">ρ₁·h₁ = ρ₂·h₂</span> dove le altezze si misurano dalla superficie di separazione: il liquido meno denso forma una colonna più alta. Così si misura la densità di un liquido sconosciuto con un righello.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: la sonda nel recipiente</h3>
+    <p class="hint">Trascina la sonda o usa il cursore. Cambia liquido e forma del recipiente: la pressione sul fondo cambia?</p>
+    <canvas id="c1" aria-label="Recipiente pieno di liquido con una sonda a profondità variabile e frecce di pressione"></canvas>
+    <div class="ctl">
+      <label>Profondità della sonda <output id="o1h"></output><input id="h1" type="range" min="0" max="2" step="0.05" value="1"></label>
+      <label>Liquido <output id="o1l"></output><input id="l1" type="range" min="0" max="3" step="1" value="0"></label>
+      <label>Forma del recipiente <output id="o1f"></output><input id="f1" type="range" min="0" max="2" step="1" value="0"></label>
+    </div>
+    <div class="read"><div>Pressione relativa ρgh<b id="r1r"></b></div><div>Pressione assoluta<b id="r1a"></b></div><div>Pressione sul fondo<b id="r1b"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="pascal">
+  <h2><small>La pressione si trasmette</small>Il principio di Pascal</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Una variazione di pressione in un punto di un liquido fermo e confinato si trasmette inalterata a ogni punto del liquido e alle pareti del recipiente.</p><p class="eq">Δp uguale ovunque</p></div>
+    <p>È una conseguenza della legge di Stevino: se aumenta la pressione p₀ in superficie (per esempio spingendo un pistone), aumenta della stessa quantità la pressione a ogni profondità. Lo verifichi premendo una bottiglia di plastica piena d’acqua: il diavoletto di Cartesio, dentro, “sente” la stretta anche se la mano è lontana.</p>
+    <p><b>Il torchio idraulico.</b> Due cilindri con pistoni di superficie S₁ (piccola) e S₂ (grande) sono collegati da un liquido. Con una forza F₁ sul pistone piccolo si crea la pressione p = F₁/S₁, che agisce anche sul pistone grande: <span class="eqline">F₂ = p·S₂ = F₁ · S₂/S₁</span> La forza viene moltiplicata per il rapporto delle superfici. Così funzionano i sollevatori delle officine, i freni delle automobili e le presse idrauliche.</p>
+    <p>Non si ottiene però niente gratis: il volume di liquido che esce dal cilindro piccolo entra in quello grande, S₁·s₁ = S₂·s₂, quindi il pistone grande si sposta molto meno. Il lavoro si conserva: <span class="eqline">F₁·s₁ = F₂·s₂</span></p>
+    <div class="box"><h4>Esempio svolto: il sollevatore dell’officina</h4>
+      <ol class="steps">
+        <li>Un’auto di 1200 kg sta su un pistone di raggio 20 cm; il pistone piccolo ha raggio 2 cm. Rapporto delle superfici: <span class="eqline">S₂/S₁ = (20/2)² = 100</span></li>
+        <li>Forza minima sul pistone piccolo: <span class="eqline">F₁ = mg/100 = 11 772/100 ≈ 118 N</span> come sollevare 12 kg.</li>
+        <li>Per alzare l’auto di 10 cm il pistone piccolo deve scendere di 100 · 10 cm = 10 m, in tante pompate.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: il torchio idraulico</h3>
+    <p class="hint">Cambia le superfici e la forza, poi premi “Spingi”. Confronta forze e spostamenti nei due pistoni.</p>
+    <canvas id="c2" aria-label="Torchio idraulico con un pistone piccolo, uno grande e un'automobile"></canvas>
+    <div class="ctl">
+      <label>Rapporto delle superfici S₂/S₁ <output id="o2k"></output><input id="k2" type="range" min="1" max="100" step="1" value="50"></label>
+      <label>Forza sul pistone piccolo F₁ <output id="o2F"></output><input id="F2" type="range" min="50" max="500" step="10" value="300"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go2">Spingi</button><button id="rs2">Ricomincia</button></div>
+    <div class="read"><div>Forza sul pistone grande<b id="r2f"></b></div><div>Peso dell’auto (1000 kg)<b id="r2p"></b></div><div>Spostamenti s₁ / s₂<b id="r2s"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="atmosfera">
+  <h2><small>Il peso dell’aria</small>La pressione atmosferica</h2>
+  <div class="txt">
+    <p>Anche l’aria ha un peso: sopra ogni metro quadrato del suolo c’è una colonna d’aria di circa 10 tonnellate. La pressione che ne deriva, al livello del mare, vale in media <span class="eqline">p₀ = 101 325 Pa = 1 atm</span> Non ce ne accorgiamo perché la stessa pressione c’è anche dentro il nostro corpo e da tutti i lati.</p>
+    <p><b>L’esperienza di Torricelli (1644).</b> Un tubo lungo un metro, pieno di mercurio e chiuso in alto, viene capovolto in una bacinella di mercurio. Il mercurio scende fino a circa 76 cm sopra il livello della bacinella e in cima resta il vuoto. Al livello della bacinella la pressione dentro il tubo (peso della colonna) è uguale a quella fuori (peso dell’aria): <span class="eqline">p₀ = ρ<sub>Hg</sub>·g·h → h = 760 mm</span> Da qui l’unità millimetro di mercurio: 1 atm = 760 mmHg. Con l’acqua servirebbe un tubo di più di 10 m: per questo una pompa aspirante non può sollevare l’acqua da un pozzo profondo più di 10 m.</p>
+    <p>Salendo di quota sopra di noi resta meno aria, e l’aria in alto è anche meno compressa: la pressione cala di circa il 12% ogni 1000 m nei primi chilometri. In cima all’Everest è circa un terzo di quella al livello del mare. Gli strumenti che la misurano sono i <b>barometri</b>; quelli che misurano la pressione di un gas in un recipiente si chiamano <b>manometri</b> e di solito indicano la pressione <b>relativa</b>, cioè la differenza rispetto all’atmosfera (le gomme dell’auto “a 2,2 bar” sono a circa 3,2 bar assoluti).</p>
+  </div>
+</section>
+
+<section id="archimede">
+  <h2><small>La spinta dei fluidi</small>Il principio di Archimede</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Un corpo immerso in un fluido riceve una spinta verticale verso l’alto pari al peso del fluido spostato.</p><p class="eq">S = ρ<sub>fluido</sub> · V<sub>immerso</sub> · g</p></div>
+    <p>Da dove viene la spinta? Pensiamo a un cilindro immerso, con le basi orizzontali. La base inferiore è più profonda di quella superiore, quindi per Stevino sente una pressione maggiore: la differenza è ρgh, con h altezza del cilindro. Le forze sulle pareti laterali si annullano a coppie. Resta una forza netta verso l’alto <span class="eqline">S = ρ·g·h·S<sub>base</sub> = ρ·g·V</span> che è proprio il peso del liquido che occuperebbe il posto del corpo. Il risultato vale per corpi di qualsiasi forma.</p>
+    <p>La spinta <b>non dipende</b> dal materiale del corpo né dalla profondità a cui si trova (finché è tutto immerso), ma solo dal volume immerso e dalla densità del fluido. Un corpo appeso a un dinamometro e immerso in acqua sembra pesare meno: il dinamometro segna il <b>peso apparente</b> P − S.</p>
+    <p id="galleggiamento"><b>Galleggiare o affondare.</b> Per un corpo pieno, tutto immerso, peso ρ<sub>c</sub>Vg e spinta ρ<sub>l</sub>Vg hanno lo stesso volume: decide solo il confronto tra le densità.</p>
+    <ul>
+      <li>ρ<sub>c</sub> > ρ<sub>l</sub>: il peso vince e il corpo <b>affonda</b> (un sasso in acqua).</li>
+      <li>ρ<sub>c</sub> = ρ<sub>l</sub>: il corpo resta <b>sospeso</b> dove lo metti (un pesce, un sommergibile in assetto).</li>
+      <li>ρ<sub>c</sub> < ρ<sub>l</sub>: il corpo sale e <b>galleggia</b>, con solo una parte immersa, tale che la spinta uguagli il peso: <span class="eqline">V<sub>imm</sub>/V = ρ<sub>c</sub>/ρ<sub>l</sub></span></li>
+    </ul>
+    <p>Una nave d’acciaio galleggia perché è cava: la sua densità <b>media</b> (acciaio più aria) è minore di quella dell’acqua. Il principio vale anche nei gas: una mongolfiera sale perché l’aria calda all’interno è meno densa dell’aria fredda esterna.</p>
+    <div class="box"><h4>Esempio svolto: la punta dell’iceberg</h4>
+      <ol class="steps">
+        <li>Il ghiaccio ha ρ = 917 kg/m³, l’acqua di mare 1030 kg/m³. Frazione immersa: <span class="eqline">917/1030 ≈ 0,89</span></li>
+        <li>Quindi l’89% dell’iceberg è sott’acqua e se ne vede solo l’11%: la famosa “punta dell’iceberg”.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: galleggia o affonda?</h3>
+    <p class="hint">Scegli la densità del cubo e quella del liquido, poi lascia andare il cubo. Che frazione resta sott’acqua?</p>
+    <canvas id="c3" aria-label="Cubo lasciato in un liquido che galleggia o affonda, con le frecce di peso e spinta"></canvas>
+    <div class="ctl">
+      <label>Densità del cubo <output id="o3c"></output><input id="c3r" type="range" min="100" max="2000" step="10" value="600"></label>
+      <label>Densità del liquido <output id="o3l"></output><input id="l3r" type="range" min="700" max="1500" step="10" value="1000"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go3">Lascia andare</button><button id="rs3">Ricomincia</button></div>
+    <div class="read"><div>ρ<sub>c</sub>/ρ<sub>l</sub><b id="r3r"></b></div><div>Parte immersa<b id="r3i"></b></div><div>Esito<b id="r3e"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Un recipiente largo spinge sul fondo più di uno stretto, perché contiene più acqua.</p><p class="si">A parità di altezza del liquido la pressione sul fondo è la stessa (paradosso idrostatico): conta solo h, non la forma.</p></div>
+    <div><p class="no">La pressione spinge solo verso il basso.</p><p class="si">In un fluido fermo la pressione agisce in tutte le direzioni con la stessa intensità e sempre perpendicolare alle superfici.</p></div>
+    <div><p class="no">La spinta di Archimede è maggiore se il corpo è più profondo.</p><p class="si">Per un corpo tutto immerso la spinta dipende solo dal volume e dalla densità del fluido, non dalla profondità.</p></div>
+    <div><p class="no">I corpi pesanti affondano, quelli leggeri galleggiano.</p><p class="si">Conta la densità, non il peso: una nave di 100 000 tonnellate galleggia, un chiodo di 2 grammi affonda.</p></div>
+    <div><p class="no">Il torchio idraulico crea energia, perché moltiplica la forza.</p><p class="si">Moltiplica la forza ma divide lo spostamento nello stesso rapporto: il lavoro fatto è uguale (o minore, con gli attriti).</p></div>
+    <div><p class="no">Con la cannuccia “aspiriamo” il liquido.</p><p class="si">Abbassiamo la pressione nella cannuccia: è la pressione atmosferica sulla superficie della bibita a spingere il liquido in alto.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo</h2>
+  <p class="lead">Le grandezze e le leggi di questa pagina. Per i fluidi in movimento c’è la pagina <a href="teoria-fluidodinamica.html" target="_top">La dinamica dei fluidi</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead>
+    <tbody>
+      <tr><td>Pressione</td><td>p = F<sub>⊥</sub>/S</td><td>Pa = N/m²</td><td>1 atm = 101 325 Pa = 760 mmHg</td></tr>
+      <tr><td>Densità</td><td>ρ = m/V</td><td>kg/m³</td><td>acqua 1000, mercurio 13 600, aria 1,2</td></tr>
+      <tr><td>Legge di Stevino</td><td>p = p₀ + ρgh</td><td>Pa</td><td>+1 atm ogni 10 m d’acqua</td></tr>
+      <tr><td>Tubo a U, due liquidi</td><td>ρ₁h₁ = ρ₂h₂</td><td>—</td><td>altezze dalla superficie di separazione</td></tr>
+      <tr><td>Principio di Pascal</td><td>F₂ = F₁·S₂/S₁</td><td>N</td><td>il lavoro si conserva: F₁s₁ = F₂s₂</td></tr>
+      <tr><td>Barometro di Torricelli</td><td>p₀ = ρgh</td><td>Pa</td><td>h = 76 cm di mercurio</td></tr>
+      <tr><td>Spinta di Archimede</td><td>S = ρ<sub>l</sub>V<sub>imm</sub>g</td><td>N</td><td>peso del fluido spostato</td></tr>
+      <tr><td>Galleggiamento</td><td>V<sub>imm</sub>/V = ρ<sub>c</sub>/ρ<sub>l</sub></td><td>numero puro</td><td>galleggia se ρ<sub>c</sub> < ρ<sub>l</sub></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[['Pressione e legge di Stevino','stevino.html','p = p₀ + ρgh'],['Tubo a U con due liquidi','tubo-u.html','ρ₁h₁ = ρ₂h₂'],['Torchio idraulico','torchio.html','principio di Pascal'],['Barometro di Torricelli','barometro.html','76 cm di mercurio'],['Spinta di Archimede','archimede.html','peso apparente'],['Galleggiamento','galleggiamento.html','V_imm/V = ρc/ρl'],['Il diavoletto di Cartesio','ludione.html','Pascal, Boyle, Archimede'],['La mongolfiera','mongolfiera.html','Archimede nell’aria']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const PA=101325,WAT='rgba(64,150,230,.45)';
+
+/* ---- 1: sonda nel recipiente ---- */
+{const c=$('c1'),LQ=[['acqua',1000,WAT],['olio',920,'rgba(222,186,40,.55)'],['glicerina',1260,'rgba(196,140,220,.5)'],['mercurio',13600,'rgba(165,172,182,.9)']],FO=['cilindro','si allarga','tubo sottile'],HL=2;
+ const D=()=>+$('h1').value,L=()=>LQ[+$('l1').value],F=()=>+$('f1').value;
+ let G=null;
+ const rad=(z,fo)=>fo===1?.35+.25*z/HL:fo===2?(z<.5?.35:.06):.35; // z dal fondo
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const sc=(h-40)/(HL+.2),cx=w*.36,yb=h-16,ys=yb-HL*sc,Y=z=>yb-z*sc,sx=Math.min(sc*1.6,w*.3/.6),l=L(),fo=F();G={cx,ys,sc};
+  x.fillStyle=C.ground;x.fillRect(0,yb,w,h-yb);
+  x.fillStyle=l[2];x.beginPath();const n=40;for(let i=0;i<=n;i++){const z=i/n*HL;x.lineTo(cx-rad(z,fo)*sx,Y(z))}for(let i=n;i>=0;i--){const z=i/n*HL;x.lineTo(cx+rad(z,fo)*sx,Y(z))}x.closePath();x.fill();
+  x.strokeStyle=C.ink;x.lineWidth=3;for(const s of[-1,1]){x.beginPath();for(let i=0;i<=n;i++){const z=i/n*(HL+.15);x.lineTo(cx+s*rad(Math.min(z,HL),fo)*sx,Y(z))}x.stroke()}x.beginPath();x.moveTo(cx-.35*sx,yb);x.lineTo(cx+.35*sx,yb);x.stroke();
+  const d=D(),py=ys+d*sc,p=l[1]*9.81*d,k=Math.min(34,6+p/2000);
+  for(let a=0;a<8;a++){const u=Math.cos(a*Math.PI/4),v=Math.sin(a*Math.PI/4);arrow(x,cx+u*(13+k),py+v*(13+k),cx+u*12,py+v*12,C.fp,2.5)}
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(cx,py,9,0,7);x.fill();x.stroke();
+  x.strokeStyle=C.mute;x.lineWidth=2;x.beginPath();x.moveTo(cx,py-9);x.lineTo(cx,Math.min(py,ys)-14);x.lineTo(w-90,Math.min(py,ys)-14);x.stroke();
+  x.fillStyle=C.ink;x.font='600 15px Lexend,sans-serif';x.textAlign='center';x.fillText((p/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+' kPa',w-55,Math.min(py,ys)-10);
+  x.font='13px Lexend,sans-serif';x.fillStyle=C.mute;x.textAlign='center';x.fillText('h = '+f(d,2)+' m',cx,py+34);
+  $('r1r').textContent=f(p/1000,1)+' kPa';$('r1a').textContent=f((PA+p)/1000,1)+' kPa';$('r1b').textContent=f(l[1]*9.81*HL/1000,1)+' kPa'});
+ const lbl=()=>{$('o1h').textContent=f(D(),2)+' m';$('o1l').textContent=L()[0];$('o1f').textContent=FO[F()];draw()};
+ for(const i of['h1','l1','f1'])$(i).oninput=lbl;lbl();
+ let drag=false;const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ c.addEventListener('pointerdown',e=>{if(!G)return;const [px,py]=pt(e);if(Math.hypot(px-G.cx,py-(G.ys+D()*G.sc))<26){drag=true;c.setPointerCapture(e.pointerId)}});
+ c.addEventListener('pointermove',e=>{if(!drag)return;const [,py]=pt(e);$('h1').value=Math.max(0,Math.min(HL,(py-G.ys)/G.sc));lbl()});
+ c.addEventListener('pointerup',()=>drag=false)}
+
+/* ---- 2: torchio idraulico ---- */
+{const c=$('c2'),K=()=>+$('k2').value,F1=()=>+$('F2').value,MG=1000*9.81;let s=0;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const k=K(),F2=F1()*k,ok=F2>=MG,yb=h-20,w1=14,w2=Math.min(w*.4,14*Math.sqrt(k)),x1=w*.16,x2=w*.62,top=h*.55,d1=s*(h*.35),d2=s*(h*.35)/k,y1=top+d1,y2=top+30-d2*20;
+  x.fillStyle='rgba(222,186,40,.6)';x.fillRect(x1-w1/2,y1,w1,yb-y1);x.fillRect(x2-w2/2,y2,w2,yb-y2);x.fillRect(x1+w1/2,yb-24,x2-w2/2-x1-w1/2,24);
+  x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.moveTo(x1-w1/2,top-20);x.lineTo(x1-w1/2,yb);x.lineTo(x2+w2/2,yb);x.lineTo(x2+w2/2,top);x.moveTo(x1+w1/2,top-20);x.lineTo(x1+w1/2,yb-24);x.lineTo(x2-w2/2,yb-24);x.lineTo(x2-w2/2,top);x.stroke();
+  x.fillStyle=C.mute;x.fillRect(x1-w1/2,y1-8,w1,8);x.fillRect(x2-w2/2,y2-8,w2,8);x.fillRect(x1-3,y1-50,6,42);
+  // auto stilizzata
+  const cw=Math.max(70,Math.min(140,w2+30)),cy=y2-8;x.fillStyle=C.acc;x.beginPath();x.roundRect(x2-cw/2,cy-24,cw,16,4);x.fill();x.beginPath();x.roundRect(x2-cw/4,cy-38,cw/2,16,6);x.fill();x.fillStyle=C.ink;for(const s2 of[-1,1]){x.beginPath();x.arc(x2+s2*cw*.3,cy-7,7,0,7);x.fill()}
+  arrow(x,x1,y1-110,x1,y1-56,C.fp,4,'F₁');const kk=Math.min(90,60*F2/MG);arrow(x,x2+cw/2+22,cy-10,x2+cw/2+22,cy-10-kk,C.fk,4,'F₂');arrow(x,x2+cw/2+50,cy-10,x2+cw/2+50,cy+50,C.ff,4,'mg');
+  if(!ok){x.fillStyle=C.fp;x.font='600 14px Lexend,sans-serif';x.textAlign='center';x.fillText('la forza non basta',x2,top-60)}
+  $('r2f').textContent=f(F2,0)+' N';$('r2p').textContent=f(MG,0)+' N';$('r2s').textContent=f(s*30,1)+' cm / '+f(s*30/k*10,1)+' mm'});
+ const L2=loop(dt=>{if(F1()*K()<MG)return false;s=Math.min(1,s+dt/2.5);draw();if(s>=1)return false});
+ $('go2').onclick=()=>{s=0;L2.start()};$('rs2').onclick=()=>{L2.stop();s=0;draw()};
+ const lbl=()=>{$('o2k').textContent=K();$('o2F').textContent=F1()+' N';s=0;draw()};for(const i of['k2','F2'])$(i).oninput=lbl;lbl()}
+
+/* ---- 3: galleggia o affonda ---- */
+{const c=$('c3'),RC=()=>+$('c3r').value,RL=()=>+$('l3r').value,a=.2,D=.6;let y=0,v=0;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const sc=(h-60)/(D+.1),cx=w*.45,yb=h-14,ys=yb-D*sc,tw=Math.min(w*.7,1.2*sc),A=a*sc;
+  x.fillStyle=WAT;x.fillRect(cx-tw/2,ys,tw,yb-ys);x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.moveTo(cx-tw/2,ys-30);x.lineTo(cx-tw/2,yb);x.lineTo(cx+tw/2,yb);x.lineTo(cx+tw/2,ys-30);x.stroke();
+  const top=ys+y*sc-A;x.fillStyle=`hsl(30,50%,${Math.max(28,78-RC()/40)}%)`;x.strokeStyle=C.ink;x.lineWidth=2;x.fillRect(cx-A/2,top,A,A);x.strokeRect(cx-A/2,top,A,A);
+  const hi=Math.max(0,Math.min(a,y));if(hi>0){x.fillStyle=WAT;x.fillRect(cx-A/2,top+A-hi*sc,A,hi*sc)}
+  const Pw=RC()*a**3*9.81,S=RL()*a*a*hi*9.81,k=50/Pw,mx=cx+A/2+24,my=top+A/2;arrow(x,mx,my,mx,my+Pw*k,C.ff,4,'P');if(S>0)arrow(x,mx+28,my,mx+28,my-Math.min(110,S*k),C.fk,4,'S');
+  const r=RC()/RL();$('r3r').textContent=f(r,2);$('r3i').textContent=f(Math.min(1,y/a)*100,0)+' %';$('r3e').textContent=r<.995?'galleggia':r>1.005?'affonda':'sospeso'});
+ const L3=loop(dt=>{for(let i=0;i<20;i++){const h2=dt/20,m=RC()*a**3,hi=Math.max(0,Math.min(a,y)),S=RL()*a*a*hi*9.81,b=2*.15*Math.sqrt(RL()*9.81*a*a*m);v+=((m*9.81-S-b*v)/m)*h2;y+=v*h2;if(y<0){y=0;v=Math.max(0,v)}if(y>D){y=D;v=0}}draw();if(y>=D||(Math.abs(v)<1e-3&&Math.abs(RL()*a*a*Math.min(a,y)-RC()*a**3)<1e-4))return false});
+ $('go3').onclick=()=>{y=0;v=0;L3.start()};$('rs3').onclick=()=>{L3.stop();y=0;v=0;draw()};
+ const lbl=()=>{$('o3c').textContent=RC()+' kg/m³';$('o3l').textContent=RL()+' kg/m³';L3.stop();y=0;v=0;draw()};for(const i of['c3r','l3r'])$(i).oninput=lbl;lbl()}
+
+const Q=[
+ ['In una piscina la pressione a 2 m di profondità è doppia di quella a 1 m.',0,'Raddoppia solo la pressione idrostatica ρgh. La pressione assoluta passa da circa 111 kPa a circa 121 kPa, perché c’è anche quella atmosferica.'],
+ ['Un vaso stretto e uno largo, riempiti d’acqua fino alla stessa altezza, hanno la stessa pressione sul fondo.',1,'Per Stevino conta solo l’altezza del liquido, non la forma del recipiente.'],
+ ['La pressione è un vettore diretto verso il basso.',0,'È uno scalare: in un punto di un fluido fermo agisce con la stessa intensità in tutte le direzioni.'],
+ ['Con un barometro ad acqua la colonna sarebbe alta circa 10 m.',1,'h = p₀/(ρg) = 101 325/(1000 · 9,81) ≈ 10,3 m: 13,6 volte più alta di quella di mercurio.'],
+ ['In un torchio idraulico il pistone grande si sposta di più di quello piccolo.',0,'Il volume si conserva: S₁s₁ = S₂s₂. Il pistone grande si sposta molto meno.'],
+ ['Un corpo tutto immerso riceve una spinta maggiore se si trova più in profondità.',0,'La spinta dipende dal volume immerso e dalla densità del fluido, non dalla profondità.'],
+ ['Un blocco di ferro galleggia sul mercurio.',1,'Il ferro (7870 kg/m³) è meno denso del mercurio (13 600 kg/m³): galleggia con circa il 58% del volume immerso.'],
+ ['Un pezzo di legno che galleggia in acqua dolce, in acqua salata resta immerso un po’ meno.',1,'L’acqua salata è più densa: per dare la stessa spinta basta un volume immerso minore.'],
+ ['La spinta di Archimede esiste solo nei liquidi.',0,'Vale in tutti i fluidi, anche nell’aria: è ciò che fa salire palloncini all’elio e mongolfiere.'],
+ ['Premendo una bottiglia chiusa piena d’acqua, la pressione aumenta solo vicino alle dita.',0,'Per il principio di Pascal l’aumento di pressione si trasmette uguale a tutto il liquido.']];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I principi della termodinamica</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sui principi della termodinamica: leggi dei gas perfetti ed equazione di stato, teoria cinetica, primo principio e trasformazioni, macchine termiche e ciclo di Carnot, secondo principio, frigoriferi e pompe di calore, entropia. Con tre animazioni interattive, errori comuni, tabella riassuntiva e quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:300px}#c2{height:320px}#c3{height:300px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>I principi della termodinamica</h1>
+  <p>Teoria di Termologia e termodinamica, seconda parte. Il gas perfetto e il suo modello microscopico, il primo principio e le trasformazioni, le macchine termiche e frigorifere, il secondo principio e l’entropia.</p>
+  <div class="laws">
+    <a href="#gas"><b>Equazione di stato</b><span>pV = nRT</span></a>
+    <a href="#primo"><b>Primo principio</b><span>ΔU = Q − L</span></a>
+    <a href="#macchine"><b>Rendimento di Carnot</b><span>η = 1 − T₂/T₁</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#gas">Gas perfetti</a><a href="#cinetica">Teoria cinetica</a><a href="#primo">Primo principio</a><a href="#trasformazioni">Trasformazioni</a><a href="#macchine">Macchine termiche</a><a href="#secondo">Secondo principio</a><a href="#frigo">Frigoriferi</a><a href="#entropia">Entropia</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="gas">
+  <h2><small>Pressione, volume, temperatura</small>Le leggi dei gas perfetti</h2>
+  <div class="txt">
+    <p>Lo stato di una certa quantità di gas è descritto da tre grandezze: la pressione p, il volume V e la temperatura assoluta T. Misure fatte tenendo fissa una di esse danno tre leggi semplici, valide per i gas rarefatti e lontani dalla liquefazione (il <b>gas perfetto</b>):</p>
+    <ul>
+      <li><b>Legge di Boyle</b> (T costante): <span class="eqline">p · V = costante</span> dimezzando il volume la pressione raddoppia.</li>
+      <li><b>Prima legge di Gay-Lussac</b> (p costante): <span class="eqline">V / T = costante</span></li>
+      <li><b>Seconda legge di Gay-Lussac</b> (V costante): <span class="eqline">p / T = costante</span></li>
+    </ul>
+    <div class="law"><p>Insieme alla legge di Avogadro (a parità di p e T il volume è proporzionale al numero di moli n) le tre leggi si riassumono nell’equazione di stato:</p><p class="eq">p · V = n · R · T &nbsp;&nbsp; R = 8,314 J/(mol·K)</p></div>
+    <p>Con p in pascal e V in m³ il prodotto pV è in joule. Utile ricordare che 1 kPa · 1 L = 1 J, e che una mole di gas a 0 °C e 1 atm occupa 22,4 L.</p>
+  </div>
+</section>
+
+<section id="cinetica">
+  <h2><small>Il modello microscopico</small>La teoria cinetica dei gas</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Il modello cinetico immagina il gas come moltissime particelle piccolissime, in moto disordinato, che urtano elasticamente tra loro e contro le pareti. Ogni urto sulla parete le trasferisce un piccolo impulso 2mv<sub>x</sub>: la somma di miliardi di urti al secondo è la forza che chiamiamo pressione. Facendo la media su tutte le direzioni si ottiene</p>
+    <div class="law"><p class="eq">p · V = ⅓ · N · m · ⟨v²⟩</p></div>
+    <p>Confrontandola con pV = NkT (k = R/N<sub>A</sub> = 1,38 · 10⁻²³ J/K è la <b>costante di Boltzmann</b>) si scopre il significato microscopico della temperatura:</p>
+    <div class="law"><p class="eq">⟨E<sub>c</sub>⟩ = ½ m ⟨v²⟩ = (3/2) k T</p></div>
+    <p>La temperatura assoluta misura l’energia cinetica media delle particelle. A 300 K le molecole d’azoto viaggiano in media a circa 500 m/s, quelle d’elio, più leggere, a circa 1400 m/s. Le velocità non sono tutte uguali: seguono la <b>distribuzione di Maxwell</b>, con poche particelle lente, molte intermedie e poche velocissime.</p>
+    <p>L’<b>energia interna</b> U di un gas perfetto è la somma delle energie delle sue particelle e dipende solo dalla temperatura: <span class="eqline">U = (3/2) nRT</span> per un gas monoatomico, (5/2) nRT per un biatomico come l’aria.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: pressione dagli urti</h3>
+    <p class="hint">Cambia temperatura e volume: guarda la velocità delle particelle e il numero di urti sul pistone.</p>
+    <canvas id="c1" aria-label="Particelle in un contenitore con pistone; il pistone si illumina a ogni urto"></canvas>
+    <div class="ctl">
+      <label>Temperatura <output id="o1t"></output><input id="t1" type="range" min="100" max="900" step="20" value="300"></label>
+      <label>Volume <output id="o1v"></output><input id="v1" type="range" min="40" max="100" step="5" value="100"></label>
+    </div>
+    <div class="read"><div>Urti sul pistone al secondo<b id="r1u"></b></div><div>Pressione relativa ∝ T/V<b id="r1p"></b></div><div>v quadratica media (azoto)<b id="r1v"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="primo">
+  <h2><small>La conservazione dell’energia</small>Il primo principio della termodinamica</h2>
+  <div class="txt">
+    <p>Un gas può scambiare energia con l’esterno in due modi: ricevendo o cedendo <b>calore</b> Q (per una differenza di temperatura) e compiendo o subendo <b>lavoro</b> L (spostando un pistone). Se il volume cambia di ΔV a pressione costante, il gas compie il lavoro <span class="eqline">L = p · ΔV</span> In generale il lavoro è l’<b>area sotto la curva</b> della trasformazione nel piano p–V: positivo se il gas si espande, negativo se viene compresso.</p>
+    <div class="law"><p>La variazione di energia interna del gas è il calore ricevuto meno il lavoro compiuto:</p><p class="eq">ΔU = Q − L</p></div>
+    <p>Convenzione dei segni: Q > 0 se il gas assorbe calore, L > 0 se il gas compie lavoro sull’esterno. È la conservazione dell’energia: non si può costruire una macchina che produca lavoro dal nulla (<b>moto perpetuo di prima specie</b>).</p>
+  </div>
+</section>
+
+<section id="trasformazioni">
+  <h2><small>Quattro casi da conoscere</small>Le trasformazioni del gas perfetto</h2>
+  <div class="cols">
+  <div class="txt">
+    <ul>
+      <li><b>Isocora</b> (V costante): L = 0, quindi Q = ΔU = n c<sub>V</sub> ΔT. Tutto il calore cambia la temperatura.</li>
+      <li><b>Isobara</b> (p costante): L = pΔV e Q = n c<sub>p</sub> ΔT, con c<sub>p</sub> = c<sub>V</sub> + R (relazione di Mayer): serve più calore che a volume costante, perché una parte diventa lavoro.</li>
+      <li><b>Isoterma</b> (T costante): ΔU = 0, quindi Q = L = nRT ln(V<sub>f</sub>/V<sub>i</sub>). Tutto il calore assorbito diventa lavoro. Nel piano p–V è un ramo di iperbole.</li>
+      <li><b>Adiabatica</b> (Q = 0): L = −ΔU. Il gas che si espande si raffredda, quello compresso si scalda (la pompa della bicicletta). Vale pV<sup>γ</sup> = costante, con γ = c<sub>p</sub>/c<sub>V</sub> (5/3 monoatomico, 7/5 biatomico): la curva è più ripida dell’isoterma.</li>
+    </ul>
+    <p>Un <b>ciclo</b> riporta il gas allo stato iniziale: ΔU = 0, quindi il lavoro netto è uguale al calore netto assorbito, e vale l’area racchiusa dal ciclo. Percorso in senso orario il ciclo produce lavoro (macchina termica), in senso antiorario lo assorbe (macchina frigorifera).</p>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: Q, L e ΔU</h3>
+    <p class="hint">0,08 mol di gas monoatomico da 100 kPa e 2 L. Scegli la trasformazione e il volume finale.</p>
+    <canvas id="c2" aria-label="Diagramma p-V con la trasformazione scelta e barre di calore, lavoro ed energia interna"></canvas>
+    <div class="ctl">
+      <label>Trasformazione <output id="o2k"></output><input id="k2" type="range" min="0" max="3" step="1" value="0"></label>
+      <label>Volume finale (o, nell’isocora, T finale/T iniziale) <output id="o2r"></output><input id="r2" type="range" min="0.5" max="2.5" step="0.05" value="2"></label>
+    </div>
+    <div class="read"><div>Calore Q<b id="r2q"></b></div><div>Lavoro L<b id="r2l"></b></div><div>ΔU = Q − L<b id="r2u"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="macchine">
+  <h2><small>Dal calore al lavoro</small>Le macchine termiche</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Una <b>macchina termica</b> lavora ciclicamente: assorbe il calore Q₁ da una sorgente calda (la combustione, il vapore), produce il lavoro L e cede il calore Q₂ a una sorgente fredda (l’ambiente, il fiume, l’aria dello scarico). Poiché in un ciclo ΔU = 0: <span class="eqline">L = Q₁ − Q₂</span></p>
+    <div class="law"><p>Il <b>rendimento</b> è la frazione del calore assorbito che diventa lavoro:</p><p class="eq">η = L / Q₁ = 1 − Q₂ / Q₁</p></div>
+    <p><b>Ciclo di Carnot.</b> Il ciclo ideale fatto di due isoterme (a T₁ e T₂) e due adiabatiche, tutte reversibili. Per esso Q₂/Q₁ = T₂/T₁, quindi <span class="eqline">η<sub>C</sub> = 1 − T₂ / T₁</span> con le temperature in kelvin. Il <b>teorema di Carnot</b> dice che nessuna macchina tra le stesse temperature può fare meglio. Una centrale tra 800 K e 300 K ha al massimo η = 62,5 %; quelle reali arrivano al 40–45 %.</p>
+    <p><b>Il motore a scoppio</b> segue (idealmente) il ciclo Otto: compressione adiabatica, combustione a volume costante, espansione adiabatica, scarico. Il suo rendimento ideale dipende dal rapporto di compressione r: η = 1 − 1/r<sup>γ−1</sup>. Il Diesel comprime di più e rende di più.</p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: il rendimento massimo</h3>
+    <p class="hint">Sposta le temperature delle due sorgenti e guarda come si dividono i flussi di energia.</p>
+    <canvas id="c3" aria-label="Diagramma dei flussi di energia di una macchina di Carnot tra due sorgenti"></canvas>
+    <div class="ctl">
+      <label>Sorgente calda T₁ <output id="o3a"></output><input id="a3" type="range" min="350" max="1500" step="10" value="800"></label>
+      <label>Sorgente fredda T₂ <output id="o3b"></output><input id="b3" type="range" min="50" max="500" step="10" value="300"></label>
+    </div>
+    <div class="read"><div>Rendimento di Carnot<b id="r3e"></b></div><div>Lavoro per 1000 J assorbiti<b id="r3l"></b></div><div>Calore ceduto<b id="r3q"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="secondo">
+  <h2><small>Il verso dei processi</small>Il secondo principio della termodinamica</h2>
+  <div class="txt">
+    <p>Il primo principio non vieta che una macchina trasformi tutto il calore in lavoro, né che il calore passi da solo dal freddo al caldo. Eppure non succede mai. Il secondo principio ha due enunciati equivalenti:</p>
+    <div class="law"><p><b>Kelvin-Planck:</b> è impossibile una trasformazione il cui unico risultato sia trasformare in lavoro il calore preso da una sola sorgente.</p><p><b>Clausius:</b> è impossibile una trasformazione il cui unico risultato sia far passare calore da un corpo più freddo a uno più caldo.</p></div>
+    <p>Conseguenze: ogni macchina termica deve cedere un po’ di calore a una sorgente fredda (η < 1); non si può costruire un <b>moto perpetuo di seconda specie</b>, ad esempio una nave che si muova raffreddando l’acqua del mare. Se uno dei due enunciati fosse falso, lo sarebbe anche l’altro.</p>
+    <p>I processi reali sono <b>irreversibili</b>: attriti, scambi di calore con differenze di temperatura finite, espansioni libere, mescolamenti. Una trasformazione reversibile è un caso ideale, lentissimo, che si può ripercorrere all’indietro lasciando tutto come prima.</p>
+  </div>
+</section>
+
+<section id="frigo">
+  <h2><small>Il ciclo al contrario</small>Frigoriferi e pompe di calore</h2>
+  <div class="txt">
+    <p>Una macchina frigorifera percorre il ciclo in senso inverso: usando il lavoro L del compressore preleva il calore Q₂ dall’ambiente freddo (l’interno del frigorifero, l’aria esterna d’inverno) e cede Q₁ = Q₂ + L all’ambiente caldo (la cucina, la casa). Il fluido refrigerante evapora nell’<b>evaporatore</b> assorbendo calore, viene compresso, condensa nel <b>condensatore</b> cedendo calore, e si raffredda passando per la <b>valvola di espansione</b>.</p>
+    <p>Si misura con il <b>coefficiente di prestazione</b>: per un frigorifero <span class="eqline">COP = Q₂ / L ≤ T₂ / (T₁ − T₂)</span> per una pompa di calore <span class="eqline">COP = Q₁ / L ≤ T₁ / (T₁ − T₂)</span> Una pompa di calore con COP = 4 porta in casa 4 kWh di calore per ogni kWh elettrico: non viola la conservazione dell’energia, perché gli altri 3 kWh li prende dall’aria esterna. Più è grande la differenza di temperatura, più il COP cala.</p>
+  </div>
+</section>
+
+<section id="entropia">
+  <h2><small>Ordine, disordine, probabilità</small>L’entropia</h2>
+  <div class="txt">
+    <p>Il secondo principio si può esprimere con una grandezza, l’<b>entropia</b> S. Clausius la definì a partire dal calore scambiato in modo reversibile alla temperatura assoluta T: <span class="eqline">ΔS = Q / T</span> Quando il calore Q passa da un corpo caldo a uno freddo, il caldo perde Q/T₁ e il freddo guadagna Q/T₂, che è di più: l’entropia totale aumenta.</p>
+    <div class="law"><p>In un sistema isolato l’entropia non diminuisce mai: aumenta nei processi irreversibili e resta costante in quelli reversibili.</p><p class="eq">ΔS<sub>isolato</sub> ≥ 0</p></div>
+    <p>Boltzmann ne diede il significato microscopico: <span class="eqline">S = k · ln W</span> dove W è il numero di modi microscopici (microstati) con cui si può realizzare lo stato macroscopico. Un gas che si espande libero nel vuoto non torna da solo nella metà di partenza non perché sia vietato, ma perché lo stato «tutte le particelle a sinistra» ha una probabilità di 1/2<sup>N</sup>: con N = 10²³ particelle non succede mai in tutta la vita dell’universo. L’entropia misura quanto uno stato è probabile e dà al tempo una direzione.</p>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Nell’equazione pV = nRT si può usare la temperatura in °C.</p><p class="si">Serve sempre la temperatura assoluta in kelvin: a 0 °C il gas ha ancora pressione e volume.</p></div>
+    <div><p class="no">Se il gas riceve calore, la sua temperatura aumenta sempre.</p><p class="si">Nell’isoterma il gas riceve calore e T resta costante: tutto il calore diventa lavoro.</p></div>
+    <div><p class="no">In un’adiabatica la temperatura non cambia.</p><p class="si">Adiabatica vuol dire Q = 0, non ΔT = 0: espandendosi il gas si raffredda.</p></div>
+    <div><p class="no">Un motore perfetto, senza attriti, avrebbe rendimento 100 %.</p><p class="si">Anche la macchina ideale di Carnot cede calore alla sorgente fredda: η = 1 − T₂/T₁ < 1.</p></div>
+    <div><p class="no">Lasciando aperto il frigorifero si raffredda la cucina.</p><p class="si">Il frigorifero cede alla cucina Q₂ + L, più di quanto ne toglie: la cucina si scalda.</p></div>
+    <div><p class="no">L’entropia di un corpo non può mai diminuire.</p><p class="si">Può diminuire, se il corpo cede calore; è l’entropia totale di un sistema isolato che non diminuisce.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo</h2>
+  <p class="lead">Le grandezze e le leggi di questa pagina. Per temperatura, calore e cambiamenti di stato c’è la pagina <a href="teoria-calore.html" target="_top">Temperatura e calore</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead>
+    <tbody>
+      <tr><td>Equazione di stato</td><td>pV = nRT</td><td>J</td><td>R = 8,314 J/(mol·K), T in kelvin</td></tr>
+      <tr><td>Temperatura e particelle</td><td>⟨E<sub>c</sub>⟩ = (3/2)kT</td><td>J</td><td>k = 1,38·10⁻²³ J/K</td></tr>
+      <tr><td>Energia interna</td><td>ΔU = n c<sub>V</sub> ΔT</td><td>J</td><td>c<sub>V</sub> = 3/2 R (mono), 5/2 R (bi)</td></tr>
+      <tr><td>Primo principio</td><td>ΔU = Q − L</td><td>J</td><td>L > 0 se il gas si espande</td></tr>
+      <tr><td>Lavoro</td><td>L = area sotto p(V)</td><td>J</td><td>isobara: L = pΔV</td></tr>
+      <tr><td>Isoterma</td><td>Q = L = nRT ln(V<sub>f</sub>/V<sub>i</sub>)</td><td>J</td><td>ΔU = 0</td></tr>
+      <tr><td>Adiabatica</td><td>pV<sup>γ</sup> = cost.</td><td>—</td><td>Q = 0, L = −ΔU</td></tr>
+      <tr><td>Rendimento</td><td>η = L/Q₁ = 1 − Q₂/Q₁</td><td>—</td><td>sempre minore di 1</td></tr>
+      <tr><td>Carnot</td><td>η<sub>C</sub> = 1 − T₂/T₁</td><td>—</td><td>il massimo possibile tra T₁ e T₂</td></tr>
+      <tr><td>Frigorifero</td><td>COP = Q₂/L</td><td>—</td><td>pompa di calore: COP = Q₁/L</td></tr>
+      <tr><td>Entropia</td><td>ΔS = Q/T, &nbsp; S = k ln W</td><td>J/K</td><td>sistema isolato: ΔS ≥ 0</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[['Le leggi dei gas','gas.html','pV = nRT'],['Teoria cinetica dei gas','cinetica.html','pressione dagli urti'],['Il primo principio','primo-principio.html','ΔU = Q − L'],['Cicli termodinamici','cicli.html','lavoro = area'],['La macchina di Carnot','carnot.html','η = 1 − T₂/T₁'],['Il motore a scoppio','otto.html','cicli Otto e Diesel'],['Frigorifero e pompa di calore','frigorifero.html','COP'],['Entropia e irreversibilità','entropia.html','S = k ln W']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const fs=(v,d=0)=>(v>0.05?'+':v<-0.05?'−':'')+f(Math.abs(v),d);
+
+/* ---- 1: particelle e pistone ---- */
+{const c=$('c1'),N=60,pts=[];let hits=0,rate=0,acc=0,flash=0;for(let i=0;i<N;i++){const a=Math.random()*6.283;pts.push({x:Math.random(),y:Math.random(),a})}
+ const T=()=>+$('t1').value,V=()=>+$('v1').value/100;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const L=(w-80)*V(),x0=20,y0=16,H=h-32;
+  x.fillStyle=C.panel;x.fillRect(x0,y0,L,H);x.strokeStyle=C.ink;x.lineWidth=3;x.strokeRect(x0,y0,L,H);
+  x.fillStyle=flash>0?C.acc:C.mute;x.fillRect(x0+L,y0-4,12,H+8);x.fillRect(x0+L+12,y0+H/2-5,w,10);
+  for(const p of pts){x.fillStyle=C.fn;x.beginPath();x.arc(x0+5+p.x*(L-10),y0+5+p.y*(H-10),4.5,0,7);x.fill()}
+  $('o1t').textContent=T()+' K';$('o1v').textContent=Math.round(V()*100)+' %';$('r1u').textContent=f(rate,0);$('r1p').textContent=f(T()/300/V(),2)+' ×';$('r1v').textContent=f(Math.sqrt(3*8.314*T()/.028),0)+' m/s'});
+ const L1=loop(dt=>{const L=(c.clientWidth-80)*V(),H=c.clientHeight-32,sp=Math.sqrt(T()/300)*160;
+  for(const p of pts){p.x+=Math.cos(p.a)*sp*dt/Math.max(20,L);p.y+=Math.sin(p.a)*sp*dt/Math.max(20,H);
+   if(p.x>1){p.x=2-p.x;p.a=Math.PI-p.a;hits++;flash=.05}if(p.x<0){p.x=-p.x;p.a=Math.PI-p.a}if(p.y>1){p.y=2-p.y;p.a=-p.a}if(p.y<0){p.y=-p.y;p.a=-p.a}if(Math.random()<dt*.6)p.a+=(Math.random()-.5)*2}
+  acc+=dt;flash-=dt;if(acc>=1){rate=hits/acc;hits=0;acc=0}draw()});
+ for(const i of['t1','v1'])$(i).oninput=draw;
+ new IntersectionObserver(e=>{e[0].isIntersecting&&!matchMedia('(prefers-reduced-motion: reduce)').matches?L1.start():L1.stop()}).observe(c)}
+
+/* ---- 2: trasformazioni ---- */
+{const c=$('c2'),KN=['isobara','isocora','isoterma','adiabatica'],n=200/(8.314*300),g=5/3;
+ const st=(k,r,s)=>{let V=2,p=100,L=0;if(k===1){const T=300*(1+(r-1)*s);p=n*8.314*T/V}else{V=2*(1+(r-1)*s);if(k===0)L=100*(V-2);else if(k===2){p=200/V;L=200*Math.log(V/2)}else{p=100*Math.pow(2/V,g);L=(200-p*V)/(g-1)}}const dU=1.5*(p*V-200);return{V,p,L,dU,Q:dU+L}};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const k=+$('k2').value,r=+$('r2').value,e=st(k,r,1),pw=w*.62,l=46,rr=pw-8,t=14,b=h-34,Vm=5.2,pm=Math.max(100,st(k,r,1).p,st(k,r,0).p)*1.2,X=v=>l+v/Vm*(rr-l),Y=p=>b-p/pm*(b-t);
+  x.strokeStyle=C.rule;x.lineWidth=1;for(let v=1;v<=5;v++){x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),b);x.stroke();txt(x,v+' L',X(v),b+14,'center',C.mute,11,500)}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,b);x.lineTo(rr,b);x.stroke();txt(x,'p (kPa)',l+4,t+6,'left',C.mute,12,600);for(const pv of[100,200,300,400,500,600])if(pv<pm)txt(x,String(pv),l-6,Y(pv),'right',C.mute,11,500);
+  const pts=[];for(let i=0;i<=60;i++){const q=st(k,r,i/60);pts.push([X(q.V),Y(q.p)])}
+  if(k!==1){x.fillStyle=e.L>=0?C.fk:C.fp;x.globalAlpha=.25;x.beginPath();x.moveTo(pts[0][0],b);pts.forEach(p=>x.lineTo(...p));x.lineTo(pts[60][0],b);x.fill();x.globalAlpha=1}
+  x.strokeStyle=C.fn;x.lineWidth=3;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.fillStyle=C.acc;x.beginPath();x.arc(...pts[60],6,0,7);x.fill();
+  const bx=pw+10,bw=w-bx-10,mx=Math.max(1,Math.abs(e.Q),Math.abs(e.L),Math.abs(e.dU)),z=t+(b-t)/2,sc=(b-t)/2/mx,cw=bw/3-8;
+  x.strokeStyle=C.ink;x.beginPath();x.moveTo(bx,z);x.lineTo(bx+bw,z);x.stroke();
+  [['Q',e.Q,C.fp],['L',e.L,C.fk],['ΔU',e.dU,C.ff]].forEach(([nm,v,col],i)=>{const cx=bx+4+i*(cw+8);x.fillStyle=col;x.fillRect(cx,v>=0?z-v*sc:z,cw,Math.abs(v)*sc);txt(x,nm,cx+cw/2,b+14,'center',C.ink,13,700)});
+  $('o2k').textContent=KN[k];$('o2r').textContent=f(r,2);$('r2q').textContent=fs(e.Q,0)+' J';$('r2l').textContent=fs(e.L,0)+' J';$('r2u').textContent=fs(e.dU,0)+' J'});
+ for(const i of['k2','r2'])$(i).oninput=draw}
+
+/* ---- 3: Carnot ---- */
+{const c=$('c3');
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);let T1=+$('a3').value,T2=Math.min(+$('b3').value,T1-10);const e=1-T2/T1,cx=w/2,top=36,bot=h-36,my=h/2,k=46/1000;
+  const box=(y,col,s)=>{x.fillStyle=col;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.roundRect(cx-90,y-18,180,36,10);x.fill();x.stroke();txt(x,s,cx,y,'center','#10202c',13,700)};
+  const band=(x1,y1,x2,y2,wd,col)=>{x.strokeStyle=col;x.lineWidth=Math.max(2,wd);x.globalAlpha=.85;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.globalAlpha=1;x.fillStyle=col;const a=Math.atan2(y2-y1,x2-x1),s=Math.max(8,wd*.7);x.beginPath();x.moveTo(x2+Math.cos(a)*s,y2+Math.sin(a)*s);x.lineTo(x2+Math.cos(a+2.2)*s,y2+Math.sin(a+2.2)*s);x.lineTo(x2+Math.cos(a-2.2)*s,y2+Math.sin(a-2.2)*s);x.fill()};
+  box(top,'hsla(5,85%,60%,.9)','sorgente calda · '+T1+' K');box(bot,'hsla(215,80%,60%,.9)','sorgente fredda · '+T2+' K');
+  band(cx,top+18,cx,my-30,1000*k,C.fp);band(cx,my+24,cx,bot-28,1000*(1-e)*k,C.fn);band(cx+24,my,cx+90+60*e,my,1000*e*k,C.fk);
+  x.fillStyle=C.panel;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(cx,my,24,0,7);x.fill();x.stroke();txt(x,'M',cx,my,'center',C.ink,15,700);
+  txt(x,'Q₁ = 1000 J',cx-36,(top+my)/2,'right',C.fp,13,700);txt(x,'Q₂ = '+f(1000*(1-e),0)+' J',cx-36,(my+bot)/2,'right',C.fn,13,700);txt(x,'L = '+f(1000*e,0)+' J',cx+100+60*e,my-24,'left',C.fk,13,700);
+  $('o3a').textContent=T1+' K';$('o3b').textContent=T2+' K';$('r3e').textContent=f(e*100,1)+' %';$('r3l').textContent=f(1000*e,0)+' J';$('r3q').textContent=f(1000*(1-e),0)+' J'});
+ for(const i of['a3','b3'])$(i).oninput=draw}
+
+const Q=[
+ ['Raddoppiando la temperatura in °C di un gas a volume costante, la pressione raddoppia.',0,'Raddoppia se raddoppia la temperatura assoluta: da 20 °C a 40 °C si passa da 293 K a 313 K, solo +7 %.'],
+ ['Una mole di qualunque gas a 0 °C e 1 atm occupa circa 22,4 L.',1,'Dall’equazione di stato V = nRT/p = 8,314 · 273/101 325 m³ ≈ 22,4 L.'],
+ ['A parità di temperatura le molecole di idrogeno sono più veloci di quelle di ossigeno.',1,'Hanno la stessa energia cinetica media; essendo 16 volte più leggere, sono 4 volte più veloci.'],
+ ['In un’espansione isoterma il gas non scambia calore.',0,'Scambia calore: lo assorbe e lo trasforma tutto in lavoro, perché ΔU = 0.'],
+ ['Comprimendo rapidamente l’aria in una pompa da bicicletta, l’aria si scalda.',1,'È una compressione quasi adiabatica: il lavoro fatto sul gas aumenta la sua energia interna.'],
+ ['In un ciclo il lavoro totale è sempre zero perché il gas torna allo stato iniziale.',0,'È zero la variazione di energia interna; il lavoro netto è l’area racchiusa dal ciclo.'],
+ ['Una macchina di Carnot tra 600 K e 300 K ha rendimento 50 %.',1,'η = 1 − 300/600 = 0,5.'],
+ ['Con materiali perfetti si potrebbe costruire una macchina termica con rendimento 100 %.',0,'Il secondo principio lo vieta: serve sempre una sorgente fredda a cui cedere calore.'],
+ ['Una pompa di calore può dare alla casa più energia di quella elettrica che consuma.',1,'Prende il resto dall’aria esterna: Q₁ = Q₂ + L, quindi il COP è maggiore di 1.'],
+ ['L’entropia dell’universo può diminuire, se si aspetta abbastanza.',0,'Per il secondo principio l’entropia di un sistema isolato non diminuisce; un ritorno spontaneo all’ordine è possibile solo per pochissime particelle.']];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

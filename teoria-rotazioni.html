@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La dinamica delle rotazioni</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sulla dinamica dei corpi rigidi: grandezze angolari, momento di una forza, equilibrio e leva, momento d’inerzia e teorema di Steiner, Στ = Iα, energia di rotazione e rotolamento, conservazione del momento angolare e precessione. Tre animazioni interattive (porta, piattaforma rotante, pattinatrice), esempi svolti, errori comuni, tabella traslazioni-rotazioni e un vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>La dinamica delle rotazioni</h1>
+  <p>Teoria di Meccanica, corpi rigidi. Come si estendono i principi della dinamica ai corpi che ruotano: momento di una forza, momento d’inerzia, energia di rotazione e momento angolare.</p>
+  <div class="laws">
+    <a href="#momento"><b>Momento di una forza</b><span>τ = r·F·sin φ</span></a>
+    <a href="#seconda"><b>Seconda legge per le rotazioni</b><span>Στ = I·α</span></a>
+    <a href="#angolare"><b>Momento angolare</b><span>L = I·ω</span></a>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#intro">Corpo rigido</a><a href="#momento">Momento di una forza</a><a href="#equilibrio">Equilibrio</a><a href="#seconda">Momento d’inerzia e Στ = Iα</a><a href="#energia">Energia e rotolamento</a><a href="#angolare">Momento angolare</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+
+<main>
+<section id="intro">
+  <h2>Il corpo rigido e le grandezze angolari</h2>
+  <div class="cols">
+  <div class="txt">
+  <p>Finora abbiamo trattato i corpi come <b>punti materiali</b>: tutta la massa concentrata in un punto, che può solo spostarsi. Una ruota, una porta o una trottola invece possono anche <b>ruotare</b>, e per descriverle serve un modello nuovo: il <b>corpo rigido</b>, un corpo esteso che non si deforma, in cui la distanza tra due punti qualsiasi resta sempre la stessa.</p>
+  <p>Il moto più generale di un corpo rigido è la combinazione di una <b>traslazione</b> (tutti i punti si spostano allo stesso modo) e di una <b>rotazione</b> attorno a un asse. La traslazione è governata dalla forza risultante, come per un punto materiale: <span class="eqline">Σ<span class="v">F</span> = m·<span class="v">a</span><sub>cm</sub></span> dove a<sub>cm</sub> è l’accelerazione del <b>centro di massa</b>. In questa pagina ci occupiamo della rotazione.</p>
+  <h3>Le grandezze angolari</h3>
+  <p>In una rotazione attorno a un asse fisso tutti i punti descrivono circonferenze e spazzano lo <b>stesso angolo</b> nello stesso tempo, anche se a distanze diverse percorrono strade diverse. Per questo si usano grandezze angolari, uguali per tutto il corpo:</p>
+  <ul>
+    <li><b>posizione angolare</b> θ, in radianti (un giro = 2π rad);</li>
+    <li><b>velocità angolare</b> ω = Δθ/Δt, in rad/s;</li>
+    <li><b>accelerazione angolare</b> α = Δω/Δt, in rad/s².</li>
+  </ul>
+  <p>Un punto a distanza r dall’asse ha velocità <span class="eqline">v = ω·r</span>, accelerazione tangenziale <span class="eqline">a<sub>t</sub> = α·r</span> e accelerazione centripeta <span class="eqline">a<sub>c</sub> = ω²·r</span> I punti più lontani dall’asse vanno più veloci: è per questo che la punta di una pala eolica si muove a centinaia di km/h mentre il mozzo quasi non si sposta.</p>
+  <p>Le leggi del moto rotatorio hanno la stessa forma di quelle del moto rettilineo: con α costante, ω = ω₀ + α·t e θ = θ₀ + ω₀·t + ½α·t². Resta da capire che cosa produce un’accelerazione angolare: non basta una forza, conta anche <b>dove</b> e <b>come</b> è applicata.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 300" role="img" aria-label="Disco in rotazione: due punti a distanze diverse dall'asse hanno la stessa velocità angolare ma velocità lineari diverse">
+      <circle cx="180" cy="160" r="120" fill="var(--wood)" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="180" cy="160" r="6" fill="var(--ink)"/>
+      <path d="M180 160L300 160M180 160L240 160" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>
+      <circle cx="240" cy="160" r="8" fill="var(--fn)"/><circle cx="300" cy="160" r="8" fill="var(--fp)"/>
+      <path d="M240 152V112" stroke="var(--fn)" stroke-width="4"/><path d="M233 116l7-14 7 14Z" fill="var(--fn)"/>
+      <path d="M300 152V72" stroke="var(--fp)" stroke-width="4"/><path d="M293 76l7-14 7 14Z" fill="var(--fp)"/>
+      <path d="M100 70A120 120 0 0 1 180 34" fill="none" stroke="var(--acc)" stroke-width="4"/><path d="M174 26l14 8-14 8Z" fill="var(--acc)"/>
+      <g font-family="Lexend,sans-serif" font-size="16"><text x="70" y="60" fill="var(--acc)">ω</text><text x="232" y="122" text-anchor="end" fill="var(--fn)">v = ωr</text><text x="292" y="84" text-anchor="end" fill="var(--fp)">v = 2ωr</text><text x="196" y="182" fill="var(--ink)">r</text><text x="256" y="182" fill="var(--ink)">2r</text></g>
+    </svg>
+    <figcaption>Stessa velocità angolare per tutti i punti, velocità lineare proporzionale alla distanza dall’asse.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="momento">
+  <h2><small>La causa delle rotazioni</small>Il momento di una forza</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>L’effetto rotatorio di una forza dipende dalla sua intensità e dalla distanza della sua retta d’azione dall’asse di rotazione (il braccio).</p><p class="eq">τ = r·F·sin φ = F·b</p></div>
+    <p>Prova ad aprire una porta spingendo vicino ai cardini: fai molta fatica. Spingendo vicino alla maniglia basta poco. E se spingi verso i cardini, lungo la porta, non si apre affatto. L’effetto di rotazione di una forza si misura con il <b>momento della forza</b> τ (si legge «tau», in alcuni libri si indica con M):</p>
+    <ul>
+      <li>r è la distanza tra l’asse e il punto in cui è applicata la forza;</li>
+      <li>φ è l’angolo tra la forza e il segmento r;</li>
+      <li>b = r·sin φ è il <b>braccio</b>: la distanza tra l’asse e la <b>retta d’azione</b> della forza.</li>
+    </ul>
+    <p>Il momento si misura in <b>N·m</b> (newton per metro). Due conseguenze importanti: il momento è massimo quando la forza è perpendicolare a r (sin 90° = 1) ed è <b>nullo quando la retta d’azione passa per l’asse</b> (φ = 0° o 180°), per quanto grande sia la forza.</p>
+    <h3>Il segno e il carattere vettoriale</h3>
+    <p>Nel piano si sceglie un verso positivo, di solito quello <b>antiorario</b>; i momenti che fanno girare in verso orario sono negativi. In realtà il momento è un vettore, <span class="eqline"><span class="v">τ</span> = <span class="v">r</span> × <span class="v">F</span></span> perpendicolare al piano che contiene r e F, con verso dato dalla regola della mano destra: piegando le dita nel verso della rotazione, il pollice indica il verso del momento.</p>
+    <h3>La coppia di forze</h3>
+    <p>Due forze uguali e opposte con rette d’azione diverse (come le due mani su un volante) formano una <b>coppia</b>. La loro risultante è zero, quindi il centro di massa non accelera, ma il momento totale non è nullo: il corpo comincia a ruotare. Il momento di una coppia vale F·d, dove d è la distanza tra le due rette d’azione, e non dipende dall’asse scelto.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: aprire una porta (vista dall’alto)</h3>
+    <p class="hint">Sposta il punto in cui spingi e cambia l’angolo. Guarda il braccio tratteggiato: quando si annulla?</p>
+    <canvas id="c1" aria-label="Porta vista dall'alto con una forza applicata, retta d'azione e braccio"></canvas>
+    <div class="ctl">
+      <label>Distanza dai cardini r <output id="o1r"></output><input id="r1" type="range" min="0.1" max="1" step="0.05" value="0.8"></label>
+      <label>Angolo φ tra forza e porta <output id="o1p"></output><input id="p1" type="range" min="0" max="180" step="5" value="90"></label>
+      <label>Forza F <output id="o1F"></output><input id="F1" type="range" min="5" max="40" step="1" value="20"></label>
+    </div>
+    <div class="read"><div>Braccio b = r·sin φ<b id="r1b"></b></div><div>Momento τ<b id="r1t"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="equilibrio">
+  <h2><small>Statica</small>L’equilibrio del corpo rigido</h2>
+  <div class="txt">
+  <p>Per un punto materiale l’equilibrio richiede solo Σ<span class="v">F</span> = 0. Un corpo rigido invece può restare fermo nel suo centro di massa e intanto mettersi a ruotare, come un volante spinto da una coppia. Per l’equilibrio servono quindi <b>due condizioni</b>:</p>
+  <p><span class="eqline">Σ<span class="v">F</span> = 0</span> &nbsp;(nessuna traslazione) &nbsp; e &nbsp; <span class="eqline">Στ = 0</span> &nbsp;(nessuna rotazione)</p>
+  <p>Quando il corpo è in equilibrio, la somma dei momenti è zero rispetto a <b>qualsiasi</b> punto: conviene scegliere come polo il punto in cui agiscono le forze incognite, così i loro momenti spariscono dall’equazione.</p>
+  <div class="box">
+    <h4>Esempio: la leva</h4>
+    <p>Un’asta appoggiata nel fulcro porta una massa m₁ = 3 kg a d₁ = 0,40 m a sinistra e una massa m₂ a d₂ = 0,60 m a destra. Rispetto al fulcro, la reazione del fulcro ha momento zero; restano i due pesi: m₁·g·d₁ − m₂·g·d₂ = 0, quindi <span class="eqline">m₁·d₁ = m₂·d₂</span> e m₂ = 3 · 0,40 / 0,60 = <b>2 kg</b>. È la legge della leva di Archimede: un peso piccolo con un braccio lungo equilibra un peso grande con un braccio corto. Su questo principio funzionano altalene, forbici, pinze, schiaccianoci e il nostro avambraccio.</p>
+  </div>
+  <h3>Il baricentro</h3>
+  <p>Il peso di un corpo esteso agisce su tutte le sue parti, ma per calcolare il suo momento si può immaginare tutto applicato in un solo punto, il <b>baricentro</b> (per corpi piccoli rispetto alla Terra coincide con il centro di massa). Un corpo appoggiato resta in piedi finché la verticale del baricentro cade dentro la base d’appoggio; un corpo appeso si dispone con il baricentro sulla verticale del punto di sospensione.</p>
+  </div>
+</section>
+
+<section id="seconda">
+  <h2><small>Seconda legge per le rotazioni</small>Momento d’inerzia e Στ = I·α</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Il momento risultante delle forze esterne rispetto all’asse di rotazione è uguale al prodotto del momento d’inerzia per l’accelerazione angolare.</p><p class="eq">Στ = I·α</p></div>
+    <h3>Da dove viene</h3>
+    <p>Pensiamo il corpo diviso in tante piccole masse m<sub>i</sub>, ciascuna a distanza r<sub>i</sub> dall’asse. Per ciascuna vale il secondo principio lungo la tangente: F<sub>t,i</sub> = m<sub>i</sub>·a<sub>t,i</sub> = m<sub>i</sub>·α·r<sub>i</sub>. Moltiplicando per r<sub>i</sub> si ottiene il momento: τ<sub>i</sub> = m<sub>i</sub>·r<sub>i</sub>²·α. Sommando su tutte le masse, i momenti delle forze interne si cancellano a coppie (terzo principio) e resta <span class="eqline">Στ = (Σ m<sub>i</sub>·r<sub>i</sub>²)·α = I·α</span></p>
+    <h3>Il momento d’inerzia</h3>
+    <p>La grandezza <span class="eqline">I = Σ m<sub>i</sub>·r<sub>i</sub>²</span> si chiama <b>momento d’inerzia</b> e si misura in kg·m². Nelle rotazioni ha il ruolo che la massa ha nelle traslazioni: misura quanto è difficile mettere in rotazione un corpo, fermarlo o cambiarne la velocità angolare.</p>
+    <p>A differenza della massa, però, I <b>non dipende solo da quanta materia c’è, ma da come è distribuita rispetto all’asse</b>. Conta il quadrato della distanza: una massa a distanza doppia dall’asse pesa quattro volte di più nel momento d’inerzia. Per questo un anello è più «pigro» di un disco della stessa massa, e un equilibrista usa un’asta lunga: aumentando I, rallenta le rotazioni che lo farebbero cadere.</p>
+    <p>Lo stesso corpo ha momenti d’inerzia diversi per assi diversi. Il <b>teorema di Steiner</b> (degli assi paralleli) collega il momento rispetto a un asse qualsiasi a quello rispetto all’asse parallelo che passa per il centro di massa: <span class="eqline">I = I<sub>cm</sub> + M·d²</span> dove d è la distanza tra i due assi. Così per un’asta: I<sub>estremo</sub> = ML²/12 + M(L/2)² = ML²/3.</p>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: stesso momento, inerzia diversa</h3>
+    <p class="hint">Una piattaforma con due masse da 0,5 kg riceve sempre lo stesso momento, 0,10 N·m. Allontana le masse dall’asse e confronta le rette nel grafico ω–t: la pendenza è α.</p>
+    <canvas id="c2" aria-label="Piattaforma rotante vista dall'alto con due masse e grafico della velocità angolare"></canvas>
+    <div class="ctl"><label>Distanza delle masse dall’asse r <output id="o2r"></output><input id="r2" type="range" min="0.05" max="0.4" step="0.05" value="0.2"></label></div>
+    <div class="btns"><button class="pri" id="go2">Avvia</button><button id="clr2">Cancella le prove</button></div>
+    <div class="read"><div>I = I₀ + 2m·r²<b id="r2I"></b></div><div>α = τ/I<b id="r2a"></b></div><div>ω<b id="r2w">0,00 rad/s</b></div></div>
+  </div>
+  </div>
+  <h3>Momenti d’inerzia di alcuni corpi omogenei</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Corpo</th><th>Asse</th><th>Momento d’inerzia</th></tr></thead>
+    <tbody>
+      <tr><td>Massa puntiforme</td><td>a distanza r</td><td>m·r²</td></tr>
+      <tr><td>Anello o cilindro cavo sottile</td><td>asse di simmetria</td><td>M·R²</td></tr>
+      <tr><td>Disco o cilindro pieno</td><td>asse di simmetria</td><td>½·M·R²</td></tr>
+      <tr><td>Sfera piena</td><td>diametro</td><td>⅖·M·R²</td></tr>
+      <tr><td>Sfera cava sottile</td><td>diametro</td><td>⅔·M·R²</td></tr>
+      <tr><td>Asta sottile lunga L</td><td>per il centro, perpendicolare</td><td>¹⁄₁₂·M·L²</td></tr>
+      <tr><td>Asta sottile lunga L</td><td>per un estremo, perpendicolare</td><td>⅓·M·L²</td></tr>
+    </tbody>
+  </table></div>
+  <div class="txt">
+  <h3>Come si usa: corpi che ruotano e corpi che traslano</h3>
+  <p>Molti problemi uniscono una massa che trasla e un corpo che ruota, collegati da un filo. Si scrive il secondo principio per la massa, Στ = Iα per il corpo rotante e si aggiunge il <b>vincolo</b> del filo che non scivola: a = α·r.</p>
+  <div class="box">
+    <h4>Esempio svolto: il volano con massa appesa</h4>
+    <p>Un volano (disco pieno, M = 2,0 kg, R = 0,20 m) ha un rocchetto di raggio r = 0,050 m su cui è avvolto un filo che regge una massa m = 0,50 kg.</p>
+    <p>Massa che scende: m·g − T = m·a. &nbsp; Volano: T·r = I·α. &nbsp; Vincolo: a = α·r.</p>
+    <p>Dalle ultime due T = I·a/r². Sostituendo: <span class="eqline">a = m·g / (m + I/r²)</span></p>
+    <p>Con I = ½·2,0·0,20² = 0,040 kg·m²: I/r² = 0,040/0,0025 = 16 kg, quindi a = 0,50·9,81/16,5 ≈ <b>0,30 m/s²</b>, circa il 3% di g. Il volano si comporta come una massa di 16 kg in più da trascinare: ecco perché la massa scende così lentamente. Controllo: con I = 0 si ritrova la caduta libera a = g.</p>
+  </div>
+  </div>
+</section>
+
+<section id="energia">
+  <h2><small>Lavoro ed energia</small>Energia di rotazione e rotolamento</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Un corpo che ruota possiede energia cinetica anche se il suo centro di massa è fermo: ogni sua parte si muove. Sommando ½m<sub>i</sub>v<sub>i</sub>² con v<sub>i</sub> = ω·r<sub>i</sub> si ottiene <span class="eqline">K<sub>rot</sub> = ½·I·ω²</span> Anche qui I prende il posto di m e ω quello di v. Il lavoro di un momento costante che fa ruotare il corpo di un angolo Δθ è W = τ·Δθ, e la potenza è P = τ·ω (è il motivo per cui nei motori conta la coppia oltre ai giri).</p>
+    <h3>Il rotolamento senza strisciare</h3>
+    <p>Una ruota che rotola senza strisciare trasla e ruota insieme, legate dalla condizione <span class="eqline">v<sub>cm</sub> = ω·R</span> Il punto a contatto con il terreno è istantaneamente <b>fermo</b>: per questo l’attrito che agisce lì è statico e non dissipa energia. La parte alta della ruota invece si muove a 2v<sub>cm</sub>. L’energia cinetica totale è la somma delle due parti: <span class="eqline">K = ½·m·v<sub>cm</sub>² + ½·I·ω²</span></p>
+    <h3>La gara di rotolamento</h3>
+    <p>Lasciamo rotolare corpi diversi lungo lo stesso piano inclinato di θ. Scrivendo I = c·m·R² (c = 1 per l’anello, ½ per il cilindro pieno, ⅖ per la sfera) e applicando Στ = Iα rispetto al centro, insieme al secondo principio lungo il piano, si trova <span class="eqline">a = g·sin θ / (1 + c)</span> Massa e raggio si semplificano: conta solo la <b>forma</b>, cioè come la massa è distribuita. Con θ = 30° la sfera piena accelera a 3,50 m/s², il cilindro pieno a 3,27 m/s², l’anello a 2,45 m/s², mentre un blocco che scivola senza attrito arriverebbe a 4,91 m/s². Una parte dell’energia potenziale va in rotazione, e chi ha I più grande «spreca» più energia nel ruotare: arriva per ultimo.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Barre che confrontano l'accelerazione di blocco senza attrito, sfera piena, cilindro pieno e anello su un piano inclinato di 30 gradi">
+      <g font-family="Lexend,sans-serif" font-size="15" fill="var(--ink)">
+        <text x="10" y="30">Blocco che scivola</text><rect x="10" y="38" width="320" height="18" rx="4" fill="var(--mute)"/><text x="10" y="74" font-weight="600">4,91 m/s²</text>
+        <text x="10" y="98">Sfera piena</text><rect x="10" y="106" width="228" height="18" rx="4" fill="var(--acc)"/><text x="246" y="120" font-weight="600">3,50</text>
+        <text x="10" y="148">Cilindro pieno</text><rect x="10" y="156" width="213" height="18" rx="4" fill="var(--fn)"/><text x="231" y="170" font-weight="600">3,27</text>
+        <text x="10" y="198">Anello</text><rect x="10" y="206" width="160" height="18" rx="4" fill="var(--ff)"/><text x="178" y="220" font-weight="600">2,45</text>
+      </g>
+    </svg>
+    <figcaption>Accelerazione lungo un piano inclinato di 30°: più massa lontana dall’asse, più lenta la discesa.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="angolare">
+  <h2><small>Una legge di conservazione</small>Il momento angolare</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Se il momento risultante delle forze esterne su un sistema è nullo, il suo momento angolare resta costante.</p><p class="eq">Στ<sub>est</sub> = 0 ⇒ L = I·ω = costante</p></div>
+    <p>Per le traslazioni abbiamo la quantità di moto p = m·v; per le rotazioni il suo analogo è il <b>momento angolare</b> <span class="eqline">L = I·ω</span> che si misura in kg·m²/s. Per una singola particella che si muove con quantità di moto p a distanza r dall’asse vale <span class="v">L</span> = <span class="v">r</span> × <span class="v">p</span>, che ha modulo r·p·sin φ.</p>
+    <p>Come Σ<span class="v">F</span> = Δ<span class="v">p</span>/Δt, anche la seconda legge delle rotazioni si può scrivere con il momento angolare: <span class="eqline">Στ = ΔL/Δt</span> Il momento delle forze esterne è la rapidità con cui cambia il momento angolare. Se il sistema è isolato dal punto di vista dei momenti, <b>L non cambia</b>, anche se il corpo cambia forma.</p>
+    <h3>Cambiare forma per cambiare velocità</h3>
+    <p>Una pattinatrice che gira su sé stessa con le braccia aperte e poi le chiude riduce il suo momento d’inerzia. Poiché L = I·ω resta costante, la sua velocità angolare aumenta: se I si dimezza, ω raddoppia. Lo stesso fanno i tuffatori, che si raccolgono per girare più in fretta e si distendono per rallentare prima di entrare in acqua, e i gatti che cadono. Su scala astronomica, una stella che collassa in stella di neutroni passa da un raggio di centinaia di migliaia di chilometri a una decina di chilometri, e arriva a ruotare centinaia di volte al secondo.</p>
+    <p>L’energia cinetica, invece, <b>non</b> si conserva: K = L²/(2I) aumenta quando I diminuisce. L’energia in più viene dal lavoro dei muscoli della pattinatrice, che tirano le braccia verso l’asse.</p>
+    <h3>Il momento angolare è un vettore</h3>
+    <p>Il vettore <span class="v">L</span> è diretto lungo l’asse di rotazione (regola della mano destra). Conservare L vuol dire conservare anche la sua <b>direzione</b>: per questo una bicicletta in movimento sta in piedi più facilmente, un giroscopio mantiene l’orientamento e l’asse della Terra punta sempre (quasi) verso la Stella Polare. Se invece un momento esterno agisce perpendicolarmente a L, come il peso di una trottola inclinata, L cambia direzione senza cambiare modulo: l’asse della trottola descrive un cono, è la <b>precessione</b>.</p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: la pattinatrice che chiude le braccia</h3>
+    <p class="hint">Fai girare la piattaforma e poi, mentre gira, avvicina e allontana le masse dall’asse. Che cosa resta costante?</p>
+    <canvas id="c3" aria-label="Piattaforma rotante con due masse che si avvicinano e si allontanano dall'asse"></canvas>
+    <div class="ctl"><label>Distanza delle masse dall’asse r <output id="o3r"></output><input id="r3" type="range" min="0.05" max="0.4" step="0.01" value="0.4"></label></div>
+    <div class="btns"><button class="pri" id="go3">Fai girare</button><button id="rs3">Ferma</button></div>
+    <div class="read"><div>I<b id="r3I"></b></div><div>ω<b id="r3w"></b></div><div>L = I·ω<b id="r3L"></b></div><div>K = ½Iω²<b id="r3K"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Il momento d’inerzia è una proprietà del corpo, come la massa.</p><p class="si">Dipende anche dall’<b>asse</b> scelto. Lo stesso bastone è più facile da far ruotare attorno al centro che attorno a un estremo.</p></div>
+    <div><p class="no">Una forza più grande fa sempre ruotare di più.</p><p class="si">Conta il <b>momento</b>: una forza enorme con la retta d’azione che passa per l’asse non produce alcuna rotazione.</p></div>
+    <div><p class="no">Se la risultante delle forze è zero, il corpo è in equilibrio.</p><p class="si">Per un corpo rigido serve anche Στ = 0: una coppia ha risultante nulla ma lo fa ruotare.</p></div>
+    <div><p class="no">Oggetti più pesanti rotolano giù più in fretta.</p><p class="si">Nel rotolamento puro massa e raggio si semplificano: conta solo la forma (il coefficiente c in I = c·mR²).</p></div>
+    <div><p class="no">La pattinatrice accelera perché qualcuno le dà una spinta.</p><p class="si">Nessun momento esterno: L resta costante, I diminuisce e quindi ω aumenta.</p></div>
+    <div><p class="no">Se si conserva il momento angolare, si conserva anche l’energia di rotazione.</p><p class="si">No: K = L²/(2I) cambia quando cambia I. Sono due leggi diverse.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo: traslazioni e rotazioni a confronto</h2>
+  <p class="lead">Ogni grandezza della dinamica del punto ha la sua gemella per le rotazioni attorno a un asse fisso. Le formule hanno la stessa forma: basta fare le sostituzioni della tabella. Per ripassare i principi di partenza c’è la pagina <a href="teoria-dinamica.html" target="_top">I tre principi della dinamica</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza</th><th>Traslazione</th><th>Rotazione</th><th>Legame</th></tr></thead>
+    <tbody>
+      <tr><td>Posizione</td><td>x (m)</td><td>θ (rad)</td><td>s = θ·r</td></tr>
+      <tr><td>Velocità</td><td>v (m/s)</td><td>ω (rad/s)</td><td>v = ω·r</td></tr>
+      <tr><td>Accelerazione</td><td>a (m/s²)</td><td>α (rad/s²)</td><td>a<sub>t</sub> = α·r</td></tr>
+      <tr><td>Inerzia</td><td>m (kg)</td><td>I (kg·m²)</td><td>I = Σ m·r²</td></tr>
+      <tr><td>Causa del moto</td><td>F (N)</td><td>τ (N·m)</td><td>τ = r·F·sin φ</td></tr>
+      <tr><td>Legge fondamentale</td><td>ΣF = m·a</td><td>Στ = I·α</td><td></td></tr>
+      <tr><td>Quantità di moto</td><td>p = m·v</td><td>L = I·ω</td><td>L = r·p·sin φ</td></tr>
+      <tr><td>Energia cinetica</td><td>½·m·v²</td><td>½·I·ω²</td><td></td></tr>
+      <tr><td>Lavoro e potenza</td><td>W = F·s, P = F·v</td><td>W = τ·Δθ, P = τ·ω</td><td></td></tr>
+      <tr><td>Equilibrio</td><td>ΣF = 0</td><td>Στ = 0</td><td>servono entrambe</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const LAB=[['Leva','leva.html','equilibrio, Στ = 0'],['Volano','volano.html','Στ = Iα con massa appesa'],['Gara di rotolamento','rotolamento.html','a = g sin θ/(1 + c)'],['Carrucola con massa','carrucola.html','carrucola non ideale'],['Pendolo fisico','pendolo-fisico.html','Steiner'],['Momento angolare','momento-angolare.html','L = Iω costante'],['Urto pallina–asta','urto-asta.html','L si conserva nell’urto'],['Rocchetto','rocchetto.html','momento e braccio'],['Trottola','trottola.html','precessione']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+/* piattaforma vista dall'alto */
+const RP=.45,M=.5,I0=.02;
+const plat=(x,cx,cy,sc,th,r)=>{x.fillStyle=C.wood;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(cx,cy,RP*sc,0,7);x.fill();x.stroke();
+ x.strokeStyle=C.ground;x.lineWidth=6;x.beginPath();x.moveTo(cx-Math.cos(th)*RP*sc*.95,cy-Math.sin(th)*RP*sc*.95);x.lineTo(cx+Math.cos(th)*RP*sc*.95,cy+Math.sin(th)*RP*sc*.95);x.stroke();
+ x.fillStyle=C.acc;x.beginPath();x.arc(cx+Math.cos(th+Math.PI/2)*RP*sc*.8,cy+Math.sin(th+Math.PI/2)*RP*sc*.8,5,0,7);x.fill();
+ for(const s of[1,-1]){x.fillStyle=C.fn;x.beginPath();x.arc(cx+s*Math.cos(th)*r*sc,cy+s*Math.sin(th)*r*sc,Math.max(9,sc*.045),0,7);x.fill()}
+ x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,5,0,7);x.fill()};
+
+/* ---- 1: porta ---- */
+{const c=$('c1');const R=()=>+$('r1').value,P=()=>+$('p1').value,F=()=>+$('F1').value;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const L=Math.min(w-70,420),hx=Math.max(40,(w-L)/2),hy=h*.6,sc=L/1;
+  x.fillStyle=C.mute;x.fillRect(hx-26,hy-40,14,80);
+  x.fillStyle=C.wood;x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(hx,hy-7,L,14);x.strokeRect(hx,hy-7,L,14);
+  x.fillStyle=C.ink;x.beginPath();x.arc(hx,hy,7,0,7);x.fill();
+  const r=R(),ph=P()*Math.PI/180,px=hx+r*sc,py=hy,ln=30+F()*2,ang=Math.PI-ph; // forza con componente verso il basso nello schermo
+  const dx=Math.cos(ang),dy=Math.sin(ang);
+  // retta d'azione
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.setLineDash([6,6]);x.beginPath();x.moveTo(px-dx*w,py-dy*w);x.lineTo(px+dx*w,py+dy*w);x.stroke();
+  // braccio: proiezione del cardine sulla retta
+  const t=(hx-px)*dx+(hy-py)*dy,qx=px+dx*t,qy=py+dy*t,b=r*Math.sin(ph);
+  if(Math.abs(b)>.005){x.strokeStyle=C.ff;x.lineWidth=3;x.setLineDash([5,4]);x.beginPath();x.moveTo(hx,hy);x.lineTo(qx,qy);x.stroke();x.setLineDash([]);x.fillStyle=C.ff;x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText('b',(hx+qx)/2+8,(hy+qy)/2)}
+  x.setLineDash([]);
+  arrow(x,px-dx*ln,py-dy*ln,px,py,C.fp,5,'');x.fillStyle=C.fp;x.font='600 15px Lexend,sans-serif';x.fillText('F',px-dx*ln+8,py-dy*ln-4);
+  x.fillStyle=C.ink;x.font='14px Lexend,sans-serif';x.textAlign='left';x.fillText('cardini',hx-30,hy-48);
+  const tau=r*F()*Math.sin(ph);
+  if(tau>.01){x.strokeStyle=C.acc;x.lineWidth=3;x.beginPath();x.arc(hx,hy,44,.25,1.05);x.stroke();arrow(x,hx+44*Math.cos(1.0),hy+44*Math.sin(1.0),hx+44*Math.cos(1.2),hy+44*Math.sin(1.2),C.acc,3);x.font='15px Lexend,sans-serif';x.fillStyle=C.acc;x.fillText('la porta ruota (verso orario)',hx+40,hy+62)}
+  else{x.fillStyle=C.fp;x.font='600 15px Lexend,sans-serif';x.fillText('La retta d’azione passa per i cardini: τ = 0',12,22)}
+  $('r1b').textContent=f(Math.abs(b))+' m';$('r1t').textContent=f(Math.abs(tau))+' N·m'});
+ const lbl=()=>{$('o1r').textContent=f(R())+' m';$('o1p').textContent=P()+'°';$('o1F').textContent=F()+' N';draw()};
+ for(const i of['r1','p1','F1'])$(i).oninput=lbl;lbl()}
+
+/* ---- 2: stesso momento, inerzia diversa ---- */
+{const c=$('c2'),TAU=.1,TM=4,WM=20;let run=null,runs=[];const R=()=>+$('r2').value,In=r=>I0+2*M*r*r;
+ const shade=['fn','ff','fk','fp'];
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const cur=run||{r:R(),th:0,w:0,t:0};
+  const ps=Math.min(w*.32,h*.38)/RP,cx=RP*ps+14,cy=h/2;plat(x,cx,cy,ps,cur.th,cur.r);
+  x.strokeStyle=C.acc;x.lineWidth=3;x.beginPath();x.arc(cx,cy,RP*ps+8,-2.2,-.9);x.stroke();arrow(x,cx+Math.cos(-.95)*(RP*ps+8),cy+Math.sin(-.95)*(RP*ps+8),cx+Math.cos(-.8)*(RP*ps+8),cy+Math.sin(-.8)*(RP*ps+8),C.acc,3);
+  x.fillStyle=C.acc;x.font='600 14px Lexend,sans-serif';x.textAlign='left';x.fillText('τ = 0,10 N·m',8,18);
+  const gx=cx+RP*ps+56,gy0=h-28,gw=w-gx-12,gh=h-60;if(gw<80)return;
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.moveTo(gx,gy0-gh);x.lineTo(gx,gy0);x.lineTo(gx+gw,gy0);x.stroke();
+  x.fillStyle=C.mute;x.font='13px Lexend,sans-serif';x.textAlign='right';
+  for(let v=0;v<=WM;v+=5){const y=gy0-v/WM*gh;x.fillText(v,gx-6,y+4);x.strokeStyle=C.rule;x.lineWidth=1;x.beginPath();x.moveTo(gx,y);x.lineTo(gx+gw,y);x.stroke()}
+  x.textAlign='center';for(let t=0;t<=TM;t++)x.fillText(t,gx+t/TM*gw,gy0+16);
+  x.textAlign='left';x.fillText('ω (rad/s)',gx+6,gy0-gh+2);x.textAlign='right';x.fillText('t (s)',gx+gw,gy0-6);
+  (run?[...runs,run]:runs).forEach((q,i)=>{const k=C[shade[i%4]],a=TAU/In(q.r),tt=Math.min(q.t,TM,WM/a);x.strokeStyle=k;x.lineWidth=3;x.beginPath();x.moveTo(gx,gy0);x.lineTo(gx+tt/TM*gw,gy0-a*tt/WM*gh);x.stroke();
+   x.fillStyle=k;x.font='600 13px Lexend,sans-serif';x.textAlign='left';x.fillText(`r = ${f(q.r)} m`,gx+10,gy0-gh+20+i*17)});
+  $('r2w').textContent=f(cur.w)+' rad/s'});
+ const lbl=()=>{const I=In(R());$('o2r').textContent=f(R())+' m';$('r2I').textContent=f(I,4)+' kg·m²';$('r2a').textContent=f(TAU/I)+' rad/s²';if(!run)draw()};
+ const L2=loop(dt=>{const a=TAU/In(run.r);run.t+=dt;run.w=a*run.t;run.th+=run.w*dt;if(run.t>=TM){runs.push(run);if(runs.length>4)runs.shift();draw();run=null;$('go2').disabled=false;return false}draw()});
+ $('go2').onclick=()=>{run={r:R(),th:0,w:0,t:0};$('go2').disabled=true;L2.start()};
+ $('clr2').onclick=()=>{L2.stop();run=null;runs=[];$('go2').disabled=false;draw()};
+ $('r2').oninput=lbl;lbl()}
+
+/* ---- 3: conservazione di L ---- */
+{const c=$('c3'),W0=3;let S={th:0,w:0,L:0};const R=()=>+$('r3').value,In=r=>I0+2*M*r*r;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const ps=Math.min(w*.42,h*.44)/RP;plat(x,w/2,h/2,ps,S.th,R());
+  x.fillStyle=C.ink;x.font='15px Lexend,sans-serif';x.textAlign='left';x.fillText(S.L?'Nessun momento esterno: L costante':'Piattaforma ferma',12,22);
+  const I=In(R());$('r3I').textContent=f(I,4)+' kg·m²';$('r3w').textContent=f(S.w)+' rad/s';$('r3L').textContent=f(S.L,3)+' kg·m²/s';$('r3K').textContent=f(.5*I*S.w*S.w,3)+' J'});
+ const L3=loop(dt=>{S.th+=S.w*dt;draw()});
+ $('go3').onclick=()=>{S.w=W0;S.L=In(R())*W0;L3.start()};
+ $('rs3').onclick=()=>{L3.stop();S={th:S.th,w:0,L:0};draw()};
+ $('r3').oninput=()=>{$('o3r').textContent=f(R())+' m';if(S.L)S.w=S.L/In(R());draw()};
+ $('o3r').textContent=f(R())+' m';draw()}
+
+/* ---- vero o falso ---- */
+const Q=[
+ ['Una forza la cui retta d’azione passa per l’asse di rotazione non produce alcun momento.',1,'Il braccio è zero, quindi τ = F·b = 0, qualunque sia l’intensità della forza.'],
+ ['Il momento d’inerzia di un corpo dipende solo dalla sua massa.',0,'Dipende da come la massa è distribuita rispetto all’asse: I = Σ m·r².'],
+ ['Se una massa puntiforme viene portata a distanza doppia dall’asse, il suo momento d’inerzia raddoppia.',0,'Quadruplica, perché I = m·r² dipende dal quadrato della distanza.'],
+ ['Un corpo su cui la forza risultante è zero può comunque cominciare a ruotare.',1,'Succede con una coppia di forze: risultante nulla, momento diverso da zero.'],
+ ['Su uno stesso piano inclinato una sfera piena arriva in fondo prima di un anello con la stessa massa e lo stesso raggio.',1,'a = g·sin θ/(1 + c): la sfera ha c = 2/5, l’anello c = 1, quindi la sfera accelera di più.'],
+ ['In una ruota che rotola senza strisciare, il punto a contatto con il terreno è fermo in quell’istante.',1,'La velocità del centro (v) e quella dovuta alla rotazione (−ωR = −v) si annullano proprio nel punto di contatto.'],
+ ['Una pattinatrice che chiude le braccia gira più veloce perché riceve un momento dall’esterno.',0,'Non c’è momento esterno: L = I·ω resta costante e, diminuendo I, ω aumenta.'],
+ ['Quando la pattinatrice chiude le braccia la sua energia cinetica resta costante.',0,'K = L²/(2I) aumenta: l’energia in più viene dal lavoro dei suoi muscoli.'],
+ ['Per l’equilibrio di un corpo rigido bastano forze con risultante nulla.',0,'Serve anche che la somma dei momenti sia zero, altrimenti il corpo ruota.']];
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano inclinato con attrito</title>
+<meta name="claude:search" content="Simulazione interattiva di un blocco che scivola su un piano inclinato con attrito, pensata per la classe e la LIM. Si regolano angolo, massa, coefficienti di attrito e gravità, si osservano i vettori delle forze e i grafici di posizione, velocità ed energia. Include una fase prevedi-osserva-spiega, una tabella dati con retta di regressione e una modalità docente. Laboratorio virtuale di dinamica, simile a una simulazione PhET.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--bandink:#ffffff;
+--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--wood2:light-dark(#b88d4f,#6b5130);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--accd:light-dark(#d94c10,#ff8a55);
+--fp:light-dark(#d7263d,#ff5c70);--fn:light-dark(#1769c2,#5aa7ff);--ff:light-dark(#7b3fe4,#b28bff);--fk:light-dark(#2e8b57,#52c98a);
+--grid:light-dark(#e3e8ec,#24323e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:var(--bandink);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
+.top p{margin:2px 0 0;opacity:.8;font-size:15px}
+.top .sp{flex:1}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template-columns:330px minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:clamp(300px,56vh,600px)}
+#sim{display:block;width:100%;height:100%}
+.badge{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chips{position:absolute;right:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:2px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.big{min-height:60px;min-width:120px;border-radius:14px;border:0;font-size:20px;font-weight:600;padding:8px 22px;background:var(--panel);color:var(--ink);border:2px solid var(--rule)}
+.big.go{background:var(--acc);color:#1a0d05;border-color:var(--acc);min-width:170px}
+.big:hover{filter:brightness(1.05)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.params{background:var(--panel);border-radius:16px;padding:16px}
+.params h2,.card h2{font-size:19px;margin:0 0 10px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:32px;accent-color:var(--acc)}
+.sl .lock{font-size:13px;color:var(--mute)}
+.sl.locked label{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.inp{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 10px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.pre button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.out{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.out{grid-template-columns:minmax(0,1fr) 330px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#graph,#reg{width:100%;height:260px;display:block}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro div{border-bottom:1px solid var(--rule);padding-bottom:6px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.th{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}
+.th p{margin:2px 0}
+.hidden{display:none!important}
+.tbl{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:18px}
+.regbox{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.regbox{grid-template-columns:300px minmax(0,1fr)}}
+.eq{font-size:20px;font-weight:600;margin:10px 0 4px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 14px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ov{position:absolute;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ov .box{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:100%;overflow:auto}
+.ov h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;border:2px solid var(--rule);background:var(--panel);border-radius:12px;min-height:46px;padding:6px 14px;font-size:17px}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:600}
+.res{border-radius:12px;padding:10px 12px;background:var(--panel);margin:10px 0}
+.res b.ok{color:var(--fk)}.res b.no{color:var(--fp)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);padding:8px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:10;overflow:auto}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;width:100%}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal h3{font-size:16px;margin:16px 0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.der{margin-top:16px}
+.der summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.der summary::-webkit-details-marker{display:none}
+.der summary h2{margin:0}
+.der summary span{font-size:15px;color:var(--mute)}
+.der details[open] summary span .op{display:none}.der details:not([open]) summary span .cl{display:none}
+.der ol{list-style:none;counter-reset:st;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.der li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.der li::before{content:counter(st);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.der li p{margin:0}
+.der .fx{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;overflow-x:auto;padding:4px 0;font-family:"Cambria Math","STIX Two Math",Lexend,serif}
+.der .fx i{font-style:italic;font-weight:500}
+.der .box{border:2px solid var(--acc);border-radius:10px;padding:2px 10px;display:inline-block}
+.der .v{position:relative;display:inline-block}.der .v::before{content:"→";position:absolute;top:-.62em;left:0;right:0;text-align:center;font-size:.72em;line-height:1}
+.der li.now{border:2px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div><a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a><h1>Piano inclinato con attrito</h1><p>Dinamica: forze, accelerazione ed energia</p></div>
+  <div class="sp"></div>
+  <button class="ghost" id="fsBtn" type="button">Schermo intero</button>
+  <button class="ghost" id="teachBtn" type="button">Modalità docente</button>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <aside class="params">
+      <h2>Parametri</h2>
+      <div id="sliders"></div>
+      <div class="sl" id="gBox">
+        <label for="g">Gravità g</label>
+        <select id="g" style="width:100%">
+          <option value="9.81">Terra · 9,81 m/s²</option>
+          <option value="1.62">Luna · 1,62 m/s²</option>
+          <option value="3.71">Marte · 3,71 m/s²</option>
+          <option value="24.79">Giove · 24,79 m/s²</option>
+        </select>
+      </div>
+      <div id="preBox">
+        <span style="font-size:15px">Materiali</span>
+        <div class="pre" id="pre"></div>
+        <p class="note">Coefficienti indicativi, da manuale.</p>
+      </div>
+    </aside>
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sim" aria-label="Animazione del blocco sul piano inclinato"></canvas>
+        <div class="badge" id="status">Pronto</div>
+        <div class="chips">
+          <button class="chip" id="cF" type="button" aria-pressed="true">Forze</button>
+          <button class="chip" id="cC" type="button" aria-pressed="false">Scomposizione del peso</button>
+          <button class="chip" id="cR" type="button" aria-pressed="true">Righello</button>
+        </div>
+
+        <div class="ov hidden" id="poe">
+          <div class="box">
+            <h3>Prevedi: cosa farà il blocco?</h3>
+            <p class="note" id="poeSet"></p>
+            <div class="opts" id="opts"></div>
+            <label for="guessT">Quanto tempo impiegherà ad arrivare in fondo? (facoltativo)</label>
+            <div class="row" style="margin:6px 0 14px"><input class="inp" id="guessT" type="number" min="0" step="0.1" inputmode="decimal" style="width:120px"> secondi</div>
+            <div class="row"><button class="btn pri" id="poeGo" type="button" disabled>Conferma e avvia</button><button class="btn" id="poeSkip" type="button">Salta la previsione</button></div>
+          </div>
+        </div>
+
+        <div class="ov hidden" id="obs">
+          <div class="box">
+            <h3>Osserva e spiega</h3>
+            <div class="res" id="obsRes"></div>
+            <label for="expl"><b>Spiega:</b> perché il blocco si è comportato così?</label>
+            <p class="note">Suggerimento: confronta la componente del peso lungo il piano (P∥) con la forza d'attrito.</p>
+            <textarea id="expl" placeholder="Scrivi qui la tua spiegazione…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="obsAdd" type="button">Registra nella tabella</button><button class="btn" id="obsClose" type="button">Chiudi</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrls">
+        <button class="big go" id="play" type="button">Avvia</button>
+        <button class="big" id="reset" type="button">Reset</button>
+        <button class="big" id="slow" type="button">Velocità 1×</button>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="out">
+    <div class="card" id="gCard">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-g="s" aria-selected="true">Posizione</button>
+        <button type="button" role="tab" data-g="v" aria-selected="false">Velocità</button>
+        <button type="button" role="tab" data-g="e" aria-selected="false">Energia</button>
+      </div>
+      <canvas id="graph" aria-label="Grafico in tempo reale"></canvas>
+    </div>
+    <div class="card" id="roCard">
+      <h2>Misure in tempo reale</h2>
+      <div class="ro" id="ro"></div>
+      <div class="th" id="thBox"></div>
+    </div>
+  </section>
+
+  <section class="card der" id="derCard"><details open>
+    <summary><h2>Come si ricava l’equazione del moto</h2><span><span class="op">Apri</span><span class="cl">Chiudi</span></span></summary>
+    <p class="note">Partiamo dal secondo principio della dinamica e arriviamo all’accelerazione del blocco e alle leggi del moto. Durante la discesa il blocco è in moto e agisce l’attrito dinamico.</p>
+    <ol>
+      <li><p><b>Scegliamo il sistema di riferimento.</b> Mettiamo l’asse x lungo il piano, verso il basso, e l’asse y perpendicolare al piano, verso l’esterno. Conviene perché il blocco si muove solo lungo x: così l’accelerazione lungo y è zero.</p><div class="fx"><i>a</i><sub>y</sub> = 0</div></li>
+      <li><p><b>Elenchiamo le forze sul blocco.</b> Il peso <i>P</i> = <i>mg</i>, verticale verso il basso; la reazione normale <i>N</i> del piano, perpendicolare al piano; la forza d’attrito <i>F</i><sub>d</sub>, lungo il piano e opposta al moto.</p><div class="fx"><span class="v">P</span>, <span class="v">N</span>, <span class="v">F</span><sub>d</sub></div></li>
+      <li><p><b>Scriviamo il secondo principio.</b> La somma vettoriale delle forze è uguale alla massa per l’accelerazione. È un’equazione tra vettori: la useremo separatamente sui due assi.</p><div class="fx"><span class="v">P</span> + <span class="v">N</span> + <span class="v">F</span><sub>d</sub> = <i>m</i> <span class="v">a</span></div></li>
+      <li><p><b>Scomponiamo il peso.</b> È l’unica forza non allineata agli assi. L’angolo tra il peso e la perpendicolare al piano è uguale all’angolo θ del piano (angoli con i lati perpendicolari). La componente lungo il piano spinge il blocco verso il basso, quella perpendicolare lo preme contro il piano.</p><div class="fx">P<sub>∥</sub> = <i>mg</i> sin θ &nbsp;&nbsp; P<sub>⊥</sub> = <i>mg</i> cos θ</div></li>
+      <li><p><b>Asse y.</b> La normale e la componente perpendicolare del peso si fanno equilibrio, perché il blocco non si stacca dal piano e non lo sfonda. Ricaviamo la normale.</p><div class="fx"><i>N</i> − <i>mg</i> cos θ = <i>m</i> · 0 &nbsp;⇒&nbsp; <i>N</i> = <i>mg</i> cos θ</div></li>
+      <li><p><b>Calcoliamo l’attrito dinamico.</b> L’attrito è proporzionale alla normale, non al peso: per questo serve il passaggio precedente. Durante la discesa è diretto verso l’alto, cioè nel verso negativo di x.</p><div class="fx"><i>F</i><sub>d</sub> = μ<sub>d</sub> <i>N</i> = μ<sub>d</sub> <i>mg</i> cos θ</div></li>
+      <li><p><b>Asse x.</b> Sommiamo le componenti lungo il piano, con il loro segno: la componente del peso è positiva, l’attrito è negativo.</p><div class="fx"><i>mg</i> sin θ − μ<sub>d</sub> <i>mg</i> cos θ = <i>m a</i></div></li>
+      <li><p><b>Ricaviamo l’accelerazione.</b> Dividiamo entrambi i membri per m. La massa si semplifica: l’accelerazione non dipende dalla massa del blocco, come si può verificare con lo slider.</p><div class="fx"><span class="box"><i>a</i> = <i>g</i> (sin θ − μ<sub>d</sub> cos θ)</span></div></li>
+      <li><p><b>Quando il blocco parte da fermo?</b> Da fermo agisce l’attrito statico, che al massimo vale μ<sub>s</sub><i>N</i>. Il blocco parte solo se la componente del peso lungo il piano supera questo valore. Dividendo per <i>mg</i> cos θ si ottiene una condizione che dipende solo dall’angolo.</p><div class="fx"><i>mg</i> sin θ &gt; μ<sub>s</sub> <i>mg</i> cos θ &nbsp;⇒&nbsp; tan θ &gt; μ<sub>s</sub></div></li>
+      <li><p><b>Leggi del moto.</b> Le forze sono costanti, quindi anche l’accelerazione è costante: il moto è uniformemente accelerato. Partendo da s = 0 con velocità v<sub>0</sub>:</p><div class="fx"><i>s</i>(<i>t</i>) = <i>v</i><sub>0</sub><i>t</i> + ½ <i>a t</i>² &nbsp;&nbsp; <i>v</i>(<i>t</i>) = <i>v</i><sub>0</sub> + <i>a t</i></div></li>
+      <li><p><b>Tempo per arrivare in fondo.</b> Poniamo s(t) = L e risolviamo l’equazione di secondo grado in t, tenendo la soluzione positiva. Se a &lt; 0 il blocco rallenta e può fermarsi prima della fine del piano.</p><div class="fx">½ <i>a t</i>² + <i>v</i><sub>0</sub><i>t</i> − <i>L</i> = 0 &nbsp;⇒&nbsp; <i>t</i> = (−<i>v</i><sub>0</sub> + √(<i>v</i><sub>0</sub>² + 2<i>aL</i>)) / <i>a</i></div></li>
+      <li class="now"><p><b>Con i valori impostati adesso</b></p><div id="derNow"></div></li>
+    </ol>
+  </details></section>
+
+  <section class="card tbl" id="tblCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tabella dati</h2>
+      <div class="row">
+        <button class="btn pri" id="addRow" type="button" disabled>Registra l'ultima prova</button>
+        <button class="btn" id="copy" type="button">Copia per Excel</button>
+        <button class="btn" id="clear" type="button">Svuota tabella</button>
+      </div>
+    </div>
+    <p class="note" id="exNote">Le prime righe sono dati di esempio: usa “Svuota tabella” per iniziare con la classe.</p>
+    <div class="scroll" style="margin-top:8px">
+      <table class="stack" id="tbl"><thead><tr><th>N.</th><th>θ (°)</th><th>m (kg)</th><th>μs</th><th>μd</th><th>g (m/s²)</th><th>t (s)</th><th>v finale (m/s)</th><th>a (m/s²)</th><th>Previsione</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="regbox">
+      <div>
+        <h2>Grafico e retta di regressione</h2>
+        <label for="rx">Asse X</label><select id="rx" style="width:100%;margin-bottom:8px"></select>
+        <label for="ry">Asse Y</label><select id="ry" style="width:100%"></select>
+        <p class="eq" id="eq"></p>
+        <p class="note" id="eqNote"></p>
+      </div>
+      <canvas id="reg" aria-label="Grafico dei dati con retta di regressione"></canvas>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="codeDlg">
+  <div class="box">
+    <h2>Codice docente</h2>
+    <p>Inserisci il codice per aprire la modalità docente.</p>
+    <div class="row"><input class="inp" id="codeIn" type="password" inputmode="numeric" autocomplete="off"><button class="btn pri" id="codeOk" type="button">Apri</button><button class="btn" id="codeNo" type="button">Annulla</button></div>
+    <p class="note" id="codeErr"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="teach">
+  <div class="box">
+    <h2>Modalità docente</h2>
+    <p class="note">Scegli cosa possono fare e vedere gli studenti. Le impostazioni restano salvate su questo browser.</p>
+    <h3>Parametri modificabili dagli studenti</h3>
+    <div class="locks" id="locks"></div>
+    <h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="tRo"> Misure in tempo reale</label>
+    <label class="chk"><input type="checkbox" id="tGr"> Grafici</label>
+    <label class="chk"><input type="checkbox" id="tTh"> Valori teorici attesi (accelerazione, tempo, velocità)</label>
+    <label class="chk"><input type="checkbox" id="tTb"> Tabella dati</label>
+    <label class="chk"><input type="checkbox" id="tDer"> Procedimento per ricavare l’equazione del moto</label>
+    <h3>Didattica</h3>
+    <label class="chk"><input type="checkbox" id="tPoe"> Chiedi una previsione prima di ogni avvio</label>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <p class="note">Se imposti un codice, servirà per riaprire questo pannello.</p>
+    <input class="inp" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nessun codice">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tDone" type="button">Fatto</button><button class="btn" id="tReset" type="button">Ripristina impostazioni</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const SL=[
+ {id:'ang',lab:'Angolo θ',min:0,max:60,step:1,u:'°',d:0},
+ {id:'m',lab:'Massa m',min:.5,max:10,step:.5,u:'kg',d:1},
+ {id:'ms',lab:'Attrito statico μs',min:0,max:1,step:.01,u:'',d:2},
+ {id:'md',lab:'Attrito dinamico μd',min:0,max:1,step:.01,u:'',d:2},
+ {id:'L',lab:'Lunghezza del piano',min:1,max:10,step:.5,u:'m',d:1},
+ {id:'v0',lab:'Velocità iniziale v₀',min:0,max:5,step:.1,u:'m/s',d:1}];
+const PRE=[['Ghiaccio',.1,.03],['Legno su legno',.5,.3],['Acciaio su acciaio',.74,.57],['Gomma su asfalto',.9,.7],['Senza attrito',0,0]];
+const OPT=[['fermo','Resta fermo'],['costante','Scende a velocità costante'],['accelera','Scende sempre più veloce'],['rallenta','Rallenta (e magari si ferma)']];
+const OPTL=Object.fromEntries(OPT);
+const P={ang:30,m:2,ms:.4,md:.3,L:4,v0:0,g:9.81};
+const DEFT={lock:{},ro:true,gr:true,th:false,tb:true,der:true,poe:true,code:''};
+const KEY='pianoInclinato.v1';
+let T=structuredClone(DEFT), rows=null;
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){T={...DEFT,...sv.T,lock:{...(sv.T||{}).lock}};Object.assign(P,sv.P||{});rows=sv.rows||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,P,rows}))}catch(e){}};
+
+/* ---------- fisica ---------- */
+const rad=()=>P.ang*Math.PI/180;
+function theory(){
+  const th=rad(),sn=Math.sin(th),cs=Math.cos(th),g=P.g;
+  const a=g*(sn-P.md*cs);
+  if(P.v0<=0&&sn<=P.ms*cs+1e-12)return{st:true,a:0,kind:'fermo'};
+  let t,arr=true,sStop=P.L;
+  if(Math.abs(a)<1e-9)t=P.L/P.v0;
+  else{const disc=P.v0*P.v0+2*a*P.L;
+    if(disc<0){arr=false;t=P.v0/(-a);sStop=P.v0*P.v0/(-2*a)}
+    else t=(-P.v0+Math.sqrt(disc))/a}
+  const vE=arr?P.v0+a*t:0;
+  const kind=Math.abs(a)<.005?'costante':a>0?'accelera':'rallenta';
+  return{st:false,a,t,vE,arr,sStop,kind};
+}
+const S={};
+function reset(){
+  Object.assign(S,{t:0,s:0,v:P.v0,run:false,phase:'pronto',rest:0,hist:[],pred:null,guess:null,done:null,skip:false});
+  push();$('poe').classList.add('hidden');$('obs').classList.add('hidden');ui();draw();drawG();
+}
+function accel(){
+  const th=rad(),sn=Math.sin(th),cs=Math.cos(th);
+  if(S.v>1e-9)return{a:P.g*(sn-P.md*cs),st:false};
+  if(sn>P.ms*cs+1e-12)return{a:P.g*(sn-P.md*cs),st:false};
+  return{a:0,st:true};
+}
+function step(dt){
+  const {a,st}=accel();
+  if(st){S.v=0;S.rest+=dt}
+  else{S.rest=0;const vn=S.v+a*dt;
+    if(vn<=0){const d=S.v/(-a);S.s+=S.v*d+.5*a*d*d;S.v=0}
+    else{S.s+=S.v*dt+.5*a*dt*dt;S.v=vn}}
+  S.t+=dt;
+  if(S.s>=P.L){ // tempo esatto di arrivo all'interno del passo
+    S.s=P.L;finish('arrivo');return}
+  if(st&&(S.s>0||S.rest>=1.2)){finish('fermo')}
+}
+function en(){
+  const th=rad(),h=(P.L-S.s)*Math.sin(th);
+  return{K:.5*P.m*S.v*S.v,U:P.m*P.g*h,Q:P.md*P.m*P.g*Math.cos(th)*S.s};
+}
+function push(){const e=en();S.hist.push([S.t,S.s,S.v,e.K,e.U,e.Q])}
+function finish(ph){
+  S.phase=ph;S.run=false;
+  const moved=S.s>1e-6;
+  let kind;
+  if(!moved)kind='fermo';
+  else{const am=(S.v-P.v0)/S.t;kind=Math.abs(am)<.005?'costante':am>0?'accelera':'rallenta'}
+  S.done={th:P.ang,m:P.m,ms:P.ms,md:P.md,L:P.L,v0:P.v0,g:P.g,
+    t:ph==='arrivo'||moved?S.t:NaN,vf:ph==='arrivo'?S.v:moved?0:NaN,
+    a:moved?(S.v-P.v0)/S.t:0,kind,pred:S.pred?(S.pred===kind?'Corretta':'Da rivedere'):'—',added:false};
+  push();ui();
+  if(S.pred)showObs();
+}
+
+/* ---------- interfaccia parametri ---------- */
+$('sliders').innerHTML=SL.map(s=>`<div class="sl" id="b_${s.id}"><label for="s_${s.id}"><span>${s.lab}</span><output id="o_${s.id}"></output></label><input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}"><div class="lock hidden">Bloccato dal docente</div></div>`).join('');
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+function syncInputs(){
+  for(const s of SL){const el=$('s_'+s.id);el.value=P[s.id];$('o_'+s.id).textContent=f(P[s.id],s.d)+(s.u?' '+s.u:'');
+    const lk=!!T.lock[s.id];el.disabled=lk;$('b_'+s.id).classList.toggle('locked',lk);$('b_'+s.id).querySelector('.lock').classList.toggle('hidden',!lk)}
+  $('g').value=String(P.g);$('g').disabled=!!T.lock.g;
+  const fl=!!(T.lock.ms||T.lock.md);for(const b of $('pre').children)b.disabled=fl;
+}
+for(const s of SL)$('s_'+s.id).addEventListener('input',e=>{
+  P[s.id]=+e.target.value;
+  if(s.id==='ms'&&P.md>P.ms)P.md=P.ms;
+  if(s.id==='md'&&P.md>P.ms)P.ms=P.md;
+  syncInputs();save();reset();
+});
+$('g').addEventListener('change',e=>{P.g=+e.target.value;save();reset()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.i];P.ms=p[1];P.md=p[2];syncInputs();save();reset()});
+
+/* ---------- comandi ---------- */
+const SPD=[1,.5,.25];let spd=0;
+$('slow').addEventListener('click',()=>{spd=(spd+1)%3;$('slow').textContent='Velocità '+['1×','½×','¼×'][spd]});
+function play(){
+  if(S.run){S.run=false;ui();return}
+  if(S.phase==='arrivo'||S.phase==='fermo')reset();
+  if(T.poe&&S.t===0&&!S.pred&&!S.skip){showPoe();return}
+  S.run=true;S.phase='moto';last=null;ui();
+}
+$('play').addEventListener('click',play);
+$('reset').addEventListener('click',reset);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||!$('teach').classList.contains('hidden'))return;
+  if(e.code==='Space'){e.preventDefault();play()}
+  if(e.key==='r'||e.key==='R')reset();
+});
+$('fsBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('fsBtn').textContent='Non disponibile qui'}});
+const chips={cF:true,cC:false,cR:true};
+for(const id in chips)$(id).addEventListener('click',()=>{chips[id]=!chips[id];$(id).setAttribute('aria-pressed',chips[id]);draw()});
+
+/* ---------- prevedi, osserva, spiega ---------- */
+$('opts').innerHTML=OPT.map(o=>`<button type="button" data-k="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+let choice=null;
+function showPoe(){
+  choice=null;$('guessT').value='';$('poeGo').disabled=true;
+  for(const b of $('opts').children)b.setAttribute('aria-pressed','false');
+  const gn=$('g').selectedOptions[0].textContent.split(' ·')[0];
+  $('poeSet').textContent=`θ = ${f(P.ang,0)}°, μs = ${f(P.ms)}, μd = ${f(P.md)}, v₀ = ${f(P.v0,1)} m/s, gravità: ${gn}`;
+  $('poe').classList.remove('hidden');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;choice=b.dataset.k;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});
+$('poeGo').addEventListener('click',()=>{S.pred=choice;const g=parseFloat(String($('guessT').value).replace(',','.'));S.guess=Number.isFinite(g)?g:null;$('poe').classList.add('hidden');S.run=true;S.phase='moto';last=null;ui()});
+$('poeSkip').addEventListener('click',()=>{$('poe').classList.add('hidden');S.skip=true;play()});
+function showObs(){
+  const d=S.done,ok=d.pred==='Corretta';
+  let h=`<p>La tua previsione: <b>${OPTL[S.pred]}</b></p><p>Cosa è successo: <b>${OPTL[d.kind]}</b></p><p><b class="${ok?'ok':'no'}">${ok?'Previsione corretta':'Previsione da rivedere'}</b></p>`;
+  if(S.guess!=null&&S.phase==='arrivo')h+=`<p>Tempo stimato ${f(S.guess,1)} s, tempo misurato <b>${f(d.t,2)} s</b>.</p>`;
+  else if(S.guess!=null)h+=`<p>Hai stimato ${f(S.guess,1)} s, ma il blocco non è arrivato in fondo.</p>`;
+  $('obsRes').innerHTML=h;$('expl').value='';$('obsAdd').disabled=false;$('obs').classList.remove('hidden');
+}
+$('obsClose').addEventListener('click',()=>$('obs').classList.add('hidden'));
+$('obsAdd').addEventListener('click',()=>{addRow();$('obs').classList.add('hidden')});
+
+/* ---------- stato e misure ---------- */
+function ui(){
+  $('play').textContent=S.run?'Pausa':(S.t>0&&S.phase==='moto'?'Riprendi':'Avvia');
+  const th=theory();
+  $('status').textContent={pronto:'Pronto',moto:S.run?'In movimento':'In pausa',arrivo:'Arrivato in fondo al piano',fermo:S.s>0?'Si è fermato: vince l’attrito':'Resta fermo: l’attrito statico lo trattiene'}[S.phase];
+  $('addRow').disabled=!(S.done&&!S.done.added);
+  readouts();
+  let t;
+  if(th.st)t=`<p><b>Previsione teorica:</b> il blocco resta fermo, perché tan θ = ${f(Math.tan(rad()),2)} ≤ μs.</p>`;
+  else{t=`<p><b>Valori teorici attesi</b></p><p>a = g(sin θ − μd cos θ) = <b>${f(th.a)} m/s²</b></p>`;
+    t+=th.arr?`<p>Tempo di discesa: <b>${f(th.t)} s</b></p><p>Velocità finale: <b>${f(th.vE)} m/s</b></p>`:`<p>Si ferma dopo <b>${f(th.sStop)} m</b> in <b>${f(th.t)} s</b></p>`}
+  $('thBox').innerHTML=t;
+  $('roCard').classList.toggle('hidden',!T.ro&&!T.th);
+  $('ro').classList.toggle('hidden',!T.ro);$('roCard').querySelector('h2').classList.toggle('hidden',!T.ro);
+  $('thBox').classList.toggle('hidden',!T.th);
+  $('gCard').classList.toggle('hidden',!T.gr);
+  $('tblCard').classList.toggle('hidden',!T.tb);
+  $('derCard').classList.toggle('hidden',!T.der);derNow();
+}
+function readouts(){
+  const e=en(),{a}=accel(),moving=S.v>1e-9||(S.run&&!accel().st);
+  const am=S.phase==='fermo'?0:(moving||S.phase==='arrivo'?a:0);
+  const R=[['Tempo t',f(S.t),'s'],['Posizione s',f(S.s),'m'],['Velocità v',f(S.v),'m/s'],['Accelerazione a',f(am),'m/s²'],['Energia cinetica K',f(e.K,1),'J'],['Energia potenziale U',f(e.U,1),'J'],['Energia dissipata (attrito)',f(e.Q,1),'J'],['Energia totale',f(e.K+e.U+e.Q,1),'J']];
+  $('ro').innerHTML=R.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b> ${r[2]}</div>`).join('');
+}
+
+function derNow(){
+  const th=theory(),sn=Math.sin(rad()),cs=Math.cos(rad());
+  let h=`<p>a = ${f(P.g)} · (sin ${f(P.ang,0)}° − ${f(P.md)} · cos ${f(P.ang,0)}°) = ${f(P.g)} · (${f(sn,3)} − ${f(P.md*cs,3)}) = <b>${f(P.g*(sn-P.md*cs))} m/s²</b></p>`;
+  h+=`<p>tan θ = ${f(Math.tan(rad()),3)} ${Math.tan(rad())>P.ms?'&gt;':'≤'} μs = ${f(P.ms)}: ${P.v0>0?'il blocco parte già in moto, con v₀ = '+f(P.v0,1)+' m/s.':Math.tan(rad())>P.ms?'il blocco parte da fermo.':'da fermo il blocco resta fermo.'}</p>`;
+  if(!th.st)h+=th.arr?`<p>Arriva in fondo dopo <b>${f(th.t)} s</b> con velocità <b>${f(th.vE)} m/s</b>.</p>`:`<p>Rallenta e si ferma dopo <b>${f(th.sStop)} m</b>, in <b>${f(th.t)} s</b>.</p>`;
+  $('derNow').innerHTML=h;
+}
+
+/* ---------- colori dal tema ---------- */
+let C={},cdirty=true;const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function cols(){if(!cdirty)return C;for(const n of['bg','ink','mute','stage','wood','wood2','ground','acc','accd','fp','fn','ff','fk','grid','rule','panel']){probe.style.color=`var(--${n})`;C[n]=getComputedStyle(probe).color}cdirty=false;return C}
+new MutationObserver(()=>{cdirty=true;draw();drawG();drawR()}).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cdirty=true;draw();drawG();drawR()});
+
+function fit(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x,W:r.width,H:r.height}}
+function arrow(x,x1,y1,x2,y2,col,lab,dash){
+  const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=dash?2.5:4;x.setLineDash(dash?[7,5]:[]);
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hl=Math.min(14,L*.5);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.closePath();x.fill();
+  if(lab){x.font='600 17px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const lx=x2+ux*16,ly=y2+uy*16;x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(lab,lx,ly);x.fillText(lab,lx,ly)}
+  x.restore();
+}
+
+/* ---------- disegno simulazione ---------- */
+function draw(){
+  const {x,W,H}=fit($('sim'));cols();
+  x.fillStyle=C.stage;x.fillRect(0,0,W,H);
+  const th=rad(),cs=Math.cos(th),sn=Math.sin(th);
+  const gy=H-46,mx=Math.max(90,W*.12),top=Math.min(150,H*.3);
+  const k=Math.min((W-2*mx)/(P.L*cs),th>0?(gy-top)/(P.L*sn):1e9);
+  const run=P.L*cs*k,hp=P.L*sn*k,len=P.L*k;
+  const x0=(W-run)/2,A=[x0,gy-hp],B=[x0+run,gy],Cn=[x0,gy];
+  // terreno
+  x.fillStyle=C.ground;x.fillRect(0,gy,W,H-gy);
+  // cuneo
+  x.fillStyle=C.wood;x.beginPath();x.moveTo(...A);x.lineTo(...B);x.lineTo(...Cn);x.closePath();x.fill();
+  x.fillStyle=C.wood2;x.beginPath();x.moveTo(Cn[0],Cn[1]);x.lineTo(Cn[0],A[1]);x.lineTo(Cn[0]+Math.min(14,run*.1),A[1]+Math.min(14,run*.1)*sn/cs);x.lineTo(Cn[0]+Math.min(14,run*.1),gy);x.closePath();x.fill();
+  x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(...A);x.lineTo(...B);x.stroke();
+  // angolo
+  if(P.ang>0){const r=Math.min(70,run*.35);x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(B[0],B[1],r,Math.PI,Math.PI+th);x.stroke();
+    x.fillStyle=C.ink;x.font='600 17px Lexend, system-ui, sans-serif';x.textAlign='right';x.textBaseline='middle';
+    x.fillText(`θ = ${f(P.ang,0)}°`,B[0]-r-8,B[1]-Math.max(12,r*Math.sin(th/2))-4)}
+  // altezza
+  if(hp>30){x.save();x.setLineDash([6,5]);x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.moveTo(x0-14,A[1]);x.lineTo(x0-14,gy);x.stroke();x.restore();
+    x.fillStyle=C.mute;x.font='15px Lexend, system-ui, sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(`h = ${f(P.L*sn)} m`,x0-20,(A[1]+gy)/2)}
+  // righello lungo il piano
+  const dx=cs,dy=sn,nx=sn,ny=-cs; // direzione lungo il piano e normale verso l'esterno
+  if(chips.cR){x.strokeStyle=C.ink;x.fillStyle=C.ink;x.lineWidth=1.5;x.font='13px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const stp=P.L>6?2:1;
+    for(let m=stp;m<=P.L+1e-9;m+=stp){const px=A[0]+dx*m*k,py=A[1]+dy*m*k;x.beginPath();x.moveTo(px,py);x.lineTo(px-nx*9,py-ny*9);x.stroke();
+      if(Math.hypot(px-B[0],py-B[1])>150||m>=P.L-1e-9)x.fillText(`${m} m`,px-nx*22,py-ny*22)}}
+  // blocco
+  const side=Math.min(len*.3,26+14*Math.cbrt(P.m)),along=side/2+(S.s/P.L)*(len-side);
+  const bx=A[0]+dx*along+nx*side/2,by=A[1]+dy*along+ny*side/2;
+  x.save();x.translate(bx,by);x.rotate(th);
+  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(-side/2+3,-side/2+3,side,side);
+  x.fillStyle=C.acc;x.fillRect(-side/2,-side/2,side,side);
+  x.fillStyle='rgba(255,255,255,.28)';x.fillRect(-side/2,-side/2,side,5);
+  x.fillStyle='#1a0d05';x.font=`600 ${Math.max(12,side*.3)}px Lexend, system-ui, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(`${f(P.m,P.m%1?1:0)} kg`,0,1);
+  x.restore();
+  // forze
+  if(chips.cF||chips.cC){
+    const Wl=Math.min(H*.3,60+8*P.m),fk=Wl/(P.m*P.g),Nm=P.m*P.g*cs;
+    const st=accel().st&&S.v<=1e-9;
+    const Fa=st?P.m*P.g*sn:P.md*Nm;
+    if(chips.cC){arrow(x,bx,by,bx+dx*Wl*sn,by+dy*Wl*sn,C.fp,'P∥',true);arrow(x,bx,by,bx-nx*Wl*cs,by-ny*Wl*cs,C.fp,'P⊥',true)}
+    if(chips.cF){arrow(x,bx,by,bx,by+Wl,C.fp,'P');arrow(x,bx,by,bx+nx*Nm*fk,by+ny*Nm*fk,C.fn,'N');
+      if(Fa>1e-6&&(P.md>0||st)){const cx=bx-nx*side/2-dx*side/2,cy=by-ny*side/2-dy*side/2;arrow(x,cx,cy,cx-dx*Math.max(Fa*fk,10),cy-dy*Math.max(Fa*fk,10),C.ff,st?'Fs':'Fd')}}
+  }
+}
+
+/* ---------- grafici ---------- */
+let gTab='s';
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>{gTab=b.dataset.g;for(const o of document.querySelectorAll('.tabs button'))o.setAttribute('aria-selected',o===b);drawG()});
+function axes(x,W,H,xm,ym,xl,yl,y0=0){
+  const l=58,r=16,t=14,b=40,pw=W-l-r,ph=H-t-b;
+  const X=v=>l+v/xm*pw,Y=v=>t+ph-(v-y0)/(ym-y0)*ph;
+  x.strokeStyle=C.grid;x.lineWidth=1;x.fillStyle=C.mute;x.font='13px Lexend, system-ui, sans-serif';
+  const nice=s=>{const p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+  const xs=nice(xm/5),ys=nice((ym-y0)/4);
+  x.textAlign='center';x.textBaseline='top';
+  for(let v=0;v<=xm+1e-9;v+=xs){x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),t+ph);x.stroke();x.fillText(f(v,xs<1?1:0),X(v),t+ph+5)}
+  x.textAlign='right';x.textBaseline='middle';
+  for(let v=Math.ceil(y0/ys)*ys;v<=ym+1e-9;v+=ys){x.beginPath();x.moveTo(l,Y(v));x.lineTo(l+pw,Y(v));x.stroke();x.fillText(f(v,ys<1?1:0),l-6,Y(v))}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+ph);x.lineTo(l+pw,t+ph);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='right';x.textBaseline='bottom';x.fillText(xl,l+pw,H-2);
+  x.save();x.translate(14,t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+  return{X,Y,l,t,pw,ph};
+}
+function line(x,pts,col,w=3,dash){x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([])}
+function tag(x,p,txt,col){x.fillStyle=col;x.font='600 14px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=C.panel||C.bg;x.fillText(txt,p[0]+6,p[1])}
+function drawG(){
+  if(!T.gr)return;
+  const {x,W,H}=fit($('graph'));cols();x.clearRect(0,0,W,H);
+  const h=S.hist,th=theory();
+  const tm=Math.max(2,(th.st?2:th.t)*1.05,S.t);
+  if(gTab==='s'){const a=axes(x,W,H,tm,P.L,'tempo t (s)','posizione s (m)');line(x,h.map(p=>[a.X(p[0]),a.Y(p[1])]),C.acc)}
+  else if(gTab==='v'){const vm=Math.max(1,P.v0,th.st?0:Math.max(th.vE||0,P.v0))*1.1;const a=axes(x,W,H,tm,vm,'tempo t (s)','velocità v (m/s)');line(x,h.map(p=>[a.X(p[0]),a.Y(p[2])]),C.fn)}
+  else{const e0=h.length?h[0][3]+h[0][4]:1;const a=axes(x,W,H,tm,Math.max(1,e0*1.1),'tempo t (s)','energia (J)');
+    const sets=[[3,C.acc,'K cinetica'],[4,C.fn,'U potenziale'],[5,C.ff,'dissipata']];
+    line(x,h.map(p=>[a.X(p[0]),a.Y(p[3]+p[4]+p[5])]),C.mute,2,[6,5]);
+    for(const [i,c] of sets)line(x,h.map(p=>[a.X(p[0]),a.Y(p[i])]),c);
+    const lp=h[h.length-1];
+    const labs=[...sets.map(([i,c,n])=>({y:a.Y(lp[i]),c,n})),{y:a.Y(lp[3]+lp[4]+lp[5]),c:C.mute,n:'totale'}].sort((p,q)=>p.y-q.y);
+    for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    const lx=Math.min(a.X(lp[0]),a.l+a.pw-110);
+    for(const L of labs)tag(x,[lx,L.y],L.n,L.c)}
+}
+
+/* ---------- tabella e regressione ---------- */
+const COLS=[['th','Angolo θ (°)'],['m','Massa m (kg)'],['md','μd'],['g','g (m/s²)'],['t','Tempo t (s)'],['vf','Velocità finale (m/s)'],['a','Accelerazione a (m/s²)'],['x','sin θ − μd·cos θ'],['h','Altezza h (m)'],['v2','v² finale (m²/s²)']];
+const val=(r,k)=>k==='x'?Math.sin(r.th*Math.PI/180)-r.md*Math.cos(r.th*Math.PI/180):k==='h'?r.L*Math.sin(r.th*Math.PI/180):k==='v2'?r.vf*r.vf:r[k];
+$('rx').innerHTML=COLS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('ry').innerHTML=$('rx').innerHTML;$('rx').value='x';$('ry').value='a';
+$('rx').addEventListener('change',drawR);$('ry').addEventListener('change',drawR);
+if(!rows){rows=[25,30,40,50].map(a=>{const o={...P};Object.assign(P,{ang:a,m:2,ms:.4,md:.3,L:4,v0:0,g:9.81});const t=theory();Object.assign(P,o);
+  return{th:a,m:2,ms:.4,md:.3,L:4,v0:0,g:9.81,t:t.t,vf:t.vE,a:t.a,pred:'—',ex:true}})}
+function addRow(){if(!S.done||S.done.added)return;const {added,kind,...r}=S.done;rows.push(r);S.done.added=true;save();renderT();ui()}
+$('addRow').addEventListener('click',addRow);
+$('clear').addEventListener('click',()=>{rows=[];save();renderT()});
+$('copy').addEventListener('click',async()=>{
+  const hd=['N.','theta (°)','m (kg)','mu_s','mu_d','g (m/s²)','t (s)','v finale (m/s)','a (m/s²)','Previsione'];
+  const tx=[hd.join('\t'),...rows.map((r,i)=>[i+1,f(r.th,0),f(r.m,1),f(r.ms),f(r.md),f(r.g),f(r.t,3),f(r.vf,3),f(r.a,3),r.pred].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copy').textContent='Copiata'}catch(e){$('copy').textContent='Copia non riuscita'}
+  setTimeout(()=>$('copy').textContent='Copia per Excel',1800)});
+function renderT(){
+  const tb=$('tbl').tBodies[0];
+  tb.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${f(r.th,0)}</td><td>${f(r.m,1)}</td><td>${f(r.ms)}</td><td>${f(r.md)}</td><td>${f(r.g)}</td><td>${f(r.t)}</td><td>${f(r.vf)}</td><td>${f(r.a)}</td><td>${r.pred}</td><td><button type="button" data-i="${i}" aria-label="Elimina riga ${i+1}">×</button></td></tr>`).join(''):`<tr><td colspan="11" style="text-align:center;color:var(--mute);padding:18px">Nessuna misura. Avvia una prova e premi “Registra l'ultima prova”.</td></tr>`;
+  $('exNote').classList.toggle('hidden',!rows.some(r=>r.ex));
+  drawR();
+}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;rows.splice(+b.dataset.i,1);save();renderT()});
+function drawR(){
+  if(!T.tb)return;
+  const {x,W,H}=fit($('reg'));cols();x.clearRect(0,0,W,H);
+  const kx=$('rx').value,ky=$('ry').value,nx=$('rx').selectedOptions[0].textContent,ny=$('ry').selectedOptions[0].textContent;
+  const pts=rows.map(r=>[val(r,kx),val(r,ky)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  let xm=Math.max(...pts.map(p=>p[0]),0),ym=Math.max(...pts.map(p=>p[1]),0),yn=Math.min(...pts.map(p=>p[1]),0);
+  xm=xm>0?xm*1.1:1;ym=ym>0?ym*1.1:1;yn=yn<0?yn*1.1:0;
+  const a=axes(x,W,H,xm,ym,nx,ny,yn);
+  let eq='',note='';
+  if(pts.length>=2){
+    const n=pts.length,sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),syy=pts.reduce((s,p)=>s+p[1]*p[1],0);
+    const den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-12){const m=(n*sxy-sx*sy)/den,q=(sy-m*sx)/n;
+      const r2den=den*(n*syy-sy*sy),r2=r2den>1e-12?((n*sxy-sx*sy)**2)/r2den:1;
+      x.save();x.beginPath();x.rect(a.l,a.t,a.pw,a.ph);x.clip();line(x,[[a.X(0),a.Y(q)],[a.X(xm),a.Y(m*xm+q)]],C.fn,2.5);x.restore();
+      eq=`y = ${f(m,3)} · x ${q<0?'−':'+'} ${f(Math.abs(q),3)}`;note=`Pendenza ${f(m,3)}, intercetta ${f(q,3)}, R² = ${f(r2,3)}`;
+      if(kx==='x'&&ky==='a')note+='. Con questi assi la pendenza è proprio g.';}
+    else note='Servono almeno due valori di X diversi.';
+  } else note='Servono almeno due misure per tracciare la retta.';
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;
+  for(const p of pts){x.beginPath();x.arc(a.X(p[0]),a.Y(p[1]),6,0,7);x.fill();x.stroke()}
+  $('eq').textContent=eq;$('eqNote').textContent=note;
+}
+
+/* ---------- modalità docente ---------- */
+const LK=[...SL.map(s=>[s.id,s.lab]),['g','Gravità']];
+$('locks').innerHTML=LK.map(l=>`<label class="chk"><input type="checkbox" data-k="${l[0]}"> ${l[1]}</label>`).join('');
+const TB={tRo:'ro',tGr:'gr',tTh:'th',tTb:'tb',tDer:'der',tPoe:'poe'};
+function openTeach(){
+  for(const c of $('locks').querySelectorAll('input'))c.checked=!T.lock[c.dataset.k];
+  for(const id in TB)$(id).checked=!!T[TB[id]];
+  $('tCode').value=T.code||'';$('teach').classList.remove('hidden');
+}
+$('teachBtn').addEventListener('click',()=>{if(T.code){$('codeIn').value='';$('codeErr').textContent='';$('codeDlg').classList.remove('hidden');$('codeIn').focus()}else openTeach()});
+$('codeOk').addEventListener('click',()=>{if($('codeIn').value===T.code){$('codeDlg').classList.add('hidden');openTeach()}else $('codeErr').textContent='Codice errato.'});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeOk').click()});
+$('codeNo').addEventListener('click',()=>$('codeDlg').classList.add('hidden'));
+function applyT(){
+  for(const c of $('locks').querySelectorAll('input'))T.lock[c.dataset.k]=!c.checked;
+  for(const id in TB)T[TB[id]]=$(id).checked;
+  T.code=$('tCode').value.trim();save();syncInputs();ui();drawG();renderT();
+}
+$('teach').addEventListener('change',applyT);
+$('tDone').addEventListener('click',()=>{applyT();$('teach').classList.add('hidden')});
+$('tReset').addEventListener('click',()=>{T=structuredClone(DEFT);openTeach();save();syncInputs();ui();drawG();renderT()});
+
+/* ---------- ciclo ---------- */
+let last=null;
+function frame(ts){
+  if(S.run){
+    const dt=last==null?0:Math.min(.05,(ts-last)/1000)*SPD[spd];
+    let n=Math.ceil(dt/.001);const h=dt/Math.max(1,n);
+    while(n-->0&&S.run)step(h);
+    if(S.run){push();readouts()}
+    draw();drawG();
+  }
+  last=ts;requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{draw();drawG();drawR()});
+ro.observe($('stage'));ro.observe($('graph'));ro.observe($('reg'));
+document.fonts?.ready.then(()=>{draw();drawG();drawR()});
+syncInputs();reset();renderT();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

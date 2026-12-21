@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viscosimetro a sfera e legge di Stokes</title>
+<meta name="claude:search" content="Simulazione interattiva del viscosimetro a caduta di sfera per la classe e la LIM. Una sferetta cade in un cilindro pieno di glicerina, olio di ricino o miele: dopo un breve tratto raggiunge la velocità limite, che si misura con il cronometro tra due tacche. Con la legge di Stokes si ricava la viscosità del liquido. Include la derivazione commentata, una fase prevedi-osserva-spiega, una tabella dati con regressione e una modalità docente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--bandink:#ffffff;
+--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--wood2:light-dark(#b88d4f,#6b5130);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--accd:light-dark(#d94c10,#ff8a55);
+--fp:light-dark(#d7263d,#ff5c70);--fn:light-dark(#1769c2,#5aa7ff);--ff:light-dark(#7b3fe4,#b28bff);--fk:light-dark(#2e8b57,#52c98a);
+--grid:light-dark(#e3e8ec,#24323e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:var(--bandink);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
+.top p{margin:2px 0 0;opacity:.8;font-size:15px}
+.top .sp{flex:1}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template-columns:330px minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:clamp(300px,56vh,600px)}
+#sim{display:block;width:100%;height:100%}
+.badge{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chips{position:absolute;right:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:2px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.big{min-height:60px;min-width:120px;border-radius:14px;border:0;font-size:20px;font-weight:600;padding:8px 22px;background:var(--panel);color:var(--ink);border:2px solid var(--rule)}
+.big.go{background:var(--acc);color:#1a0d05;border-color:var(--acc);min-width:170px}
+.big:hover{filter:brightness(1.05)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.params{background:var(--panel);border-radius:16px;padding:16px}
+.params h2,.card h2{font-size:19px;margin:0 0 10px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:32px;accent-color:var(--acc)}
+.sl .lock{font-size:13px;color:var(--mute)}
+.sl.locked label{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.inp{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 10px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.pre button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.out{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.out{grid-template-columns:minmax(0,1fr) 330px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#graph,#reg{width:100%;height:260px;display:block}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro div{border-bottom:1px solid var(--rule);padding-bottom:6px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.th{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}
+.th p{margin:2px 0}
+.hidden{display:none!important}
+.tbl{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:18px}
+.regbox{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.regbox{grid-template-columns:300px minmax(0,1fr)}}
+.eq{font-size:20px;font-weight:600;margin:10px 0 4px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 14px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ov{position:absolute;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ov .box{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:100%;overflow:auto}
+.ov h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;border:2px solid var(--rule);background:var(--panel);border-radius:12px;min-height:46px;padding:6px 14px;font-size:17px}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:600}
+.res{border-radius:12px;padding:10px 12px;background:var(--panel);margin:10px 0}
+.res b.ok{color:var(--fk)}.res b.no{color:var(--fp)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);padding:8px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:10;overflow:auto}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;width:100%}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal h3{font-size:16px;margin:16px 0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.der{margin-top:16px}
+.der summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.der summary::-webkit-details-marker{display:none}
+.der summary h2{margin:0}
+.der summary span{font-size:15px;color:var(--mute)}
+.der details[open] summary span .op{display:none}.der details:not([open]) summary span .cl{display:none}
+.der ol{list-style:none;counter-reset:st;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.der li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.der li::before{content:counter(st);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.der li p{margin:0}
+.der .fx{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;overflow-x:auto;padding:4px 0;font-family:"Cambria Math","STIX Two Math",Lexend,serif}
+.der .fx i{font-style:italic;font-weight:500}
+.der .box{border:2px solid var(--acc);border-radius:10px;padding:2px 10px;display:inline-block}
+.der .v{position:relative;display:inline-block}.der .v::before{content:"→";position:absolute;top:-.62em;left:0;right:0;text-align:center;font-size:.72em;line-height:1}
+.der li.now{border:2px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#graph{height:300px}
+#status{top:auto;bottom:12px;max-width:calc(100% - 28px)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div><a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="sp"></div>
+  <button class="ghost" id="fsBtn" type="button">Schermo intero</button>
+  <button class="ghost" id="teachBtn" type="button">Modalità docente</button>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <aside class="params">
+      <h2>Parametri</h2>
+      <div id="sliders"></div>
+      <div class="sl hidden" id="gBox">
+        <label for="g">Gravità g</label>
+        <select id="g" style="width:100%">
+          <option value="9.81">Terra · 9,81 m/s²</option>
+          <option value="1.62">Luna · 1,62 m/s²</option>
+          <option value="3.71">Marte · 3,71 m/s²</option>
+          <option value="24.79">Giove · 24,79 m/s²</option>
+        </select>
+      </div>
+      <div id="preBox" class="hidden">
+        <span style="font-size:15px" id="preL">Esempi</span>
+        <div class="pre" id="pre"></div>
+      </div>
+      <p class="note" id="pNote"></p>
+    </aside>
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sim" aria-label="Animazione dell'esperimento"></canvas>
+        <div class="badge" id="status">Pronto</div>
+        <div class="chips" id="chips"></div>
+        <div class="ov hidden" id="poe">
+          <div class="box">
+            <h3 id="poeQ"></h3>
+            <p class="note" id="poeSet"></p>
+            <div class="opts" id="opts"></div>
+            <div id="guessBox"><label for="guessT" id="guessL"></label>
+            <div class="row" style="margin:6px 0 14px"><input class="inp" id="guessT" type="number" step="0.1" inputmode="decimal" style="width:120px"> <span id="guessU"></span></div></div>
+            <div class="row"><button class="btn pri" id="poeGo" type="button" disabled>Conferma e avvia</button><button class="btn" id="poeSkip" type="button">Salta la previsione</button></div>
+          </div>
+        </div>
+        <div class="ov hidden" id="obs">
+          <div class="box">
+            <h3>Osserva e spiega</h3>
+            <div class="res" id="obsRes"></div>
+            <label for="expl"><b>Spiega:</b> <span id="explQ"></span></label>
+            <p class="note" id="hint"></p>
+            <textarea id="expl" placeholder="Scrivi qui la tua spiegazione…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="obsAdd" type="button">Registra nella tabella</button><button class="btn" id="obsClose" type="button">Chiudi</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button class="big go" id="play" type="button">Avvia</button>
+        <button class="big" id="reset" type="button">Reset</button>
+        <button class="big" id="slow" type="button">Velocità 1×</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="out">
+    <div class="card" id="gCard">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <canvas id="graph" aria-label="Grafico in tempo reale"></canvas>
+    </div>
+    <div class="card" id="roCard">
+      <h2>Misure in tempo reale</h2>
+      <div class="ro" id="ro"></div>
+      <div class="th" id="thBox"></div>
+    </div>
+  </section>
+
+  <section class="card der" id="derCard"><details open>
+    <summary><h2>Come si ricava l’equazione del moto</h2><span><span class="op">Apri</span><span class="cl">Chiudi</span></span></summary>
+    <p class="note" id="derIntro"></p>
+    <ol id="derOl"></ol>
+  </details></section>
+
+  <section class="card tbl" id="tblCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tabella dati</h2>
+      <div class="row">
+        <button class="btn pri" id="addRow" type="button" disabled>Registra l'ultima prova</button>
+        <button class="btn" id="copy" type="button">Copia per Excel</button>
+        <button class="btn" id="clear" type="button">Svuota tabella</button>
+      </div>
+    </div>
+    <p class="note" id="exNote">Le prime righe sono dati di esempio: usa “Svuota tabella” per iniziare con la classe.</p>
+    <div class="scroll" style="margin-top:8px">
+      <table class="stack" id="tbl"><thead><tr id="thead"></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="regbox">
+      <div>
+        <h2>Grafico e retta di regressione</h2>
+        <label for="rx">Asse X</label><select id="rx" style="width:100%;margin-bottom:8px"></select>
+        <label for="ry">Asse Y</label><select id="ry" style="width:100%"></select>
+        <p class="eq" id="eq"></p>
+        <p class="note" id="eqNote"></p>
+      </div>
+      <canvas id="reg" aria-label="Grafico dei dati con retta di regressione"></canvas>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="codeDlg">
+  <div class="box">
+    <h2>Codice docente</h2>
+    <p>Inserisci il codice per aprire la modalità docente.</p>
+    <div class="row"><input class="inp" id="codeIn" type="password" inputmode="numeric" autocomplete="off"><button class="btn pri" id="codeOk" type="button">Apri</button><button class="btn" id="codeNo" type="button">Annulla</button></div>
+    <p class="note" id="codeErr"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="teach">
+  <div class="box">
+    <h2>Modalità docente</h2>
+    <p class="note">Scegli cosa possono fare e vedere gli studenti. Le impostazioni restano salvate su questo browser.</p>
+    <h3>Parametri modificabili dagli studenti</h3>
+    <div class="locks" id="locks"></div>
+    <h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="tRo"> Misure in tempo reale</label>
+    <label class="chk"><input type="checkbox" id="tGr"> Grafici</label>
+    <label class="chk"><input type="checkbox" id="tTh"> Valori teorici attesi</label>
+    <label class="chk"><input type="checkbox" id="tTb"> Tabella dati</label>
+    <label class="chk"><input type="checkbox" id="tDer"> Procedimento per ricavare l’equazione del moto</label>
+    <h3>Didattica</h3>
+    <label class="chk"><input type="checkbox" id="tPoe"> Chiedi una previsione prima di ogni avvio</label>
+    <div id="tNBox" class="hidden"><label for="tN" style="display:block;margin-top:6px">Oscillazioni da cronometrare in ogni prova</label>
+    <select id="tN" style="margin-top:4px"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></div>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <p class="note">Se imposti un codice, servirà per riaprire questo pannello.</p>
+    <input class="inp" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nessun codice">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tDone" type="button">Fatto</button><button class="btn" id="tReset" type="button">Ripristina impostazioni</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fs=(x,d=2)=>Number.isFinite(x)?(x>0?'+':x<0?'−':'')+f(Math.abs(x),d):'—';
+const RAD=Math.PI/180;
+const V=s=>`<span class="v">${s}</span>`; // vettore con freccia
+/* ---- aiuti per cinematica e statica (META "inc":["kin"]) ---- */
+// righello orizzontale: X(v) da metri a pixel, valori da a a b
+function kRuler(G,X,y,a,b,u='m',col){const {x,C}=G,st=nice((b-a)/8),dd=st<1?1:0;x.save();x.strokeStyle=col||C.ink;x.fillStyle=col||C.ink;x.lineWidth=1.5;x.font='13px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='top';
+ x.beginPath();x.moveTo(X(a),y);x.lineTo(X(b),y);x.stroke();
+ for(let i=Math.ceil(a/st-1e-9);i*st<=b+1e-9;i++){const v=i*st+0;x.beginPath();x.moveTo(X(v),y);x.lineTo(X(v),y+8);x.stroke();x.fillText(f(v,dd)+(Math.abs(v)<1e-9?' '+u:''),X(v),y+10)}x.restore()}
+// righello verticale: Y(v) da metri a pixel
+function kRulerV(G,Y,xp,a,b,u='m'){const {x,C}=G,st=nice((b-a)/6),dd=st<1?1:0;x.save();x.strokeStyle=C.ink;x.fillStyle=C.ink;x.lineWidth=1.5;x.font='13px Lexend, system-ui, sans-serif';x.textAlign='right';x.textBaseline='middle';
+ x.beginPath();x.moveTo(xp,Y(a));x.lineTo(xp,Y(b));x.stroke();
+ for(let i=Math.ceil(a/st-1e-9);i*st<=b+1e-9;i++){const v=i*st+0;x.beginPath();x.moveTo(xp,Y(v));x.lineTo(xp-8,Y(v));x.stroke();x.fillText(f(v,dd)+(Math.abs(v)<1e-9?' '+u:''),xp-11,Y(v))}x.restore()}
+// automobile vista di lato, centrata in (px,py) = punto medio delle ruote a terra
+function kCar(G,px,py,col,dir,lab,w=58){const {x,C,label}=G,h=w*.3;x.save();x.translate(px,py);if(dir<0)x.scale(-1,1);
+ x.fillStyle=col;x.beginPath();x.moveTo(-w/2,-h*.35);x.lineTo(-w/2,-h);x.lineTo(-w*.22,-h);x.lineTo(-w*.1,-h*1.65);x.lineTo(w*.2,-h*1.65);x.lineTo(w*.32,-h);x.lineTo(w/2,-h*.85);x.lineTo(w/2,-h*.35);x.closePath();x.fill();
+ x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.moveTo(-w*.06,-h*1.5);x.lineTo(w*.17,-h*1.5);x.lineTo(w*.26,-h*1.05);x.lineTo(-w*.14,-h*1.05);x.closePath();x.fill();
+ x.fillStyle='#1d252c';for(const s of[-.3,.3]){x.beginPath();x.arc(s*w,-h*.32,h*.36,0,7);x.fill()}x.restore();
+ if(lab)label(x,lab,px,py-h*1.65-11,'center',col,14,700)}
+// stroboscopio: un segno ogni dt secondi lungo la storia
+function kStrobo(G,hist,dt,pos,col,r=5){const {x}=G;let nx=0;x.save();x.fillStyle=col;x.globalAlpha=.55;
+ for(const p of hist){if(!Number.isFinite(p.t))continue;if(p.t>=nx-1e-9){const q=pos(p);if(q){x.beginPath();x.arc(q[0],q[1],r,0,7);x.fill()}nx=Math.floor(p.t/dt+1e-6)*dt+dt}}x.restore()}
+// tratteggio di un muro o di un soffitto
+function kHatch(G,x0,y0,x1,y1){const {x,C}=G;x.save();x.fillStyle=C.mute;x.globalAlpha=.25;x.fillRect(x0,y0,x1-x0,y1-y0);x.globalAlpha=1;x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();
+ for(let s=-(y1-y0);s<x1-x0;s+=10){x.moveTo(x0+s,y1);x.lineTo(x0+s+(y1-y0),y0)}x.stroke();x.restore()}
+// massa a blocco con etichetta
+function kMass(G,px,py,sz,txt,col){const {x,C}=G;x.save();x.fillStyle=col||C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(px-sz/2,py,sz,sz);x.strokeRect(px-sz/2,py,sz,sz);
+ if(txt){x.fillStyle='#1a0d05';x.font=`600 ${Math.max(11,Math.min(16,sz*.3))}px Lexend, system-ui, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,px,py+sz/2)}x.restore()}
+// dinamometro sul segmento (x1,y1)-(x2,y2): cilindretto con la lettura in N
+function kDyn(G,x1,y1,x2,y2,F,d=1){const {x,C,label}=G,L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const ux=(x2-x1)/L,uy=(y2-y1)/L,mx=(x1+x2)/2,my=(y1+y2)/2,len=Math.min(54,L*.5);
+ x.save();x.translate(mx,my);x.rotate(Math.atan2(uy,ux));x.fillStyle='#e8eef3';x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(-len/2,-7,len,14);x.strokeRect(-len/2,-7,len,14);
+ x.strokeStyle=C.fp;x.lineWidth=2;x.beginPath();x.moveTo(-len/2+4,0);x.lineTo(len/2-4,0);x.stroke();x.restore();
+ label(x,f(F,d)+' N',mx-uy*20,my+ux*20,'center',C.fp,14,700)}
+// omino stilizzato con i piedi in (px,py), altezza hh
+function kMan(G,px,py,hh,col,ph=0){const {x,C}=G;x.save();x.strokeStyle=col||C.ink;x.fillStyle=col||C.ink;x.lineWidth=Math.max(2.5,hh*.06);x.lineCap='round';
+ const hip=py-hh*.47,sh=py-hh*.78,sw=Math.sin(ph)*hh*.16;
+ x.beginPath();x.arc(px,py-hh*.9,hh*.1,0,7);x.fill();
+ x.beginPath();x.moveTo(px,sh);x.lineTo(px,hip);x.moveTo(px,hip);x.lineTo(px+sw,py);x.moveTo(px,hip);x.lineTo(px-sw,py);x.moveTo(px,sh+hh*.04);x.lineTo(px-sw*.8,hip+hh*.05);x.moveTo(px,sh+hh*.04);x.lineTo(px+sw*.8,hip+hh*.05);x.stroke();x.restore()}
+// arco di angolo con etichetta
+function kAng(G,cx,cy,r,a0,a1,txt,col){const {x,C,label}=G;x.save();x.strokeStyle=col||C.ink;x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,Math.min(a0,a1),Math.max(a0,a1));x.stroke();x.restore();
+ const am=(a0+a1)/2;if(txt)label(x,txt,cx+Math.cos(am)*(r+14),cy+Math.sin(am)*(r+14),'center',col||C.ink,14,600)}
+// cronometro digitale
+function kClock(G,t,px,py){const {x,C}=G;x.save();x.fillStyle=C.ink;x.globalAlpha=.88;const w=118,h=34;x.beginPath();x.roundRect(px-w/2,py-h/2,w,h,8);x.fill();x.globalAlpha=1;
+ x.fillStyle='#7dffa8';x.font='600 18px ui-monospace, Menlo, Consolas, monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(f(t,2)+' s',px,py+1);x.restore()}
+/* ---- aiuti per lavoro ed energia ---- */
+// istogramma delle energie: items = [[etichetta, valore J, chiave colore], ...]; i valori possono essere negativi
+function ebars(G,items,bx,by,bw,bh,Emax,title){
+ const {x,C,label}=G,n=items.length,gap=8,cw=(bw-gap*(n+1))/n,neg=items.some(i=>i[1]<-1e-9);
+ x.save();x.globalAlpha=.9;x.fillStyle=C.panel;x.fillRect(bx,by,bw,bh);x.globalAlpha=1;x.strokeStyle=C.rule;x.lineWidth=1;x.strokeRect(bx,by,bw,bh);
+ const top=by+(title?26:8),bot=by+bh-24,ph=bot-top,z=neg?top+ph/2:bot,sc=(neg?ph/2:ph)/Math.max(1e-9,Emax);
+ if(title)label(x,title,bx+bw/2,by+13,'center',C.ink,13,600);
+ items.forEach((it,i)=>{const cx=bx+gap+i*(cw+gap),v=Number.isFinite(it[1])?it[1]:0,hh=Math.max(-ph/2*(neg?1:0),Math.min(neg?ph/2:ph,v*sc));
+  x.fillStyle=C[it[2]];if(hh>=0)x.fillRect(cx,z-hh,cw,hh);else x.fillRect(cx,z,cw,-hh);
+  label(x,it[0],cx+cw/2,by+bh-12,'center',C.ink,12,600)});
+ x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(bx+4,z);x.lineTo(bx+bw-4,z);x.stroke();x.restore()}
+// piccolo grafico dentro la scena, con area colorata sotto la curva (lavoro come area)
+function mini(G,bx,by,bw,bh,pts,x0,xm,y0,ym,xl,yl,col,area){
+ const {x,C,label}=G,l=bx+36,r=bx+bw-10,t=by+10,b=by+bh-26,X=v=>l+(v-x0)/(xm-x0||1)*(r-l),Y=v=>b-(v-y0)/(ym-y0||1)*(b-t);
+ x.save();x.globalAlpha=.92;x.fillStyle=C.panel;x.fillRect(bx,by,bw,bh);x.globalAlpha=1;x.strokeStyle=C.rule;x.strokeRect(bx,by,bw,bh);
+ if(pts.length>1&&area){x.globalAlpha=.3;x.fillStyle=C[col];x.beginPath();x.moveTo(X(pts[0][0]),Y(0));for(const p of pts)x.lineTo(X(p[0]),Y(p[1]));x.lineTo(X(pts[pts.length-1][0]),Y(0));x.closePath();x.fill();x.globalAlpha=1}
+ x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,b);x.lineTo(r,b);x.stroke();
+ if(y0<0){x.strokeStyle=C.mute;x.beginPath();x.moveTo(l,Y(0));x.lineTo(r,Y(0));x.stroke()}
+ if(pts.length>1){x.strokeStyle=C[col];x.lineWidth=3;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke()}
+ label(x,xl,r,b+13,'right',C.mute,12);label(x,yl,l+4,t+2,'left',C.mute,12);x.restore();return{X,Y}}
+// trascinamento con il puntatore
+function dragE(cv,{down,move,up,hover}){let on=false;const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{if(down(...pt(e))){on=true;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+ cv.addEventListener('pointermove',e=>{if(on)move(...pt(e));else if(hover)cv.style.cursor=hover(...pt(e))?'grab':''});
+ const end=()=>{if(on){on=false;up&&up()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.style.touchAction='none'}
+// blocco disegnato
+function blk(G,cx,cy,w,h,ang,col,txt){const {x,C}=G;x.save();x.translate(cx,cy);x.rotate(ang||0);x.fillStyle=col||C.acc;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.roundRect(-w/2,-h,w,h,5);x.fill();x.stroke();
+ if(txt){x.fillStyle='#1a0d05';x.font='600 14px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,0,-h/2)}x.restore()}
+const JJ=v=>Math.abs(v)>=100?f(v,0):Math.abs(v)>=10?f(v,1):f(v,2);
+/* ---- aiuti per i fluidi (META "inc":["kin","en","fl"]) ---- */
+const PATM=101325,RG=8.314,MAIR=.029,HSC=8400;
+// [nome, densità kg/m³, colore, viscosità Pa·s a 20 °C]
+const LIQ=[['Acqua',1000,'rgba(64,150,230,.45)',.001],['Acqua salata',1030,'rgba(30,170,180,.48)',.0011],['Olio d’oliva',920,'rgba(222,186,40,.55)',.084],['Alcol etilico',790,'rgba(170,195,235,.42)',.0012],['Glicerina',1260,'rgba(196,140,220,.45)',1.41],['Mercurio',13600,'rgba(165,172,182,.92)',.0015]];
+const lqName=i=>LIQ[i][0]+' ('+f(LIQ[i][1],0)+' kg/m³)';
+const kPa=p=>Math.abs(p)>=100000?f(p/1000,1):Math.abs(p)>=10000?f(p/1000,2):f(p/1000,3);
+const rhoAir=(z,T=288.15)=>PATM*Math.exp(-z/HSC)*MAIR/(RG*T);
+// liquido in un rettangolo, con la superficie evidenziata
+function liq(G,x0,y0,x1,y1,col,surf=true){const {x,C}=G;if(y1<=y0||x1<=x0)return;x.save();x.fillStyle=col;x.fillRect(x0,y0,x1-x0,y1-y0);
+ if(surf){x.strokeStyle=col.replace(/[\d.]+\)$/,'1)');x.lineWidth=2;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y0);x.stroke()}x.restore()}
+// pareti di un recipiente aperto in alto (vetro)
+function glass(G,x0,y0,x1,y1,lw=3){const {x,C}=G;x.save();x.strokeStyle=C.ink;x.lineWidth=lw;x.lineJoin='round';x.beginPath();x.moveTo(x0,y0);x.lineTo(x0,y1);x.lineTo(x1,y1);x.lineTo(x1,y0);x.stroke();
+ x.globalAlpha=.35;x.strokeStyle='#ffffff';x.lineWidth=2;x.beginPath();x.moveTo(x0+5,y0+8);x.lineTo(x0+5,y1-8);x.stroke();x.restore()}
+// display digitale scuro (manometro, dinamometro, cronometro)
+function fDisp(G,cx,cy,title,txt,w=150){const {x}=G,h=title?62:40;x.save();x.fillStyle='#1d2730';x.globalAlpha=.92;x.beginPath();x.roundRect(cx-w/2,cy-h/2,w,h,10);x.fill();x.globalAlpha=1;
+ x.textAlign='center';x.textBaseline='middle';if(title){x.fillStyle='#cfd8df';x.font='12px Lexend, system-ui, sans-serif';x.fillText(title,cx,cy-h/2+14)}
+ x.fillStyle='#7dffa8';x.font='600 20px ui-monospace, Menlo, Consolas, monospace';x.fillText(txt,cx,cy+(title?9:1));x.restore()}
+// particelle traccianti: posizioni pseudo-casuali ripetibili
+const fRnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+// freccia di flusso semplice
+function fFlow(G,x1,y1,x2,y2,col){G.arrow(G.x,x1,y1,x2,y2,col||G.C.fn,'',false,3)}
+// nuvola di bolle
+function bubbles(G,x0,y0,x1,y1,n,t){const {x}=G;x.save();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.2;
+ for(let i=0;i<n;i++){const bx=x0+fRnd(i)*(x1-x0),by=y1-((fRnd(i+50)*(y1-y0)+t*40*(.5+fRnd(i+9)))%(y1-y0));x.beginPath();x.arc(bx,by,1.5+2*fRnd(i+3),0,7);x.stroke()}x.restore()}
+// particelle che seguono un flusso unidimensionale con velocità v(x) su [0,L]: tabella dei tempi di transito
+const FPT={};
+function fPath(key,vf,L){if(FPT.k===key)return FPT;const n=400,tt=[0];for(let i=1;i<=n;i++){const xm=(i-.5)/n*L;tt.push(tt[i-1]+L/n/Math.max(1e-9,vf(xm)))}Object.assign(FPT,{k:key,n,tt,L});return FPT}
+function fPos(T,x0,t){const u=Math.max(0,Math.min(T.n-1e-9,x0/T.L*T.n)),i=Math.floor(u),t0=T.tt[i]+(T.tt[i+1]-T.tt[i])*(u-i),Tt=T.tt[T.n];let tm=(t0+t)%Tt;let lo=0,hi=T.n;while(hi-lo>1){const m=(lo+hi)>>1;if(T.tt[m]<=tm)lo=m;else hi=m}return(lo+(tm-T.tt[lo])/(T.tt[lo+1]-T.tt[lo]))/T.n*T.L}
+//META {"title":"Viscosimetro a sfera e legge di Stokes","search":"Simulazione interattiva del viscosimetro a caduta di sfera per la classe e la LIM. Una sferetta cade in un cilindro pieno di glicerina, olio di ricino o miele: dopo un breve tratto raggiunge la velocità limite, che si misura con il cronometro tra due tacche. Con la legge di Stokes si ricava la viscosità del liquido. Include la derivazione commentata, una fase prevedi-osserva-spiega, una tabella dati con regressione e una modalità docente.","inc":["kin","en","fl"]}
+const SK_L=[['Glicerina',1260,1.41,'rgba(196,140,220,.4)'],['Olio di ricino',960,.99,'rgba(230,200,80,.5)'],['Miele',1420,10,'rgba(220,150,40,.6)']];
+const SK_S=[['Acciaio',7850,'#8a949c'],['Vetro',2500,'#bfe3e8'],['Alluminio',2700,'#c9d0d6'],['Teflon',2200,'#f2f2f2']],SK_H=.5,SK_A=.2,SK_B=.4;
+function skT(P){const [nl,rl,eta]=SK_L[P.lq],[ns,rs]=SK_S[P.sf],r=P.r/1000,dr=rs-rl,vt=2*r*r*dr*P.g/(9*eta),Re=rl*vt*2*r/eta,V=4/3*Math.PI*r**3,tau=(rs+.5*rl)*V/(6*Math.PI*eta*r);return{rl,eta,rs,r,dr,vt,Re,V,tau,K:Math.max(1,Math.round(SK_H/vt/10))}}
+const E={
+ id:'stokes',title:'Viscosimetro a sfera e legge di Stokes',sub:'Quanto è “denso” il miele? Misurare la viscosità con una pallina',g:true,h:.0005,derT:'Come si ricava la velocità limite',
+ params:[
+  {id:'lq',lab:'Liquido',sym:'liquido',opts:SK_L.map(l=>l[0]),v:0},
+  {id:'sf',lab:'Materiale della sfera',sym:'sfera',opts:SK_S.map(s=>s[0]+' ('+f(s[1],0)+' kg/m³)'),v:0},
+  {id:'r',lab:'Raggio della sfera r',sym:'r',min:.5,max:4,step:.25,u:'mm',d:2,v:1.5}],
+ pNote:'Premi Avvia per lasciar cadere la sfera dalla superficie. Il cronometro misura il tempo tra la tacca A (20 cm) e la tacca B (40 cm). Se la caduta è lenta il tempo scorre accelerato (il fattore è indicato), ma il cronometro segna il tempo vero.',
+ pre:[['Acciaio in glicerina',{lq:0,sf:0,r:1.5}],['Vetro in glicerina',{sf:1}],['Nel miele',{lq:2,sf:0,r:3}],['Olio di ricino',{lq:1}]],preL:'Esempi',
+ chips:[['F','Forze',true],['C','Cronometro',true]],
+ init(P){return{y:0,v:0,tm:0,tA:NaN,tB:NaN,K:skT(P).K}},
+ step(S,P,h){const t=skT(P),dt=h*S.K,y0=S.y;const a=(t.dr*t.V*P.g-6*Math.PI*t.eta*t.r*S.v)/((t.rs+.5*t.rl)*t.V);
+  if(dt>t.tau/4){S.v=t.vt+(S.v-t.vt)*Math.exp(-dt/t.tau)}else S.v+=a*dt;S.y+=S.v*dt;S.tm+=dt;
+  if(y0<SK_A&&S.y>=SK_A)S.tA=S.tm;if(y0<SK_B&&S.y>=SK_B)S.tB=S.tm;if(S.y>=SK_H){S.y=SK_H;return'fondo'}},
+ sample:(S,P)=>({tm:S.tm,v:S.v*100,y:S.y*100}),
+ status:(S,P)=>`Tempo tra A e B: ${f(S.tB-S.tA,2)} s`,
+ ro:(S,P)=>{const t=skT(P);return[['Velocità della sfera',f(S.v*100,2),'cm/s'],['Profondità',f(S.y*100,1),'cm'],['Tempo A → B',Number.isFinite(S.tB)?f(S.tB-S.tA,2):'—','s'],['Velocità media A → B',Number.isFinite(S.tB)?f(20/(S.tB-S.tA),2):'—','cm/s'],['Numero di Reynolds',f(t.Re,3),'']]},
+ theory(P){const t=skT(P);return{tEnd:SK_H/t.vt,html:`<p>Velocità limite: v = 2r²(ρs−ρl)g/(9η) = <b>${f(t.vt*100,3)} cm/s</b></p><p>Tempo tra A e B atteso: <b>${f(SK_A/t.vt,2)} s</b></p><p>Re = ρvd/η = ${f(t.Re,3)} ${t.Re<1?'(&lt; 1: la legge di Stokes vale)':'(&gt; 1: la legge di Stokes non è più precisa)'}</p>`}},
+ graphs:[
+  {lab:'Velocità nel tempo',yl:'velocità (cm/s)',x:['tm','tempo (s)',P=>SK_H/skT(P).vt],s:[['v','v','acc']],ref:[[P=>skT(P).vt*100,'velocità limite','mute']]},
+  {lab:'Posizione nel tempo',yl:'profondità (cm)',x:['tm','tempo (s)',P=>SK_H/skT(P).vt],s:[['y','y','fn']]}],
+ draw(G,S,P){
+  const {x,W,H,C,arrow,label,chips}=G,t=skT(P),L=SK_L[P.lq],M=SK_S[P.sf];
+  const yt=40,yb=H-24,sc=(yb-yt-10)/SK_H,cx=W*.36,cw=Math.min(120,W*.16),Y=v=>yt+10+v*sc;
+  liq(G,cx-cw/2,yt+10,cx+cw/2,yb,L[3]);glass(G,cx-cw/2,yt-10,cx+cw/2,yb);
+  for(let k=.1;k<SK_H-1e-6;k+=.1){const ab=Math.abs(k-SK_A)<1e-6?'A':Math.abs(k-SK_B)<1e-6?'B':'';x.strokeStyle=ab?C.fp:C.ink;x.lineWidth=ab?2.5:1;x.beginPath();x.moveTo(cx-cw/2,Y(k));x.lineTo(cx-cw/2+(ab?cw:16),Y(k));x.stroke();label(x,f(k*100,0)+' cm'+(ab?' · '+ab:''),cx+cw/2+8,Y(k),'left',ab?C.fp:C.ink,12,ab?700:500)}
+  const rp=Math.max(3,P.r*2.4),sy=Y(S.y)-rp;x.fillStyle=M[2];x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.arc(cx,Math.max(yt+10-rp,sy),rp,0,7);x.fill();x.stroke();
+  if(chips.F){const W0=t.rs*t.V*P.g,k=70/W0,fx=W-110,fy=Math.min(H-110,250);label(x,'forze sulla sfera',fx,fy-95,'center',C.ink,13,600);x.fillStyle=M[2];x.strokeStyle=C.ink;x.beginPath();x.arc(fx,fy,12,0,7);x.fill();x.stroke();arrow(x,fx-22,fy,fx-22,fy+W0*k,C.ff,'P');arrow(x,fx+22,fy,fx+22,fy-t.rl*t.V*P.g*k,C.fk,'S');arrow(x,fx+50,fy,fx+50,fy-6*Math.PI*t.eta*t.r*S.v*k,C.fn,'Fᵥ')}
+  if(chips.C){const run=Number.isFinite(S.tA)?(Number.isFinite(S.tB)?S.tB-S.tA:S.tm-S.tA):0;fDisp(G,W-110,70,'cronometro A → B',f(run,2)+' s',170);label(x,'tempo ×'+S.K,W-110,120,'center',C.mute,12)}
+  if(t.Re>1)label(x,'Re > 1: moto non più “lento”, Stokes poco preciso',W-12,H-14,'right',C.fp,12,600);
+ },
+ poe:{q:'Prevedi: dopo il primo tratto, la sfera…',opts:[['cost','scende a velocità costante'],['acc','continua ad accelerare'],['ral','rallenta fino a fermarsi']],
+  guess:['Quanti secondi impiegherà da A a B? (facoltativo)','s'],meas:S=>S.tB-S.tA,
+  kind:()=>'cost',why:'perché la sfera smette di accelerare? Da che cosa dipende la sua velocità finale?',hint:'Suggerimento: la forza viscosa cresce con la velocità. Quando diventa abbastanza grande da bilanciare il peso meno la spinta…'},
+ record:(S,P)=>{const t=skT(P),dt=S.tB-S.tA,vm=SK_A/dt;return{lq:SK_L[P.lq][0],sf:SK_S[P.sf][0],r:P.r,dr:t.dr,dt,vm:vm*100,eta:2*t.r*t.r*t.dr*P.g/(9*vm)}},
+ cols:[['lq','Liquido',0],['sf','Sfera',0],['r','r (mm)',2],['dt','t A→B (s)',2],['vm','v (cm/s)',3],['eta','η ricavata (Pa·s)',2]],
+ reg:[['r2','r² (mm²)',r=>r.r*r.r],['vm','Velocità limite (cm/s)'],['r','r (mm)'],['dr','ρs − ρl (kg/m³)']],
+ regDef:['r2','vm'],
+ regNote(kx,ky,m,q,R){const a=[...new Set(R.map(r=>r.lq+r.sf))];if(kx==='r2'&&ky==='vm')return'La velocità limite è proporzionale a r²'+(a.length===1?`: dalla pendenza η = 2(ρs−ρl)g/(9·pendenza) = ${f(2*R[0].dr*9.81/(9*m*1e4),2)} Pa·s.`:'. Usa prove con lo stesso liquido e lo stesso materiale.')},
+ examples:()=>[1,1.5,2,2.5,3].map(r=>{const vt=2*(r/1000)**2*6590*9.81/(9*1.41);return{lq:'Glicerina',sf:'Acciaio',r,dr:6590,dt:.2/vt,vm:vt*100,eta:1.41}}),
+ der:{intro:'Un corpo che si muove lentamente in un fluido viscoso subisce una forza d’attrito proporzionale alla velocità. Per una sfera la forza è data dalla legge di Stokes.',
+  steps:[
+   ['Le forze sulla sfera.','Il peso verso il basso, la spinta di Archimede e la forza viscosa verso l’alto.',`${V('P')} + ${V('S')} + ${V('F')}<sub>v</sub> = <i>m</i>${V('a')}`],
+   ['Legge di Stokes.','Per una sfera di raggio r che si muove lentamente (numero di Reynolds minore di 1) in un liquido di viscosità η, la forza viscosa è proporzionale alla velocità.','<i>F</i><sub>v</sub> = 6π<i>η</i><i>r</i><i>v</i>',true],
+   ['Secondo principio.','Asse verso il basso: all’inizio la velocità è nulla e la sfera accelera; man mano che v cresce cresce anche la forza viscosa.','<i>m</i><i>a</i> = (ρ<sub>s</sub> − ρ<sub>l</sub>)<i>V</i><i>g</i> − 6π<i>η</i><i>r</i><i>v</i>'],
+   ['Velocità limite.','Quando la forza viscosa bilancia peso meno spinta, a = 0: la sfera scende a velocità costante. Con V = 4/3 πr³:','<i>v</i><sub>lim</sub> = 2<i>r</i>²(ρ<sub>s</sub> − ρ<sub>l</sub>)<i>g</i> / (9<i>η</i>)',true],
+   ['Misurare la viscosità.','Misurando il tempo tra due tacche, lontane dalla superficie, si ottiene la velocità limite e da questa la viscosità.','<i>η</i> = 2<i>r</i>²(ρ<sub>s</sub> − ρ<sub>l</sub>)<i>g</i> / (9<i>v</i>)'],
+   ['Quando vale.','Il numero di Reynolds Re = ρvd/η confronta inerzia e viscosità. La legge di Stokes vale per Re piccolo: sfere piccole, lente, in liquidi molto viscosi.','Re = ρ<sub>l</sub><i>v</i> · 2<i>r</i> / <i>η</i> < 1']],
+  now:(P)=>{const t=skT(P);return`<p>v<sub>lim</sub> = 2 · (${f(P.r,2)}·10⁻³)² · ${f(t.dr,0)} · ${f(P.g)} / (9 · ${f(t.eta,2)}) = <b>${f(t.vt*100,3)} cm/s</b></p>`}}
+};
+
+/* ================= motore comune ================= */
+$('title').textContent=E.title;$('sub').textContent=E.sub;
+const P={};for(const s of E.params)P[s.id]=s.v;if(E.g)P.g=9.81;
+const DEFT={lock:{},ro:true,gr:true,th:false,tb:true,der:true,poe:true,n:5,code:''};
+const KEY=E.id+'.v1';
+let T=structuredClone(DEFT),rows=null;
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){T={...DEFT,...sv.T,lock:{...(sv.T||{}).lock}};for(const k in sv.P||{})if(k in P)P[k]=sv.P[k];rows=sv.rows||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,P,rows}))}catch(e){}};
+const fix=()=>{E.fix&&E.fix(P)};fix();
+
+/* ---------- parametri ---------- */
+$('sliders').innerHTML=E.params.map(s=>`<div class="sl" id="b_${s.id}"><label for="s_${s.id}"><span>${s.lab}</span><output id="o_${s.id}"></output></label>${s.opts?`<select id="s_${s.id}" style="width:100%">${s.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`:`<input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}">`}<div class="lock hidden">Bloccato dal docente</div></div>`).join('');
+$('gBox').classList.toggle('hidden',!E.g);
+if(E.pNote)$('pNote').innerHTML=E.pNote;
+if(E.pre){$('preBox').classList.remove('hidden');$('preL').textContent=E.preL||'Esempi';$('pre').innerHTML=E.pre.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('')}
+function syncInputs(){
+  for(const s of E.params){const el=$('s_'+s.id);el.value=P[s.id];$('o_'+s.id).textContent=s.opts?'':(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'');
+    const lk=!!T.lock[s.id];el.disabled=lk;$('b_'+s.id).classList.toggle('locked',lk);$('b_'+s.id).querySelector('.lock').classList.toggle('hidden',!lk)}
+  $('g').value=String(P.g);$('g').disabled=!!T.lock.g;
+  if(E.pre)for(const b of $('pre').children)b.disabled=Object.keys(E.pre[b.dataset.i][1]).some(k=>T.lock[k]);
+}
+for(const s of E.params)$('s_'+s.id).addEventListener('input',e=>{P[s.id]=+e.target.value;fix();syncInputs();save();reset()});
+$('g').addEventListener('change',e=>{P.g=+e.target.value;fix();syncInputs();save();reset()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(P,E.pre[b.dataset.i][1]);fix();syncInputs();save();reset()});
+
+/* ---------- stato ---------- */
+let S={};
+function reset(){
+  S={t:0,run:false,phase:'pronto',hist:[],pred:null,guess:null,done:null,skip:false,...E.init(P,T)};
+  push();$('poe').classList.add('hidden');$('obs').classList.add('hidden');ui();draw();drawG();
+}
+const push=()=>S.hist.push({t:S.t,...E.sample(S,P)});
+function finish(why){
+  S.phase='fine';S.run=false;S.why=why;
+  const kind=E.poe.kind(S,P);
+  S.done={...E.record(S,P),kind,pred:S.pred?(S.pred===kind?'Corretta':'Da rivedere'):'—',added:false};
+  push();ui();if(S.pred)showObs();
+}
+
+/* ---------- comandi ---------- */
+const SPD=[1,2,.5,.25],SPL=['1×','2×','½×','¼×'];let spd=0;
+$('slow').addEventListener('click',()=>{spd=(spd+1)%SPD.length;$('slow').textContent='Velocità '+SPL[spd]});
+function play(){
+  if(S.run){S.run=false;ui();return}
+  if(S.phase==='fine')reset();
+  if(T.poe&&S.t===0&&!S.pred&&!S.skip){showPoe();return}
+  S.run=true;S.phase='moto';last=null;ui();
+}
+$('play').addEventListener('click',play);$('reset').addEventListener('click',reset);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||!$('teach').classList.contains('hidden'))return;
+  if(e.code==='Space'){e.preventDefault();play()}
+  if(e.key==='r'||e.key==='R')reset();
+});
+$('fsBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('fsBtn').textContent='Non disponibile qui'}});
+const chips={};for(const c of E.chips)chips[c[0]]=c[2];
+$('chips').innerHTML=E.chips.map(c=>`<button class="chip" type="button" data-c="${c[0]}" aria-pressed="${c[2]}">${c[1]}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;chips[k]=!chips[k];b.setAttribute('aria-pressed',chips[k]);draw()});
+
+/* ---------- prevedi, osserva, spiega ---------- */
+const OPTL=Object.fromEntries(E.poe.opts);
+$('poeQ').textContent=E.poe.q;$('explQ').textContent=E.poe.why;$('hint').textContent=E.poe.hint;
+$('opts').innerHTML=E.poe.opts.map(o=>`<button type="button" data-k="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+if(E.poe.guess){$('guessL').textContent=E.poe.guess[0];$('guessU').textContent=E.poe.guess[1]}else $('guessBox').classList.add('hidden');
+let choice=null;
+function showPoe(){
+  choice=null;$('guessT').value='';$('poeGo').disabled=true;
+  for(const b of $('opts').children)b.setAttribute('aria-pressed','false');
+  $('poeSet').textContent=E.params.map(s=>s.sym+' = '+(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'')).join(', ')+(E.g?', g = '+f(P.g)+' m/s²':'');
+  $('poe').classList.remove('hidden');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;choice=b.dataset.k;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});
+$('poeGo').addEventListener('click',()=>{S.pred=choice;const g=parseFloat(String($('guessT').value).replace(',','.'));S.guess=Number.isFinite(g)?g:null;$('poe').classList.add('hidden');S.run=true;S.phase='moto';last=null;ui()});
+$('poeSkip').addEventListener('click',()=>{$('poe').classList.add('hidden');S.skip=true;play()});
+function showObs(){
+  const d=S.done,ok=d.pred==='Corretta';
+  let h=`<p>La tua previsione: <b>${OPTL[S.pred]}</b></p><p>Cosa è successo: <b>${OPTL[d.kind]}</b></p><p><b class="${ok?'ok':'no'}">${ok?'Previsione corretta':'Previsione da rivedere'}</b></p>`;
+  if(S.guess!=null&&E.poe.guess){const m=E.poe.meas(S,P);h+=Number.isFinite(m)?`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, il valore misurato è <b>${f(m,2)} ${E.poe.guess[1]}</b>.</p>`:`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, ma in questa prova non c’è un valore da confrontare.</p>`}
+  $('obsRes').innerHTML=h;$('expl').value='';$('obs').classList.remove('hidden');
+}
+$('obsClose').addEventListener('click',()=>$('obs').classList.add('hidden'));
+$('obsAdd').addEventListener('click',()=>{addRow();$('obs').classList.add('hidden')});
+
+/* ---------- interfaccia ---------- */
+function ui(){
+  $('play').textContent=S.run?'Pausa':(S.t>0&&S.phase==='moto'?'Riprendi':'Avvia');
+  $('status').textContent=S.phase==='pronto'?'Pronto':S.phase==='moto'?(S.run?'In movimento':'In pausa'):E.status(S,P);
+  $('addRow').disabled=!(S.done&&!S.done.added);
+  readouts();
+  const th=E.theory(P,T);$('thBox').innerHTML='<p><b>Valori teorici attesi</b></p>'+th.html;
+  $('roCard').classList.toggle('hidden',!T.ro&&!T.th);
+  $('ro').classList.toggle('hidden',!T.ro);$('roCard').querySelector('h2').classList.toggle('hidden',!T.ro);
+  $('thBox').classList.toggle('hidden',!T.th);
+  $('gCard').classList.toggle('hidden',!T.gr);
+  $('tblCard').classList.toggle('hidden',!T.tb);
+  $('derCard').classList.toggle('hidden',!T.der);$('derNow').innerHTML=E.der.now(P,th);
+}
+function readouts(){$('ro').innerHTML=E.ro(S,P).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b> ${r[2]}</div>`).join('')}
+
+/* ---------- derivazione ---------- */
+$('derIntro').innerHTML=E.der.intro;
+if(E.derT){$('derCard').querySelector('h2').textContent=E.derT;$('tDer').parentNode.lastChild.textContent=' Procedimento: '+E.derT.toLowerCase()}
+if(E.setup)E.setup();
+$('derOl').innerHTML=E.der.steps.map(s=>`<li><p><b>${s[0]}</b> ${s[1]}</p><div class="fx">${s[3]?`<span class="box">${s[2]}</span>`:s[2]}</div></li>`).join('')+`<li class="now"><p><b>Con i valori impostati adesso</b></p><div id="derNow"></div></li>`;
+
+/* ---------- colori ---------- */
+let C={},cdirty=true;const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function cols(){if(!cdirty)return C;for(const n of['bg','ink','mute','stage','wood','wood2','ground','acc','accd','fp','fn','ff','fk','grid','rule','panel','band']){probe.style.color=`var(--${n})`;C[n]=getComputedStyle(probe).color}cdirty=false;return C}
+new MutationObserver(()=>{cdirty=true;draw();drawG();drawR()}).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cdirty=true;draw();drawG();drawR()});
+function fit(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x,W:r.width,H:r.height}}
+function arrow(x,x1,y1,x2,y2,col,lab,dash,lw){
+  const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||(dash?2.5:4);x.setLineDash(dash?[7,5]:[]);
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hl=Math.min(14,L*.5);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.closePath();x.fill();
+  if(lab){x.font='600 16px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const lx=x2+ux*16,ly=y2+uy*16;x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(lab,lx,ly);x.fillText(lab,lx,ly)}
+  x.restore();
+}
+function label(x,txt,px,py,al='center',col,size=15,w=500){x.save();x.font=`${w} ${size}px Lexend, system-ui, sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(txt,px,py);x.fillStyle=col||C.ink;x.fillText(txt,px,py);x.restore()}
+function draw(){const {x,W,H}=fit($('sim'));cols();x.fillStyle=C.stage;x.fillRect(0,0,W,H);E.draw({x,W,H,C,arrow,label,chips},S,P)}
+
+/* ---------- grafici ---------- */
+let gTab=0;
+$('tabs').innerHTML=E.graphs.map((g,i)=>`<button type="button" role="tab" data-g="${i}" aria-selected="${i===0}">${g.lab}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gTab=+b.dataset.g;for(const o of $('tabs').children)o.setAttribute('aria-selected',o===b);drawG()});
+const nice=s=>{const p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+const dec=s=>s<.01?3:s<.1?2:s<1?1:0;
+function axes(x,W,H,x0,xm,ym,xl,yl,y0=0){
+  const l=62,r=16,t=14,b=40,pw=W-l-r,ph=H-t-b;
+  const X=v=>l+(v-x0)/(xm-x0)*pw,Y=v=>t+ph-(v-y0)/(ym-y0)*ph;
+  x.strokeStyle=C.grid;x.lineWidth=1;x.fillStyle=C.mute;x.font='13px Lexend, system-ui, sans-serif';
+  const xs=nice((xm-x0)/5),ys=nice((ym-y0)/4);
+  x.textAlign='center';x.textBaseline='top';
+  for(let i=Math.ceil(x0/xs-1e-9),v=i*xs;v<=xm+1e-9;v=++i*xs){x.strokeStyle=Math.abs(v)<1e-12&&x0<0?C.mute:C.grid;x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),t+ph);x.stroke();x.fillText(f(v||0,dec(xs)),X(v),t+ph+5)}
+  x.textAlign='right';x.textBaseline='middle';
+  for(let i=Math.ceil(y0/ys-1e-9),v=i*ys;v<=ym+1e-9;v=++i*ys){x.strokeStyle=Math.abs(v)<1e-12&&y0<0?C.mute:C.grid;x.beginPath();x.moveTo(l,Y(v));x.lineTo(l+pw,Y(v));x.stroke();x.fillText(f(v||0,dec(ys)),l-6,Y(v))}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+ph);x.lineTo(l+pw,t+ph);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='right';x.textBaseline='bottom';x.fillText(xl,l+pw,H-2);
+  x.save();x.translate(14,t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+  return{X,Y,l,t,pw,ph};
+}
+function line(x,pts,col,w=3,dash){if(!pts.length)return;x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([])}
+function drawG(){
+  if(!T.gr)return;
+  const {x,W,H}=fit($('graph'));cols();x.clearRect(0,0,W,H);
+  const g=E.graphs[gTab],h=S.hist,th=E.theory(P,T);
+  const gx=g.x,xv=p=>gx?p[gx[0]]:p.t;let tm=gx?Math.max(1e-9,(gx[2]?gx[2](P,th):0),...h.map(xv).filter(Number.isFinite)):Math.max(1,(th.tEnd||2)*1.04,S.t);if(gx)tm*=1.04;let x0=0;if(gx&&gx[3]){x0=Math.min(gx[3](P,th),...h.map(xv).filter(Number.isFinite))*1.04}
+  let lo=0,hi=0;
+  if(g.range){[lo,hi]=g.range(P,th)}
+  for(const s of g.s)for(const p of h){const v=p[s[0]];if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  if(g.ref)for(const r of g.ref){const v=r[0](P);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(hi-lo<1e-9)hi=lo+1;const pad=(hi-lo)*.08;if(lo<0)lo-=pad;hi+=pad;
+  const a=axes(x,W,H,x0,tm,hi,gx?gx[1]:'tempo t (s)',g.yl,lo);
+  if(g.ref)for(const r of g.ref){const v=r[0](P);line(x,[[a.X(x0),a.Y(v)],[a.X(tm),a.Y(v)]],C[r[2]],2,[6,5]);x.fillStyle=C[r[2]];x.font='600 13px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='bottom';x.fillText(r[1],a.l+6,a.Y(v)-3)}
+  for(const s of g.s)line(x,h.map(p=>[a.X(xv(p)),a.Y(p[s[0]])]),C[s[2]],s[3]||3,s[4]);
+  if(g.s.length>1&&h.length){const lp=h[h.length-1];
+    const labs=g.s.map(s=>({y:a.Y(lp[s[0]]),c:C[s[2]],n:s[1]})).sort((p,q)=>p.y-q.y);
+    for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    const lx=Math.min(a.X(xv(lp)),a.l+a.pw-120);
+    for(const L of labs){x.fillStyle=L.c;x.font='600 14px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(L.n,lx+6,L.y)}}
+}
+
+/* ---------- tabella e regressione ---------- */
+$('thead').innerHTML='<th>N.</th>'+E.cols.map(c=>`<th>${c[1]}</th>`).join('')+'<th>Previsione</th><th></th>';
+const RV=E.reg;
+$('rx').innerHTML=RV.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('ry').innerHTML=$('rx').innerHTML;$('rx').value=E.regDef[0];$('ry').value=E.regDef[1];
+$('rx').addEventListener('change',drawR);$('ry').addEventListener('change',drawR);
+const val=(r,k)=>{const d=RV.find(c=>c[0]===k);return d&&d[2]?d[2](r):r[k]};
+if(!rows)rows=E.examples().map(r=>({...r,pred:'—',ex:true}));
+function addRow(){if(!S.done||S.done.added)return;const {added,kind,...r}=S.done;rows.push(r);S.done.added=true;save();renderT();ui()}
+$('addRow').addEventListener('click',addRow);
+$('clear').addEventListener('click',()=>{rows=[];save();renderT()});
+const cell=(r,c)=>typeof r[c[0]]==='string'?r[c[0]]:c[3]?fs(r[c[0]],c[2]):f(r[c[0]],c[2]);
+$('copy').addEventListener('click',async()=>{
+  const tx=[['N.',...E.cols.map(c=>c[1]),'Previsione'].join('\t'),...rows.map((r,i)=>[i+1,...E.cols.map(c=>cell(r,c)),r.pred].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copy').textContent='Copiata'}catch(e){$('copy').textContent='Copia non riuscita'}
+  setTimeout(()=>$('copy').textContent='Copia per Excel',1800)});
+function renderT(){
+  const tb=$('tbl').tBodies[0],n=E.cols.length+3;
+  tb.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td>${E.cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td>${r.pred}</td><td><button type="button" data-i="${i}" aria-label="Elimina riga ${i+1}">×</button></td></tr>`).join(''):`<tr><td colspan="${n}" style="text-align:center;color:var(--mute);padding:18px">Nessuna misura. Avvia una prova e premi “Registra l'ultima prova”.</td></tr>`;
+  $('exNote').classList.toggle('hidden',!rows.some(r=>r.ex));
+  drawR();
+}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;rows.splice(+b.dataset.i,1);save();renderT()});
+function drawR(){
+  if(!T.tb)return;
+  const {x,W,H}=fit($('reg'));cols();x.clearRect(0,0,W,H);
+  const kx=$('rx').value,ky=$('ry').value,nx=$('rx').selectedOptions[0].textContent,ny=$('ry').selectedOptions[0].textContent;
+  const used=rows.filter(r=>Number.isFinite(val(r,kx))&&Number.isFinite(val(r,ky)));
+  const pts=used.map(r=>[val(r,kx),val(r,ky)]);
+  let xn=Math.min(...pts.map(p=>p[0]),0),xm=Math.max(...pts.map(p=>p[0]),0),ym=Math.max(...pts.map(p=>p[1]),0),yn=Math.min(...pts.map(p=>p[1]),0);
+  xm=xm>0?xm*1.1:(xn<0?0:1);xn=xn<0?xn*1.1:0;ym=ym>0?ym*1.1:(yn<0?0:1);yn=yn<0?yn*1.1:0;
+  const a=axes(x,W,H,xn,xm,ym,nx,ny,yn);
+  let eq='',note='';
+  if(pts.length>=2){
+    const n=pts.length,sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),syy=pts.reduce((s,p)=>s+p[1]*p[1],0);
+    const den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-12){const m=(n*sxy-sx*sy)/den,q=(sy-m*sx)/n;
+      const r2den=den*(n*syy-sy*sy),r2=r2den>1e-12?((n*sxy-sx*sy)**2)/r2den:1;
+      x.save();x.beginPath();x.rect(a.l,a.t,a.pw,a.ph);x.clip();line(x,[[a.X(xn),a.Y(m*xn+q)],[a.X(xm),a.Y(m*xm+q)]],C.fn,2.5);x.restore();
+      eq=`y = ${f(m,3)} · x ${q<0?'−':'+'} ${f(Math.abs(q),3)}`;note=`Pendenza ${f(m,3)}, intercetta ${f(q,3)}, R² = ${f(r2,3)}`;
+      const extra=E.regNote&&E.regNote(kx,ky,m,q,used);if(extra)note+='. '+extra}
+    else note='Servono almeno due valori di X diversi.';
+  } else note='Servono almeno due misure per tracciare la retta.';
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;
+  for(const p of pts){x.beginPath();x.arc(a.X(p[0]),a.Y(p[1]),6,0,7);x.fill();x.stroke()}
+  $('eq').textContent=eq;$('eqNote').textContent=note;
+}
+
+/* ---------- modalità docente ---------- */
+const LK=[...E.params.map(s=>[s.id,s.lab]),...(E.g?[['g','Gravità']]:[])];
+$('locks').innerHTML=LK.map(l=>`<label class="chk"><input type="checkbox" data-k="${l[0]}"> ${l[1]}</label>`).join('');
+$('tNBox').classList.toggle('hidden',!E.osc);
+const TB={tRo:'ro',tGr:'gr',tTh:'th',tTb:'tb',tDer:'der',tPoe:'poe'};
+function openTeach(){
+  for(const c of $('locks').querySelectorAll('input'))c.checked=!T.lock[c.dataset.k];
+  for(const id in TB)$(id).checked=!!T[TB[id]];
+  $('tN').value=String(T.n);$('tCode').value=T.code||'';$('teach').classList.remove('hidden');
+}
+$('teachBtn').addEventListener('click',()=>{if(T.code){$('codeIn').value='';$('codeErr').textContent='';$('codeDlg').classList.remove('hidden');$('codeIn').focus()}else openTeach()});
+$('codeOk').addEventListener('click',()=>{if($('codeIn').value===T.code){$('codeDlg').classList.add('hidden');openTeach()}else $('codeErr').textContent='Codice errato.'});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeOk').click()});
+$('codeNo').addEventListener('click',()=>$('codeDlg').classList.add('hidden'));
+function applyT(){
+  for(const c of $('locks').querySelectorAll('input'))T.lock[c.dataset.k]=!c.checked;
+  for(const id in TB)T[TB[id]]=$(id).checked;
+  const n=+$('tN').value,ch=n!==T.n;T.n=n;
+  T.code=$('tCode').value.trim();save();syncInputs();if(ch&&!S.run)reset();ui();drawG();renderT();
+}
+$('teach').addEventListener('change',applyT);
+$('tDone').addEventListener('click',()=>{applyT();$('teach').classList.add('hidden')});
+$('tReset').addEventListener('click',()=>{T=structuredClone(DEFT);openTeach();save();syncInputs();ui();drawG();renderT()});
+
+/* ---------- ciclo ---------- */
+let last=null;const HS=E.h||.001;
+function frame(ts){
+  if(S.run){
+    const dt=last==null?0:Math.min(.05,(ts-last)/1000)*SPD[spd];
+    let n=Math.ceil(dt/HS);const h=dt/Math.max(1,n);
+    while(n-->0&&S.run){const r=E.step(S,P,h,T);S.t+=h;if(r){finish(r);break}}
+    if(S.run){push();readouts()}
+    draw();drawG();
+  }
+  last=ts;requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{draw();drawG();drawR()});
+ro.observe($('stage'));ro.observe($('graph'));ro.observe($('reg'));
+document.fonts?.ready.then(()=>{draw();drawG();drawR()});
+syncInputs();reset();renderT();requestAnimationFrame(frame);
+
+
+}
+</script>
+</body>
+</html>

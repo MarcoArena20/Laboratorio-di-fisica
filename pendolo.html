@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendolo semplice</title>
+<meta name="claude:search" content="Simulazione interattiva del pendolo semplice, pensata per la classe e la LIM. Si regolano lunghezza del filo, massa, ampiezza iniziale e attrito dell'aria, si osservano le forze, i grafici di angolo, velocità ed energia e il confronto tra piccole e grandi oscillazioni. Include la derivazione commentata dal secondo principio, una fase prevedi-osserva-spiega, una tabella dati con regressione (periodo e lunghezza) e una modalità docente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--bandink:#ffffff;
+--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--wood2:light-dark(#b88d4f,#6b5130);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--accd:light-dark(#d94c10,#ff8a55);
+--fp:light-dark(#d7263d,#ff5c70);--fn:light-dark(#1769c2,#5aa7ff);--ff:light-dark(#7b3fe4,#b28bff);--fk:light-dark(#2e8b57,#52c98a);
+--grid:light-dark(#e3e8ec,#24323e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--band);color:var(--bandink);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
+.top p{margin:2px 0 0;opacity:.8;font-size:15px}
+.top .sp{flex:1}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.ghost{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:500}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px max(3vw,16px) 40px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template-columns:330px minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:clamp(300px,56vh,600px)}
+#sim{display:block;width:100%;height:100%}
+.badge{position:absolute;left:14px;top:12px;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chips{position:absolute;right:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:2px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.big{min-height:60px;min-width:120px;border-radius:14px;border:0;font-size:20px;font-weight:600;padding:8px 22px;background:var(--panel);color:var(--ink);border:2px solid var(--rule)}
+.big.go{background:var(--acc);color:#1a0d05;border-color:var(--acc);min-width:170px}
+.big:hover{filter:brightness(1.05)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.params{background:var(--panel);border-radius:16px;padding:16px}
+.params h2,.card h2{font-size:19px;margin:0 0 10px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:32px;accent-color:var(--acc)}
+.sl .lock{font-size:13px;color:var(--mute)}
+.sl.locked label{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,.inp{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 10px;font-size:16px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.pre button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:40px;padding:4px 10px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+.out{display:grid;gap:16px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.out{grid-template-columns:minmax(0,1fr) 330px}}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid var(--rule);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#graph,#reg{width:100%;height:260px;display:block}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ro div{border-bottom:1px solid var(--rule);padding-bottom:6px}
+.ro span{display:block;font-size:13px;color:var(--mute)}
+.ro b{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.th{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}
+.th p{margin:2px 0}
+.hidden{display:none!important}
+.tbl{margin-top:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th:first-child,td:first-child{text-align:left}
+td button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:18px}
+.regbox{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:900px){.regbox{grid-template-columns:300px minmax(0,1fr)}}
+.eq{font-size:20px;font-weight:600;margin:10px 0 4px}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);padding:6px 14px;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ov{position:absolute;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ov .box{background:var(--bg);border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3);max-height:100%;overflow:auto}
+.ov h3{margin:0 0 4px;font-size:21px;line-height:1.2}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;border:2px solid var(--rule);background:var(--panel);border-radius:12px;min-height:46px;padding:6px 14px;font-size:17px}
+.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--bg));font-weight:600}
+.res{border-radius:12px;padding:10px 12px;background:var(--panel);margin:10px 0}
+.res b.ok{color:var(--fk)}.res b.no{color:var(--fp)}
+textarea{width:100%;min-height:80px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);padding:8px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:10;overflow:auto}
+.modal .box{background:var(--bg);border-radius:16px;padding:20px;max-width:560px;width:100%}
+.modal h2{margin:0 0 6px;font-size:24px}
+.modal h3{font-size:16px;margin:16px 0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.locks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.der{margin-top:16px}
+.der summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.der summary::-webkit-details-marker{display:none}
+.der summary h2{margin:0}
+.der summary span{font-size:15px;color:var(--mute)}
+.der details[open] summary span .op{display:none}.der details:not([open]) summary span .cl{display:none}
+.der ol{list-style:none;counter-reset:st;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.der li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.der li::before{content:counter(st);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.der li p{margin:0}
+.der .fx{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;overflow-x:auto;padding:4px 0;font-family:"Cambria Math","STIX Two Math",Lexend,serif}
+.der .fx i{font-style:italic;font-weight:500}
+.der .box{border:2px solid var(--acc);border-radius:10px;padding:2px 10px;display:inline-block}
+.der .v{position:relative;display:inline-block}.der .v::before{content:"→";position:absolute;top:-.62em;left:0;right:0;text-align:center;font-size:.72em;line-height:1}
+.der li.now{border:2px solid var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#graph{height:300px}
+#status{top:auto;bottom:12px;max-width:calc(100% - 28px)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div><a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="sp"></div>
+  <button class="ghost" id="fsBtn" type="button">Schermo intero</button>
+  <button class="ghost" id="teachBtn" type="button">Modalità docente</button>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <aside class="params">
+      <h2>Parametri</h2>
+      <div id="sliders"></div>
+      <div class="sl hidden" id="gBox">
+        <label for="g">Gravità g</label>
+        <select id="g" style="width:100%">
+          <option value="9.81">Terra · 9,81 m/s²</option>
+          <option value="1.62">Luna · 1,62 m/s²</option>
+          <option value="3.71">Marte · 3,71 m/s²</option>
+          <option value="24.79">Giove · 24,79 m/s²</option>
+        </select>
+      </div>
+      <div id="preBox" class="hidden">
+        <span style="font-size:15px" id="preL">Esempi</span>
+        <div class="pre" id="pre"></div>
+      </div>
+      <p class="note" id="pNote"></p>
+    </aside>
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="sim" aria-label="Animazione dell'esperimento"></canvas>
+        <div class="badge" id="status">Pronto</div>
+        <div class="chips" id="chips"></div>
+        <div class="ov hidden" id="poe">
+          <div class="box">
+            <h3 id="poeQ"></h3>
+            <p class="note" id="poeSet"></p>
+            <div class="opts" id="opts"></div>
+            <div id="guessBox"><label for="guessT" id="guessL"></label>
+            <div class="row" style="margin:6px 0 14px"><input class="inp" id="guessT" type="number" step="0.1" inputmode="decimal" style="width:120px"> <span id="guessU"></span></div></div>
+            <div class="row"><button class="btn pri" id="poeGo" type="button" disabled>Conferma e avvia</button><button class="btn" id="poeSkip" type="button">Salta la previsione</button></div>
+          </div>
+        </div>
+        <div class="ov hidden" id="obs">
+          <div class="box">
+            <h3>Osserva e spiega</h3>
+            <div class="res" id="obsRes"></div>
+            <label for="expl"><b>Spiega:</b> <span id="explQ"></span></label>
+            <p class="note" id="hint"></p>
+            <textarea id="expl" placeholder="Scrivi qui la tua spiegazione…"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn pri" id="obsAdd" type="button">Registra nella tabella</button><button class="btn" id="obsClose" type="button">Chiudi</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <button class="big go" id="play" type="button">Avvia</button>
+        <button class="big" id="reset" type="button">Reset</button>
+        <button class="big" id="slow" type="button">Velocità 1×</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="out">
+    <div class="card" id="gCard">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <canvas id="graph" aria-label="Grafico in tempo reale"></canvas>
+    </div>
+    <div class="card" id="roCard">
+      <h2>Misure in tempo reale</h2>
+      <div class="ro" id="ro"></div>
+      <div class="th" id="thBox"></div>
+    </div>
+  </section>
+
+  <section class="card der" id="derCard"><details open>
+    <summary><h2>Come si ricava l’equazione del moto</h2><span><span class="op">Apri</span><span class="cl">Chiudi</span></span></summary>
+    <p class="note" id="derIntro"></p>
+    <ol id="derOl"></ol>
+  </details></section>
+
+  <section class="card tbl" id="tblCard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tabella dati</h2>
+      <div class="row">
+        <button class="btn pri" id="addRow" type="button" disabled>Registra l'ultima prova</button>
+        <button class="btn" id="copy" type="button">Copia per Excel</button>
+        <button class="btn" id="clear" type="button">Svuota tabella</button>
+      </div>
+    </div>
+    <p class="note" id="exNote">Le prime righe sono dati di esempio: usa “Svuota tabella” per iniziare con la classe.</p>
+    <div class="scroll" style="margin-top:8px">
+      <table class="stack" id="tbl"><thead><tr id="thead"></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="regbox">
+      <div>
+        <h2>Grafico e retta di regressione</h2>
+        <label for="rx">Asse X</label><select id="rx" style="width:100%;margin-bottom:8px"></select>
+        <label for="ry">Asse Y</label><select id="ry" style="width:100%"></select>
+        <p class="eq" id="eq"></p>
+        <p class="note" id="eqNote"></p>
+      </div>
+      <canvas id="reg" aria-label="Grafico dei dati con retta di regressione"></canvas>
+    </div>
+  </section>
+</main>
+
+<div class="modal hidden" id="codeDlg">
+  <div class="box">
+    <h2>Codice docente</h2>
+    <p>Inserisci il codice per aprire la modalità docente.</p>
+    <div class="row"><input class="inp" id="codeIn" type="password" inputmode="numeric" autocomplete="off"><button class="btn pri" id="codeOk" type="button">Apri</button><button class="btn" id="codeNo" type="button">Annulla</button></div>
+    <p class="note" id="codeErr"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="teach">
+  <div class="box">
+    <h2>Modalità docente</h2>
+    <p class="note">Scegli cosa possono fare e vedere gli studenti. Le impostazioni restano salvate su questo browser.</p>
+    <h3>Parametri modificabili dagli studenti</h3>
+    <div class="locks" id="locks"></div>
+    <h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="tRo"> Misure in tempo reale</label>
+    <label class="chk"><input type="checkbox" id="tGr"> Grafici</label>
+    <label class="chk"><input type="checkbox" id="tTh"> Valori teorici attesi</label>
+    <label class="chk"><input type="checkbox" id="tTb"> Tabella dati</label>
+    <label class="chk"><input type="checkbox" id="tDer"> Procedimento per ricavare l’equazione del moto</label>
+    <h3>Didattica</h3>
+    <label class="chk"><input type="checkbox" id="tPoe"> Chiedi una previsione prima di ogni avvio</label>
+    <div id="tNBox" class="hidden"><label for="tN" style="display:block;margin-top:6px">Oscillazioni da cronometrare in ogni prova</label>
+    <select id="tN" style="margin-top:4px"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></div>
+    <h3>Codice di accesso (facoltativo)</h3>
+    <p class="note">Se imposti un codice, servirà per riaprire questo pannello.</p>
+    <input class="inp" id="tCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nessun codice">
+    <div class="row" style="margin-top:16px"><button class="btn pri" id="tDone" type="button">Fatto</button><button class="btn" id="tReset" type="button">Ripristina impostazioni</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const fs=(x,d=2)=>Number.isFinite(x)?(x>0?'+':x<0?'−':'')+f(Math.abs(x),d):'—';
+const RAD=Math.PI/180;
+const V=s=>`<span class="v">${s}</span>`; // vettore con freccia
+//META {"title":"Pendolo semplice","search":"Simulazione interattiva del pendolo semplice, pensata per la classe e la LIM. Si regolano lunghezza del filo, massa, ampiezza iniziale e attrito dell'aria, si osservano le forze, i grafici di angolo, velocità ed energia e il confronto tra piccole e grandi oscillazioni. Include la derivazione commentata dal secondo principio, una fase prevedi-osserva-spiega, una tabella dati con regressione (periodo e lunghezza) e una modalità docente."}
+function agm(a,b){for(let i=0;i<30;i++){const c=(a+b)/2;b=Math.sqrt(a*b);a=c}return a}
+function th0(P){const T0=2*Math.PI*Math.sqrt(P.L/P.g),T=T0/agm(1,Math.cos(P.a0*RAD/2));return{T0,T,w0:Math.sqrt(P.g/P.L)}}
+const E={
+ id:'pendolo',title:'Pendolo semplice',sub:'Piccole e grandi oscillazioni',g:true,osc:true,h:.0005,
+ params:[
+  {id:'L',lab:'Lunghezza del filo L',sym:'L',min:.2,max:2,step:.05,u:'m',d:2,v:1},
+  {id:'m',lab:'Massa m',sym:'m',min:.1,max:5,step:.1,u:'kg',d:1,v:1},
+  {id:'a0',lab:'Ampiezza iniziale θ₀',sym:'θ₀',min:1,max:170,step:1,u:'°',d:0,v:10},
+  {id:'b',lab:'Attrito dell’aria b',sym:'b',min:0,max:.5,step:.01,u:'kg/s',d:2,v:0}],
+ pNote:'La massa parte ferma con il filo inclinato di θ₀. Con b &gt; 0 l’aria frena la massa con una forza −b·v.',
+ pre:[['Piccole oscillazioni',{a0:5}],['Ampiezza media',{a0:30}],['Grandi oscillazioni',{a0:90}],['Quasi capovolto',{a0:160}]],preL:'Ampiezze',
+ chips:[['F','Forze',true],['C','Componenti del peso',false],['I','Pendolo “piccole oscillazioni”',false],['R','Righello',true]],
+ init:P=>({th:P.a0*RAD,w:0,tp:[0],nh:0,Q:0}),
+ step(S,P,h,T){
+  const acc=(th,w)=>-(P.g/P.L)*Math.sin(th)-(P.b/P.m)*w;
+  const k1t=S.w,k1w=acc(S.th,S.w),k2t=S.w+k1w*h/2,k2w=acc(S.th+k1t*h/2,k2t),k3t=S.w+k2w*h/2,k3w=acc(S.th+k2t*h/2,k3t),k4t=S.w+k3w*h,k4w=acc(S.th+k3t*h,k4t);
+  const w0=S.w,nw=S.w+h*(k1w+2*k2w+2*k3w+k4w)/6;S.th+=h*(k1t+2*k2t+2*k3t+k4t)/6;
+  S.Q+=P.b*P.L*P.L*w0*w0*h;
+  if(w0!==0&&Math.sign(nw)!==Math.sign(w0)){S.tp.push(S.t+h*w0/(w0-nw));S.nh++}
+  S.w=nw;if(S.nh>=2*T.n)return'fatto';
+ },
+ sample:(S,P)=>{const v=P.L*S.w,K=.5*P.m*v*v,U=P.m*P.g*P.L*(1-Math.cos(S.th)),t=th0(P);return{th:S.th/RAD,thp:P.a0*Math.cos(t.w0*S.t),v,K,U,Q:S.Q,E:K+U+S.Q}},
+ status:(S,P)=>`Fatto: cronometrate ${f(S.nh/2,S.nh%2?1:0)} oscillazioni`,
+ ro:(S,P)=>{const v=P.L*S.w,Tm=S.nh>=1?2*(S.tp[S.nh]-S.tp[0])/S.nh:NaN,Tt=P.m*P.g*Math.cos(S.th)+P.m*v*v/P.L;return[['Tempo t',f(S.t),'s'],['Angolo θ',fs(S.th/RAD,1),'°'],['Velocità v',fs(v),'m/s'],['Tensione del filo',f(Tt),'N'],['Oscillazioni complete',`${Math.floor(S.nh/2)}`,''],['Periodo misurato',f(Tm),'s'],['Energia cinetica K',f(.5*P.m*v*v,3),'J'],['Energia potenziale U',f(P.m*P.g*P.L*(1-Math.cos(S.th)),3),'J']]},
+ theory(P,T){const t=th0(P);return{tEnd:t.T*T.n,html:`<p>Piccole oscillazioni: T₀ = 2π√(L/g) = <b>${f(t.T0,3)} s</b></p><p>Periodo esatto con θ₀ = ${f(P.a0,0)}°: <b>${f(t.T,3)} s</b> (${f((t.T/t.T0-1)*100,1)}% in più)</p>`}},
+ graphs:[
+  {lab:'Angolo',yl:'angolo θ (°)',s:[['thp','piccole oscillazioni','mute',2,[6,5]],['th','θ','acc']]},
+  {lab:'Velocità',yl:'velocità v (m/s)',s:[['v','v','fn']]},
+  {lab:'Energia',yl:'energia (J)',s:[['E','totale','mute',2,[6,5]],['K','K cinetica','acc'],['U','U potenziale','fn'],['Q','dissipata','ff']]}],
+ draw(G,S,P){
+  const {x,W,H,C,arrow,label,chips}=G,t=th0(P);
+  const up=Math.max(0,-Math.cos(P.a0*RAD)),sw=Math.sin(Math.min(P.a0,90)*RAD);
+  const sc=Math.min((H-150)/(P.L*(1+up)),(W/2-50)/(P.L*Math.max(sw,.15))),ox=W/2,oy=66+P.L*up*sc;
+  x.fillStyle=C.wood2;x.fillRect(ox-60,oy-10,120,10);
+  if(chips.R){x.save();x.setLineDash([6,5]);x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox,oy+P.L*sc+30);x.stroke();
+   x.beginPath();x.arc(ox,oy,P.L*sc,Math.PI/2-P.a0*RAD,Math.PI/2+P.a0*RAD);x.stroke();x.restore();
+   label(x,`L = ${f(P.L,2)} m`,ox+8,oy+P.L*sc/2,'left',C.mute,14)}
+  const bob=(th,col,alpha)=>{const bx=ox+P.L*sc*Math.sin(th),by=oy+P.L*sc*Math.cos(th),r=9+6*Math.cbrt(P.m);x.globalAlpha=alpha;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(ox,oy);x.lineTo(bx,by);x.stroke();x.fillStyle=col;x.beginPath();x.arc(bx,by,r,0,7);x.fill();x.globalAlpha=1;return[bx,by,r]};
+  if(chips.I)bob(P.a0*RAD*Math.cos(t.w0*S.t),C.mute,.45);
+  const [bx,by,r]=bob(S.th,C.acc,1);
+  label(x,`θ = ${fs(S.th/RAD,0)}°`,ox+(S.th>0?-12:12),oy+34,S.th>0?'right':'left',C.ink,15,600);
+  if(chips.F||chips.C){const k=Math.min(56,H*.13)/(P.m*P.g),v=P.L*S.w,Tt=P.m*P.g*Math.cos(S.th)+P.m*v*v/P.L,s=Math.sin(S.th),c=Math.cos(S.th);
+   if(chips.F){arrow(x,bx,by,bx,by+P.m*P.g*k,C.fp,'P');arrow(x,bx,by,bx-s*Tt*k,by-c*Tt*k,C.fk,'T')}
+   if(chips.C){const pt=P.m*P.g*s,pr=P.m*P.g*c;arrow(x,bx,by,bx-c*pt*k,by+s*pt*k,C.fp,'P∥',true);arrow(x,bx,by,bx+s*pr*k,by+c*pr*k,C.fp,'P⊥',true)}}
+ },
+ poe:{q:'Prevedi: il periodo misurato sarà…',opts:[['uguale','Uguale a 2π√(L/g)'],['lungo','Più lungo di 2π√(L/g)'],['corto','Più corto di 2π√(L/g)']],
+  guess:['Quanto durerà un’oscillazione completa (periodo)? (facoltativo)','s'],meas:S=>S.nh>=1?2*(S.tp[S.nh]-S.tp[0])/S.nh:NaN,
+  kind:(S,P)=>{const Tm=S.nh>=1?2*(S.tp[S.nh]-S.tp[0])/S.nh:NaN,r=Tm/th0(P).T0;return Math.abs(r-1)<.01?'uguale':r>1?'lungo':'corto'},
+  why:'perché il periodo è venuto così?',hint:'Suggerimento: la formula 2π√(L/g) si ricava approssimando sin θ con θ. Quando questa approssimazione funziona bene?'},
+ record:(S,P)=>{const t=th0(P);return{L:P.L,m:P.m,a0:P.a0,b:P.b,g:P.g,osc:S.nh/2,T:S.nh>=1?2*(S.tp[S.nh]-S.tp[0])/S.nh:NaN,T0:t.T0}},
+ cols:[['L','L (m)',2],['m','m (kg)',1],['a0','θ₀ (°)',0],['b','b (kg/s)',2],['g','g (m/s²)',2],['osc','Oscillazioni',1],['T','T misurato (s)',3],['T0','2π√(L/g) (s)',3]],
+ reg:[['L','Lunghezza L (m)'],['sL','√L (√m)',r=>Math.sqrt(r.L)],['T','Periodo T (s)'],['T2','T² (s²)',r=>r.T*r.T],['a0','Ampiezza θ₀ (°)'],['m','Massa m (kg)'],['r','T / T₀',r=>r.T/r.T0]],
+ regDef:['L','T2'],
+ regNote(kx,ky,m,q,R){const g=[...new Set(R.map(r=>r.g))];
+  if(kx==='L'&&ky==='T2')return 'Per piccole oscillazioni la pendenza è 4π²/g'+(m>0?`: ne ricavi g = 4π²/pendenza = ${f(4*Math.PI**2/m)} m/s²`:'')+(g.length===1?` (valore impostato ${f(g[0])} m/s²).`:'.');
+  if(kx==='L'&&ky==='T')return 'T non cresce in proporzione a L: prova T² sull’asse Y oppure √L sull’asse X.';
+  if(kx==='m'&&ky==='T')return 'Il periodo non dipende dalla massa: la pendenza dovrebbe essere circa zero.';
+  if(kx==='a0')return 'Per ampiezze piccole il periodo è quasi costante, poi cresce sempre più rapidamente.'},
+ examples:()=>[.25,.5,1,1.5,2].map(L=>{const P={L,m:1,a0:10,b:0,g:9.81},t=th0(P);return{...P,osc:5,T:t.T,T0:t.T0}}),
+ der:{intro:'Il pendolo si muove su un arco di circonferenza: conviene scomporre le forze lungo la tangente alla traiettoria e lungo il filo. Trascuriamo l’attrito dell’aria.',
+  steps:[
+   ['Descriviamo la posizione.','Usiamo l’angolo θ tra il filo e la verticale, positivo a destra. La massa percorre un arco di lunghezza s = L·θ (θ in radianti).','<i>s</i> = <i>L</i> θ'],
+   ['Elenchiamo le forze.','Sulla massa agiscono il peso, verticale, e la tensione del filo, diretta verso il punto di sospensione.',`${V('P')} = <i>m</i>${V('g')} &nbsp;&nbsp; ${V('T')}`],
+   ['Scriviamo il secondo principio.','Lo proiettiamo su due direzioni: la tangente alla traiettoria e la direzione del filo.',`${V('P')} + ${V('T')} = <i>m</i>${V('a')}`],
+   ['Scomponiamo il peso.','La tensione è tutta lungo il filo. Il peso ha una componente lungo il filo, mg cos θ, e una tangente alla traiettoria, mg sin θ, che riporta sempre la massa verso il basso.','<i>P</i><sub>∥</sub> = <i>mg</i> sin θ &nbsp;&nbsp; <i>P</i><sub>⊥</sub> = <i>mg</i> cos θ'],
+   ['Direzione tangente.','Solo la componente tangente del peso agisce lungo la traiettoria. Il segno meno indica che è una forza di richiamo, opposta allo spostamento.','<i>m a</i><sub>t</sub> = −<i>mg</i> sin θ'],
+   ['Equazione del moto.','L’accelerazione tangenziale è a<sub>t</sub> = L·α, dove α è l’accelerazione angolare. Dividendo per m L la massa si semplifica: il moto non dipende dalla massa.','α = −(<i>g</i>/<i>L</i>) sin θ',true],
+   ['Approssimazione delle piccole oscillazioni.','Se l’angolo è piccolo (in radianti) sin θ ≈ θ. Per esempio, a 10° l’errore è circa 0,5%.','sin θ ≈ θ &nbsp;⇒&nbsp; α = −(<i>g</i>/<i>L</i>) θ'],
+   ['È un moto armonico.','L’accelerazione è proporzionale allo spostamento e di verso opposto, come per la molla (a = −ω²x). Confrontando si trova la pulsazione.','ω = √(<i>g</i>/<i>L</i>) &nbsp;&nbsp; θ(<i>t</i>) = θ<sub>0</sub> cos(ω<i>t</i>)'],
+   ['Periodo.','Per piccole oscillazioni il periodo non dipende né dalla massa né dall’ampiezza (isocronismo, Galileo).','<i>T</i> = 2π √(<i>L</i>/<i>g</i>)',true],
+   ['Direzione del filo.','Lungo il filo la massa ha l’accelerazione centripeta v²/L, rivolta verso il punto di sospensione. Da qui si ricava la tensione, massima nel punto più basso.','<i>T</i> − <i>mg</i> cos θ = <i>m v</i>²/<i>L</i>'],
+   ['Grandi oscillazioni.','Se l’angolo non è piccolo non si può sostituire sin θ con θ: il moto è periodico ma non armonico, e il periodo è più lungo di 2π√(L/g). La simulazione risolve l’equazione esatta a piccoli passi.','<i>T</i> ≈ 2π √(<i>L</i>/<i>g</i>) · (1 + θ<sub>0</sub>²/16 + …)']],
+  now:(P)=>{const t=th0(P);return`<p>ω = √(${f(P.g)} / ${f(P.L,2)}) = <b>${f(t.w0,3)} rad/s</b> &nbsp;&nbsp; T₀ = 2π √(${f(P.L,2)} / ${f(P.g)}) = <b>${f(t.T0,3)} s</b></p><p>θ₀ = ${f(P.a0,0)}° = ${f(P.a0*RAD,3)} rad, sin θ₀ = ${f(Math.sin(P.a0*RAD),3)}: l’approssimazione sin θ ≈ θ sbaglia del ${f(Math.abs(1-Math.sin(P.a0*RAD)/(P.a0*RAD))*100,1)}%.</p><p>Periodo esatto: <b>${f(t.T,3)} s</b>.</p>`}}
+};
+
+/* ================= motore comune ================= */
+$('title').textContent=E.title;$('sub').textContent=E.sub;
+const P={};for(const s of E.params)P[s.id]=s.v;if(E.g)P.g=9.81;
+const DEFT={lock:{},ro:true,gr:true,th:false,tb:true,der:true,poe:true,n:5,code:''};
+const KEY=E.id+'.v1';
+let T=structuredClone(DEFT),rows=null;
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv){T={...DEFT,...sv.T,lock:{...(sv.T||{}).lock}};for(const k in sv.P||{})if(k in P)P[k]=sv.P[k];rows=sv.rows||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,P,rows}))}catch(e){}};
+const fix=()=>{E.fix&&E.fix(P)};fix();
+
+/* ---------- parametri ---------- */
+$('sliders').innerHTML=E.params.map(s=>`<div class="sl" id="b_${s.id}"><label for="s_${s.id}"><span>${s.lab}</span><output id="o_${s.id}"></output></label><input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}"><div class="lock hidden">Bloccato dal docente</div></div>`).join('');
+$('gBox').classList.toggle('hidden',!E.g);
+if(E.pNote)$('pNote').innerHTML=E.pNote;
+if(E.pre){$('preBox').classList.remove('hidden');$('preL').textContent=E.preL||'Esempi';$('pre').innerHTML=E.pre.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('')}
+function syncInputs(){
+  for(const s of E.params){const el=$('s_'+s.id);el.value=P[s.id];$('o_'+s.id).textContent=(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'');
+    const lk=!!T.lock[s.id];el.disabled=lk;$('b_'+s.id).classList.toggle('locked',lk);$('b_'+s.id).querySelector('.lock').classList.toggle('hidden',!lk)}
+  $('g').value=String(P.g);$('g').disabled=!!T.lock.g;
+  if(E.pre)for(const b of $('pre').children)b.disabled=Object.keys(E.pre[b.dataset.i][1]).some(k=>T.lock[k]);
+}
+for(const s of E.params)$('s_'+s.id).addEventListener('input',e=>{P[s.id]=+e.target.value;fix();syncInputs();save();reset()});
+$('g').addEventListener('change',e=>{P.g=+e.target.value;fix();syncInputs();save();reset()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(P,E.pre[b.dataset.i][1]);fix();syncInputs();save();reset()});
+
+/* ---------- stato ---------- */
+let S={};
+function reset(){
+  S={t:0,run:false,phase:'pronto',hist:[],pred:null,guess:null,done:null,skip:false,...E.init(P,T)};
+  push();$('poe').classList.add('hidden');$('obs').classList.add('hidden');ui();draw();drawG();
+}
+const push=()=>S.hist.push({t:S.t,...E.sample(S,P)});
+function finish(why){
+  S.phase='fine';S.run=false;S.why=why;
+  const kind=E.poe.kind(S,P);
+  S.done={...E.record(S,P),kind,pred:S.pred?(S.pred===kind?'Corretta':'Da rivedere'):'—',added:false};
+  push();ui();if(S.pred)showObs();
+}
+
+/* ---------- comandi ---------- */
+const SPD=[1,2,.5,.25],SPL=['1×','2×','½×','¼×'];let spd=0;
+$('slow').addEventListener('click',()=>{spd=(spd+1)%SPD.length;$('slow').textContent='Velocità '+SPL[spd]});
+function play(){
+  if(S.run){S.run=false;ui();return}
+  if(S.phase==='fine')reset();
+  if(T.poe&&S.t===0&&!S.pred&&!S.skip){showPoe();return}
+  S.run=true;S.phase='moto';last=null;ui();
+}
+$('play').addEventListener('click',play);$('reset').addEventListener('click',reset);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||!$('teach').classList.contains('hidden'))return;
+  if(e.code==='Space'){e.preventDefault();play()}
+  if(e.key==='r'||e.key==='R')reset();
+});
+$('fsBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('fsBtn').textContent='Non disponibile qui'}});
+const chips={};for(const c of E.chips)chips[c[0]]=c[2];
+$('chips').innerHTML=E.chips.map(c=>`<button class="chip" type="button" data-c="${c[0]}" aria-pressed="${c[2]}">${c[1]}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;chips[k]=!chips[k];b.setAttribute('aria-pressed',chips[k]);draw()});
+
+/* ---------- prevedi, osserva, spiega ---------- */
+const OPTL=Object.fromEntries(E.poe.opts);
+$('poeQ').textContent=E.poe.q;$('explQ').textContent=E.poe.why;$('hint').textContent=E.poe.hint;
+$('opts').innerHTML=E.poe.opts.map(o=>`<button type="button" data-k="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('');
+if(E.poe.guess){$('guessL').textContent=E.poe.guess[0];$('guessU').textContent=E.poe.guess[1]}else $('guessBox').classList.add('hidden');
+let choice=null;
+function showPoe(){
+  choice=null;$('guessT').value='';$('poeGo').disabled=true;
+  for(const b of $('opts').children)b.setAttribute('aria-pressed','false');
+  $('poeSet').textContent=E.params.map(s=>s.sym+' = '+(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'')).join(', ')+(E.g?', g = '+f(P.g)+' m/s²':'');
+  $('poe').classList.remove('hidden');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;choice=b.dataset.k;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});
+$('poeGo').addEventListener('click',()=>{S.pred=choice;const g=parseFloat(String($('guessT').value).replace(',','.'));S.guess=Number.isFinite(g)?g:null;$('poe').classList.add('hidden');S.run=true;S.phase='moto';last=null;ui()});
+$('poeSkip').addEventListener('click',()=>{$('poe').classList.add('hidden');S.skip=true;play()});
+function showObs(){
+  const d=S.done,ok=d.pred==='Corretta';
+  let h=`<p>La tua previsione: <b>${OPTL[S.pred]}</b></p><p>Cosa è successo: <b>${OPTL[d.kind]}</b></p><p><b class="${ok?'ok':'no'}">${ok?'Previsione corretta':'Previsione da rivedere'}</b></p>`;
+  if(S.guess!=null&&E.poe.guess){const m=E.poe.meas(S,P);h+=Number.isFinite(m)?`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, il valore misurato è <b>${f(m,2)} ${E.poe.guess[1]}</b>.</p>`:`<p>Avevi stimato ${f(S.guess,2)} ${E.poe.guess[1]}, ma in questa prova non c’è un valore da confrontare.</p>`}
+  $('obsRes').innerHTML=h;$('expl').value='';$('obs').classList.remove('hidden');
+}
+$('obsClose').addEventListener('click',()=>$('obs').classList.add('hidden'));
+$('obsAdd').addEventListener('click',()=>{addRow();$('obs').classList.add('hidden')});
+
+/* ---------- interfaccia ---------- */
+function ui(){
+  $('play').textContent=S.run?'Pausa':(S.t>0&&S.phase==='moto'?'Riprendi':'Avvia');
+  $('status').textContent=S.phase==='pronto'?'Pronto':S.phase==='moto'?(S.run?'In movimento':'In pausa'):E.status(S,P);
+  $('addRow').disabled=!(S.done&&!S.done.added);
+  readouts();
+  const th=E.theory(P,T);$('thBox').innerHTML='<p><b>Valori teorici attesi</b></p>'+th.html;
+  $('roCard').classList.toggle('hidden',!T.ro&&!T.th);
+  $('ro').classList.toggle('hidden',!T.ro);$('roCard').querySelector('h2').classList.toggle('hidden',!T.ro);
+  $('thBox').classList.toggle('hidden',!T.th);
+  $('gCard').classList.toggle('hidden',!T.gr);
+  $('tblCard').classList.toggle('hidden',!T.tb);
+  $('derCard').classList.toggle('hidden',!T.der);$('derNow').innerHTML=E.der.now(P,th);
+}
+function readouts(){$('ro').innerHTML=E.ro(S,P).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b> ${r[2]}</div>`).join('')}
+
+/* ---------- derivazione ---------- */
+$('derIntro').innerHTML=E.der.intro;
+$('derOl').innerHTML=E.der.steps.map(s=>`<li><p><b>${s[0]}</b> ${s[1]}</p><div class="fx">${s[3]?`<span class="box">${s[2]}</span>`:s[2]}</div></li>`).join('')+`<li class="now"><p><b>Con i valori impostati adesso</b></p><div id="derNow"></div></li>`;
+
+/* ---------- colori ---------- */
+let C={},cdirty=true;const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function cols(){if(!cdirty)return C;for(const n of['bg','ink','mute','stage','wood','wood2','ground','acc','accd','fp','fn','ff','fk','grid','rule','panel','band']){probe.style.color=`var(--${n})`;C[n]=getComputedStyle(probe).color}cdirty=false;return C}
+new MutationObserver(()=>{cdirty=true;draw();drawG();drawR()}).observe(document.documentElement,{attributes:true});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{cdirty=true;draw();drawG();drawR()});
+function fit(cv){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*dp)),h=Math.max(1,Math.round(r.height*dp));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return{x,W:r.width,H:r.height}}
+function arrow(x,x1,y1,x2,y2,col,lab,dash,lw){
+  const L=Math.hypot(x2-x1,y2-y1);if(L<2)return;
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw||(dash?2.5:4);x.setLineDash(dash?[7,5]:[]);
+  const ux=(x2-x1)/L,uy=(y2-y1)/L,hl=Math.min(14,L*.5);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.closePath();x.fill();
+  if(lab){x.font='600 16px Lexend, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    const lx=x2+ux*16,ly=y2+uy*16;x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(lab,lx,ly);x.fillText(lab,lx,ly)}
+  x.restore();
+}
+function label(x,txt,px,py,al='center',col,size=15,w=500){x.save();x.font=`${w} ${size}px Lexend, system-ui, sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=C.stage;x.strokeText(txt,px,py);x.fillStyle=col||C.ink;x.fillText(txt,px,py);x.restore()}
+function draw(){const {x,W,H}=fit($('sim'));cols();x.fillStyle=C.stage;x.fillRect(0,0,W,H);E.draw({x,W,H,C,arrow,label,chips},S,P)}
+
+/* ---------- grafici ---------- */
+let gTab=0;
+$('tabs').innerHTML=E.graphs.map((g,i)=>`<button type="button" role="tab" data-g="${i}" aria-selected="${i===0}">${g.lab}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gTab=+b.dataset.g;for(const o of $('tabs').children)o.setAttribute('aria-selected',o===b);drawG()});
+const nice=s=>{const p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p};
+const dec=s=>s<.01?3:s<.1?2:s<1?1:0;
+function axes(x,W,H,x0,xm,ym,xl,yl,y0=0){
+  const l=62,r=16,t=14,b=40,pw=W-l-r,ph=H-t-b;
+  const X=v=>l+(v-x0)/(xm-x0)*pw,Y=v=>t+ph-(v-y0)/(ym-y0)*ph;
+  x.strokeStyle=C.grid;x.lineWidth=1;x.fillStyle=C.mute;x.font='13px Lexend, system-ui, sans-serif';
+  const xs=nice((xm-x0)/5),ys=nice((ym-y0)/4);
+  x.textAlign='center';x.textBaseline='top';
+  for(let i=Math.ceil(x0/xs-1e-9),v=i*xs;v<=xm+1e-9;v=++i*xs){x.strokeStyle=Math.abs(v)<1e-12&&x0<0?C.mute:C.grid;x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),t+ph);x.stroke();x.fillText(f(v||0,dec(xs)),X(v),t+ph+5)}
+  x.textAlign='right';x.textBaseline='middle';
+  for(let i=Math.ceil(y0/ys-1e-9),v=i*ys;v<=ym+1e-9;v=++i*ys){x.strokeStyle=Math.abs(v)<1e-12&&y0<0?C.mute:C.grid;x.beginPath();x.moveTo(l,Y(v));x.lineTo(l+pw,Y(v));x.stroke();x.fillText(f(v||0,dec(ys)),l-6,Y(v))}
+  x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,t+ph);x.lineTo(l+pw,t+ph);x.stroke();
+  x.fillStyle=C.ink;x.textAlign='right';x.textBaseline='bottom';x.fillText(xl,l+pw,H-2);
+  x.save();x.translate(14,t+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillText(yl,0,0);x.restore();
+  return{X,Y,l,t,pw,ph};
+}
+function line(x,pts,col,w=3,dash){if(!pts.length)return;x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([])}
+function drawG(){
+  if(!T.gr)return;
+  const {x,W,H}=fit($('graph'));cols();x.clearRect(0,0,W,H);
+  const g=E.graphs[gTab],h=S.hist,th=E.theory(P,T);
+  const tm=Math.max(1,(th.tEnd||2)*1.04,S.t);
+  let lo=0,hi=0;
+  if(g.range){[lo,hi]=g.range(P,th)}
+  for(const s of g.s)for(const p of h){const v=p[s[0]];if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+  if(g.ref)for(const r of g.ref){const v=r[0](P);lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  if(hi-lo<1e-9)hi=lo+1;const pad=(hi-lo)*.08;if(lo<0)lo-=pad;hi+=pad;
+  const a=axes(x,W,H,0,tm,hi,'tempo t (s)',g.yl,lo);
+  if(g.ref)for(const r of g.ref){const v=r[0](P);line(x,[[a.X(0),a.Y(v)],[a.X(tm),a.Y(v)]],C[r[2]],2,[6,5]);x.fillStyle=C[r[2]];x.font='600 13px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='bottom';x.fillText(r[1],a.l+6,a.Y(v)-3)}
+  for(const s of g.s)line(x,h.map(p=>[a.X(p.t),a.Y(p[s[0]])]),C[s[2]],s[3]||3,s[4]);
+  if(g.s.length>1&&h.length){const lp=h[h.length-1];
+    const labs=g.s.map(s=>({y:a.Y(lp[s[0]]),c:C[s[2]],n:s[1]})).sort((p,q)=>p.y-q.y);
+    for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<16)labs[i].y=labs[i-1].y+16;
+    const lx=Math.min(a.X(lp.t),a.l+a.pw-120);
+    for(const L of labs){x.fillStyle=L.c;x.font='600 14px Lexend, system-ui, sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(L.n,lx+6,L.y)}}
+}
+
+/* ---------- tabella e regressione ---------- */
+$('thead').innerHTML='<th>N.</th>'+E.cols.map(c=>`<th>${c[1]}</th>`).join('')+'<th>Previsione</th><th></th>';
+const RV=E.reg;
+$('rx').innerHTML=RV.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('ry').innerHTML=$('rx').innerHTML;$('rx').value=E.regDef[0];$('ry').value=E.regDef[1];
+$('rx').addEventListener('change',drawR);$('ry').addEventListener('change',drawR);
+const val=(r,k)=>{const d=RV.find(c=>c[0]===k);return d&&d[2]?d[2](r):r[k]};
+if(!rows)rows=E.examples().map(r=>({...r,pred:'—',ex:true}));
+function addRow(){if(!S.done||S.done.added)return;const {added,kind,...r}=S.done;rows.push(r);S.done.added=true;save();renderT();ui()}
+$('addRow').addEventListener('click',addRow);
+$('clear').addEventListener('click',()=>{rows=[];save();renderT()});
+const cell=(r,c)=>typeof r[c[0]]==='string'?r[c[0]]:c[3]?fs(r[c[0]],c[2]):f(r[c[0]],c[2]);
+$('copy').addEventListener('click',async()=>{
+  const tx=[['N.',...E.cols.map(c=>c[1]),'Previsione'].join('\t'),...rows.map((r,i)=>[i+1,...E.cols.map(c=>cell(r,c)),r.pred].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('copy').textContent='Copiata'}catch(e){$('copy').textContent='Copia non riuscita'}
+  setTimeout(()=>$('copy').textContent='Copia per Excel',1800)});
+function renderT(){
+  const tb=$('tbl').tBodies[0],n=E.cols.length+3;
+  tb.innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td>${E.cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td>${r.pred}</td><td><button type="button" data-i="${i}" aria-label="Elimina riga ${i+1}">×</button></td></tr>`).join(''):`<tr><td colspan="${n}" style="text-align:center;color:var(--mute);padding:18px">Nessuna misura. Avvia una prova e premi “Registra l'ultima prova”.</td></tr>`;
+  $('exNote').classList.toggle('hidden',!rows.some(r=>r.ex));
+  drawR();
+}
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;rows.splice(+b.dataset.i,1);save();renderT()});
+function drawR(){
+  if(!T.tb)return;
+  const {x,W,H}=fit($('reg'));cols();x.clearRect(0,0,W,H);
+  const kx=$('rx').value,ky=$('ry').value,nx=$('rx').selectedOptions[0].textContent,ny=$('ry').selectedOptions[0].textContent;
+  const used=rows.filter(r=>Number.isFinite(val(r,kx))&&Number.isFinite(val(r,ky)));
+  const pts=used.map(r=>[val(r,kx),val(r,ky)]);
+  let xn=Math.min(...pts.map(p=>p[0]),0),xm=Math.max(...pts.map(p=>p[0]),0),ym=Math.max(...pts.map(p=>p[1]),0),yn=Math.min(...pts.map(p=>p[1]),0);
+  xm=xm>0?xm*1.1:(xn<0?0:1);xn=xn<0?xn*1.1:0;ym=ym>0?ym*1.1:(yn<0?0:1);yn=yn<0?yn*1.1:0;
+  const a=axes(x,W,H,xn,xm,ym,nx,ny,yn);
+  let eq='',note='';
+  if(pts.length>=2){
+    const n=pts.length,sx=pts.reduce((s,p)=>s+p[0],0),sy=pts.reduce((s,p)=>s+p[1],0),sxx=pts.reduce((s,p)=>s+p[0]*p[0],0),sxy=pts.reduce((s,p)=>s+p[0]*p[1],0),syy=pts.reduce((s,p)=>s+p[1]*p[1],0);
+    const den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-12){const m=(n*sxy-sx*sy)/den,q=(sy-m*sx)/n;
+      const r2den=den*(n*syy-sy*sy),r2=r2den>1e-12?((n*sxy-sx*sy)**2)/r2den:1;
+      x.save();x.beginPath();x.rect(a.l,a.t,a.pw,a.ph);x.clip();line(x,[[a.X(xn),a.Y(m*xn+q)],[a.X(xm),a.Y(m*xm+q)]],C.fn,2.5);x.restore();
+      eq=`y = ${f(m,3)} · x ${q<0?'−':'+'} ${f(Math.abs(q),3)}`;note=`Pendenza ${f(m,3)}, intercetta ${f(q,3)}, R² = ${f(r2,3)}`;
+      const extra=E.regNote&&E.regNote(kx,ky,m,q,used);if(extra)note+='. '+extra}
+    else note='Servono almeno due valori di X diversi.';
+  } else note='Servono almeno due misure per tracciare la retta.';
+  x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;
+  for(const p of pts){x.beginPath();x.arc(a.X(p[0]),a.Y(p[1]),6,0,7);x.fill();x.stroke()}
+  $('eq').textContent=eq;$('eqNote').textContent=note;
+}
+
+/* ---------- modalità docente ---------- */
+const LK=[...E.params.map(s=>[s.id,s.lab]),...(E.g?[['g','Gravità']]:[])];
+$('locks').innerHTML=LK.map(l=>`<label class="chk"><input type="checkbox" data-k="${l[0]}"> ${l[1]}</label>`).join('');
+$('tNBox').classList.toggle('hidden',!E.osc);
+const TB={tRo:'ro',tGr:'gr',tTh:'th',tTb:'tb',tDer:'der',tPoe:'poe'};
+function openTeach(){
+  for(const c of $('locks').querySelectorAll('input'))c.checked=!T.lock[c.dataset.k];
+  for(const id in TB)$(id).checked=!!T[TB[id]];
+  $('tN').value=String(T.n);$('tCode').value=T.code||'';$('teach').classList.remove('hidden');
+}
+$('teachBtn').addEventListener('click',()=>{if(T.code){$('codeIn').value='';$('codeErr').textContent='';$('codeDlg').classList.remove('hidden');$('codeIn').focus()}else openTeach()});
+$('codeOk').addEventListener('click',()=>{if($('codeIn').value===T.code){$('codeDlg').classList.add('hidden');openTeach()}else $('codeErr').textContent='Codice errato.'});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeOk').click()});
+$('codeNo').addEventListener('click',()=>$('codeDlg').classList.add('hidden'));
+function applyT(){
+  for(const c of $('locks').querySelectorAll('input'))T.lock[c.dataset.k]=!c.checked;
+  for(const id in TB)T[TB[id]]=$(id).checked;
+  const n=+$('tN').value,ch=n!==T.n;T.n=n;
+  T.code=$('tCode').value.trim();save();syncInputs();if(ch&&!S.run)reset();ui();drawG();renderT();
+}
+$('teach').addEventListener('change',applyT);
+$('tDone').addEventListener('click',()=>{applyT();$('teach').classList.add('hidden')});
+$('tReset').addEventListener('click',()=>{T=structuredClone(DEFT);openTeach();save();syncInputs();ui();drawG();renderT()});
+
+/* ---------- ciclo ---------- */
+let last=null;const HS=E.h||.001;
+function frame(ts){
+  if(S.run){
+    const dt=last==null?0:Math.min(.05,(ts-last)/1000)*SPD[spd];
+    let n=Math.ceil(dt/HS);const h=dt/Math.max(1,n);
+    while(n-->0&&S.run){const r=E.step(S,P,h,T);S.t+=h;if(r){finish(r);break}}
+    if(S.run){push();readouts()}
+    draw();drawG();
+  }
+  last=ts;requestAnimationFrame(frame);
+}
+const ro=new ResizeObserver(()=>{draw();drawG();drawR()});
+ro.observe($('stage'));ro.observe($('graph'));ro.observe($('reg'));
+document.fonts?.ready.then(()=>{draw();drawG();drawR()});
+syncInputs();reset();renderT();requestAnimationFrame(frame);
+
+
+}
+</script>
+</body>
+</html>

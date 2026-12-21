@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energia nei corpi rigidi</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sull’energia dei corpi rigidi: energia cinetica di rotazione e momento d’inerzia, lavoro e potenza di un momento, energia nel rotolamento, conservazione dell’energia con rotazioni, volani. Tre animazioni interattive (disco e anello alla stessa velocità angolare, gara di rotolamento con barre dell’energia, asta che cade), esempi svolti, errori comuni, riepilogo e quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c2{height:300px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Energia nei corpi rigidi</h1>
+  <p>Teoria di Meccanica, corpi rigidi. Come si estendono lavoro, energia e potenza ai corpi che ruotano: energia cinetica di rotazione, lavoro di un momento, rotolamento e conservazione dell’energia.</p>
+  <div class="laws">
+    <a href="#rotazione"><b>Energia cinetica di rotazione</b><span>K = ½·I·ω²</span></a>
+    <a href="#lavoro"><b>Lavoro e potenza di un momento</b><span>W = τ·Δθ &nbsp; P = τ·ω</span></a>
+    <a href="#rotolamento"><b>Corpo che rotola</b><span>K = ½mv² + ½Iω²</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#rotazione">Energia di rotazione</a><a href="#lavoro">Lavoro e potenza di un momento</a><a href="#rotolamento">Rotolamento</a><a href="#conservazione">Conservazione</a><a href="#volano">Volani</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="rotazione">
+  <h2><small>L’energia di un corpo che gira</small>Energia cinetica di rotazione</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Un corpo rigido che ruota con velocità angolare ω attorno a un asse fisso ha un’energia cinetica che dipende dal suo momento d’inerzia rispetto a quell’asse.</p><p class="eq">K<sub>rot</sub> = ½·I·ω²</p></div>
+    <p>Una ruota che gira sul posto ha il centro fermo, eppure possiede energia: ogni suo pezzetto si muove. Dividiamo il corpo in tanti pezzetti di massa m<sub>i</sub>, a distanza r<sub>i</sub> dall’asse. Ognuno va a velocità v<sub>i</sub> = ω·r<sub>i</sub> e ha energia ½·m<sub>i</sub>·ω²·r<sub>i</sub>². Poiché ω è la stessa per tutti, sommando <span class="eqline">K = ½·(Σ m<sub>i</sub>·r<sub>i</sub>²)·ω² = ½·I·ω²</span> La formula ha la stessa forma di ½·m·v²: la massa è sostituita dal <b>momento d’inerzia</b> I e la velocità dalla velocità angolare ω.</p>
+    <h3>Conta dove sta la massa</h3>
+    <p>I momenti d’inerzia più usati, per un corpo di massa M e raggio R (per l’asta, lunghezza L):</p>
+    <ul>
+      <li>anello sottile: I = M·R² (tutta la massa sul bordo);</li>
+      <li>disco o cilindro pieno: I = ½·M·R²;</li>
+      <li>sfera piena: I = ⅖·M·R²;</li>
+      <li>asta attorno al centro: I = 1/12·M·L²; attorno a un estremo: I = ⅓·M·L².</li>
+    </ul>
+    <p>A parità di massa, raggio e ω, l’anello ha il doppio dell’energia del disco: la sua massa è tutta lontana dall’asse, dove le velocità sono maggiori.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: disco e anello alla stessa velocità</h3>
+    <p class="hint">Hanno la stessa massa e lo stesso raggio e girano con la stessa ω. Quale ha più energia? Guarda le frecce: dove si trovano le velocità più grandi?</p>
+    <canvas id="c1" aria-label="Un disco pieno e un anello che ruotano con la stessa velocità angolare, con le velocità dei punti e le barre dell'energia"></canvas>
+    <div class="ctl">
+      <label>Velocità angolare ω <output id="o1w"></output><input id="w1" type="range" min="0" max="20" step="0.5" value="8"></label>
+    </div>
+    <div class="read"><div>K disco (M = 2 kg, R = 0,3 m)<b id="r1d"></b></div><div>K anello<b id="r1a"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="lavoro">
+  <h2><small>Momento per angolo</small>Lavoro e potenza di un momento</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Il lavoro di un momento costante è il momento per l’angolo di cui ruota il corpo, e il lavoro totale dei momenti è uguale alla variazione dell’energia cinetica di rotazione.</p><p class="eq">W = τ·Δθ = ΔK<sub>rot</sub></p></div>
+    <p>Una forza F tangente al bordo di una ruota, a distanza r dall’asse, sposta il suo punto di applicazione lungo l’arco s = r·Δθ. Il suo lavoro è F·r·Δθ = τ·Δθ: nelle rotazioni il momento prende il posto della forza e l’angolo (in radianti) quello dello spostamento. Vale anche il <b>teorema dell’energia cinetica</b>: <span class="eqline">Στ·Δθ = ½·I·ω<sub>f</sub>² − ½·I·ω<sub>i</sub>²</span> Un momento frenante (come quello di un freno a disco) compie lavoro negativo e trasforma l’energia di rotazione in calore.</p>
+    <h3>La potenza: momento per giri</h3>
+    <p>Dividendo τ·Δθ per il tempo si ottiene <span class="eqline">P = τ·ω</span> È il motivo per cui nelle schede dei motori compaiono sia la <b>coppia</b> (il momento, in N·m) sia il <b>numero di giri</b>: la potenza è il loro prodotto.</p>
+    <div class="box"><h4>Esempio svolto: la potenza di un motore</h4>
+      <p>Il motore di un’auto eroga una coppia di 250 N·m a 4000 giri al minuto. Quanta potenza sviluppa?</p>
+      <ol class="steps">
+        <li>Convertiamo i giri al minuto in rad/s: ω = 4000 · 2π / 60 ≈ 419 rad/s.</li>
+        <li>Applichiamo P = τ·ω: <span class="eqline">P = 250 · 419 ≈ 105 000 W</span></li>
+        <li>Sono circa <b>105 kW</b>, cioè 143 cavalli (1 CV ≈ 735 W).</li>
+      </ol>
+    </div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 280" role="img" aria-label="Una forza tangente al bordo di una ruota sposta il suo punto di applicazione lungo un arco r per delta theta">
+      <circle cx="160" cy="150" r="100" fill="var(--wood)" stroke="var(--ink)" stroke-width="2.5"/>
+      <circle cx="160" cy="150" r="6" fill="var(--ink)"/>
+      <path d="M160 150L260 150" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M160 150L231 79" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M260 150A100 100 0 0 0 231 79" fill="none" stroke="var(--acc)" stroke-width="6"/>
+      <path d="M200 150A40 40 0 0 0 188 122" fill="none" stroke="var(--ff)" stroke-width="2.5"/>
+      <path d="M260 150V80" stroke="var(--fp)" stroke-width="4"/><path d="M253 84l7-14 7 14Z" fill="var(--fp)"/>
+      <g font-family="Lexend,sans-serif" font-size="16"><text x="268" y="92" fill="var(--fp)">F</text><text x="206" y="140" fill="var(--ff)">Δθ</text><text x="200" y="170" fill="var(--ink)">r</text><text x="268" y="126" fill="var(--acc)" font-weight="600">s = r·Δθ</text></g>
+    </svg>
+    <figcaption>Il punto di applicazione di F percorre l’arco s = r·Δθ: il lavoro è F·r·Δθ = τ·Δθ.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="rotolamento">
+  <h2><small>Traslazione più rotazione</small>L’energia di un corpo che rotola</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>L’energia cinetica di un corpo rigido è la somma dell’energia di traslazione del centro di massa e dell’energia di rotazione attorno al centro di massa.</p><p class="eq">K = ½·m·v<sub>cm</sub>² + ½·I<sub>cm</sub>·ω²</p></div>
+    <p>Una ruota che rotola senza strisciare avanza e gira insieme, con v<sub>cm</sub> = ω·R. Scrivendo I = c·m·R² (c = ⅖ per la sfera, ½ per il cilindro, 1 per l’anello) l’energia diventa <span class="eqline">K = ½·m·v²·(1 + c)</span> Una parte dell’energia va sempre nella rotazione: il ⅖/(1 + ⅖) ≈ 29% per una sfera, il 33% per un cilindro, il 50% per un anello.</p>
+    <p>Nel rotolamento puro il punto di contatto con il terreno è istantaneamente <b>fermo</b>. L’attrito che agisce lì è statico e <b>non compie lavoro</b>: l’energia meccanica si conserva, anche se senza attrito la ruota non potrebbe rotolare.</p>
+    <h3>Perché la sfera batte l’anello</h3>
+    <p>Lasciamo scendere da un’altezza h, partendo da fermi, oggetti diversi. Conservando l’energia, m·g·h = ½·m·v²·(1 + c), quindi <span class="eqline">v = √(2·g·h / (1 + c))</span> Massa e raggio si semplificano: conta solo la forma. Il blocco che scivola senza attrito (c = 0) arriva per primo, poi la sfera, il cilindro e infine l’anello, che spende metà della sua energia per girare.</p>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: la gara di rotolamento con l’energia</h3>
+    <p class="hint">Quattro corpi partono insieme dalla stessa altezza. Avvia e guarda, per ognuno, come l’energia si divide tra traslazione (arancio) e rotazione (viola).</p>
+    <canvas id="c2" aria-label="Quattro corsie inclinate con blocco, sfera, cilindro e anello che scendono, e barre dell'energia di traslazione e rotazione"></canvas>
+    <div class="ctl">
+      <label>Inclinazione <output id="o2a"></output><input id="a2" type="range" min="5" max="45" step="1" value="20"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go2">Via!</button><button id="rs2">Ricomincia</button></div>
+  </div>
+  </div>
+</section>
+
+<section id="conservazione">
+  <h2><small>Un solo bilancio</small>La conservazione dell’energia con le rotazioni</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>La conservazione dell’energia meccanica vale anche per i corpi rigidi, a patto di contare <b>tutte</b> le forme di energia cinetica. Per un corpo che si muove sotto l’azione del peso, senza attriti che dissipano: <span class="eqline">½·m·v<sub>cm</sub>² + ½·I·ω² + m·g·h<sub>cm</sub> = costante</span> L’energia potenziale gravitazionale si calcola con la quota del <b>centro di massa</b>. Le forze applicate a punti fermi (una cerniera, un perno) e l’attrito statico del rotolamento puro non compiono lavoro.</p>
+    <div class="box"><h4>Esempio svolto: la ciminiera che cade</h4>
+      <p>Un’asta omogenea lunga L, incernierata alla base, parte quasi verticale e cade. Con che velocità angolare tocca terra? E con che velocità arriva la punta?</p>
+      <ol class="steps">
+        <li>Il centro di massa scende da L/2 a 0. L’energia potenziale persa è m·g·L/2.</li>
+        <li>Diventa energia di rotazione attorno alla cerniera, con I = ⅓·m·L²: <span class="eqline">m·g·L/2 = ½·⅓·m·L²·ω²</span></li>
+        <li>Quindi ω = √(3g/L) e la punta arriva a v = ω·L = √(3·g·L). Per L = 20 m: v ≈ <b>24 m/s</b>.</li>
+      </ol>
+      <p>Una pallina che cade da 20 m arriva a √(2·g·L) ≈ 20 m/s: la punta della ciminiera è più veloce di un corpo in caduta libera dalla stessa altezza.</p>
+    </div>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: la ciminiera e la pallina</h3>
+    <p class="hint">L’asta parte inclinata e cade. Nello stesso istante cade una pallina dalla posizione della punta. Chi tocca terra prima? Prova angoli diversi.</p>
+    <canvas id="c3" aria-label="Asta incernierata alla base che cade, accanto a una pallina in caduta libera"></canvas>
+    <div class="ctl">
+      <label>Inclinazione iniziale dalla verticale <output id="o3a"></output><input id="a3" type="range" min="5" max="75" step="1" value="40"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go3">Lascia cadere</button></div>
+    <div class="read"><div>Punta a terra dopo<b id="r3a"></b></div><div>Pallina a terra dopo<b id="r3b"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="volano">
+  <h2><small>Energia in un disco</small>I volani: accumulare energia girando</h2>
+  <div class="txt">
+    <p>Un <b>volano</b> è un disco pesante che, girando molto velocemente, immagazzina energia cinetica di rotazione. Nei motori a scoppio rende regolare la rotazione tra un’esplosione e l’altra; nella <b>frenata rigenerativa</b> (il KERS delle auto da corsa, alcuni autobus e tram) raccoglie l’energia cinetica del veicolo invece di trasformarla in calore nei freni, e la restituisce alla ripartenza.</p>
+    <p>Per immagazzinare 200 kJ (l’energia di un’auto di 1000 kg a 72 km/h) in un disco di 20 kg e raggio 0,2 m, con I = ½·M·R² = 0,4 kg·m², serve ω = √(2K/I) = 1000 rad/s, quasi <b>10 000 giri al minuto</b>. Poiché K cresce con ω², i volani moderni girano velocissimi, sono fatti di materiali molto resistenti (le forze sul bordo sono enormi) e ruotano nel vuoto per ridurre gli attriti. Ogni trasferimento di energia ha però un rendimento minore di 1: se ciascun passaggio ha rendimento η, all’andata e ritorno si recupera solo η² dell’energia.</p>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Un corpo che gira sul posto non ha energia cinetica, perché il centro è fermo.</p><p class="si">Ogni sua parte si muove: ha energia di rotazione ½·I·ω².</p></div>
+    <div><p class="no">Basta la massa per sapere quanta energia ha un corpo che ruota.</p><p class="si">Conta il momento d’inerzia, cioè come la massa è distribuita: a parità di massa e ω l’anello ha il doppio dell’energia del disco.</p></div>
+    <div><p class="no">Nel rotolamento l’attrito fa perdere energia.</p><p class="si">Nel rotolamento puro il punto di contatto è fermo: l’attrito statico non compie lavoro. Serve, ma non dissipa.</p></div>
+    <div><p class="no">Un corpo che rotola giù per un piano arriva in fondo con la stessa velocità di uno che scivola senza attrito.</p><p class="si">Arriva più lento: parte dell’energia potenziale diventa energia di rotazione.</p></div>
+    <div><p class="no">Il lavoro di un momento si calcola con l’angolo in gradi.</p><p class="si">W = τ·Δθ vale con Δθ in <b>radianti</b>: un giro è 2π rad.</p></div>
+    <div><p class="no">L’energia potenziale di un corpo esteso si calcola con la quota del punto più basso.</p><p class="si">Si usa la quota del <b>centro di massa</b>: U = m·g·h<sub>cm</sub>.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo: energia nelle traslazioni e nelle rotazioni</h2>
+  <p class="lead">Ogni formula sull’energia del punto materiale ha la sua gemella per le rotazioni. Per il punto materiale c’è la pagina <a href="teoria-energia.html" target="_top">Lavoro ed energia</a>; per Στ = Iα e il momento angolare <a href="teoria-rotazioni.html" target="_top">La dinamica delle rotazioni</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza</th><th>Traslazione</th><th>Rotazione</th></tr></thead>
+    <tbody>
+      <tr><td>Energia cinetica</td><td>K = ½·m·v²</td><td>K = ½·I·ω²</td></tr>
+      <tr><td>Lavoro</td><td>W = F·s·cos θ</td><td>W = τ·Δθ</td></tr>
+      <tr><td>Teorema dell’energia cinetica</td><td>ΣW = Δ(½·m·v²)</td><td>Στ·Δθ = Δ(½·I·ω²)</td></tr>
+      <tr><td>Potenza</td><td>P = F·v</td><td>P = τ·ω</td></tr>
+      <tr><td>Energia potenziale</td><td>U = m·g·h</td><td>U = m·g·h<sub>cm</sub></td></tr>
+      <tr><td>Corpo che rotola</td><td colspan="2">K = ½·m·v<sub>cm</sub>² + ½·I·ω² = ½·m·v²·(1 + c), con v = ω·R</td></tr>
+      <tr><td>Conservazione</td><td colspan="2">K<sub>trasl</sub> + K<sub>rot</sub> + U = costante, se non ci sono attriti che dissipano</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[['Energia cinetica di rotazione','energia-rotazione.html','K = ½Iω²'],['Ruota di Maxwell','maxwell-ruota.html','traslazione e rotazione'],['Asta che cade','asta-cade.html','ω = √(3g/L)'],['La mola','mola.html','W = τθ, P = τω'],['Rotolare o scivolare','salto-rampa.html','v = √(2gh/(1+c))'],['Volano accumulatore','volano-kers.html','frenata rigenerativa'],['Gara di rotolamento','rotolamento.html','a = g sin θ/(1 + c)'],['Volano con massa appesa','volano.html','energia di traslazione e rotazione'],['Pendolo fisico','pendolo-fisico.html','oscillazioni di un corpo rigido']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+
+/* ---- 1: disco e anello ---- */
+{const c=$('c1'),M=2,R=.3;let th=0;const Wv=()=>+$('w1').value;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const rp=Math.min(h*.36,w*.18),cy=h*.48,K1=.25*M*R*R*Wv()**2,K2=.5*M*R*R*Wv()**2,Km=.5*M*R*R*400;
+  [[w*.25,'disco',0],[w*.62,'anello',1]].forEach(([cx,n,a])=>{x.save();x.translate(cx,cy);x.rotate(th);
+   if(a){x.strokeStyle=C.ff;x.lineWidth=10;x.beginPath();x.arc(0,0,rp-5,0,7);x.stroke()}else{x.fillStyle=C.ff;x.globalAlpha=.8;x.beginPath();x.arc(0,0,rp,0,7);x.fill();x.globalAlpha=1}
+   x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.lineTo(rp,0);x.stroke();x.restore();
+   for(const fr of a?[1]:[.35,.7,1])for(let k=0;k<4;k++){const an=th+k*Math.PI/2,px=cx+fr*rp*Math.cos(an),py=cy+fr*rp*Math.sin(an),l=fr*Wv()*rp/22;if(l>3)arrow(x,px,py,px-Math.sin(an)*l,py+Math.cos(an)*l,C.fn,2.5)}
+   x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,5,0,7);x.fill();x.font='600 15px Lexend,sans-serif';x.textAlign='center';x.fillText(n,cx,h-12)});
+  const bx=w-58;[[K1,C.acc,'disco'],[K2,C.ff,'anello']].forEach(([K,col],i)=>{const hh=(h-50)*K/Km;x.fillStyle=col;x.fillRect(bx+i*24,h-28-hh,20,hh)});x.fillStyle=C.mute;x.font='12px Lexend,sans-serif';x.textAlign='center';x.fillText('K',bx+22,h-12);
+  $('r1d').textContent=f(K1,1)+' J';$('r1a').textContent=f(K2,1)+' J'});
+ const L1=loop(dt=>{th+=Wv()*dt*.25;draw()});L1.start();
+ $('w1').oninput=()=>{$('o1w').textContent=f(Wv(),1)+' rad/s';draw()};$('o1w').textContent=f(Wv(),1)+' rad/s'}
+
+/* ---- 2: gara di rotolamento ---- */
+{const c=$('c2'),OB=[['blocco',0,'mute'],['sfera',.4,'acc'],['cilindro',.5,'fn'],['anello',1,'ff']],LR=2;let S=null;const A=()=>+$('a2').value*Math.PI/180;
+ const reset=()=>{S={t:0,s:OB.map(()=>0),fin:OB.map(()=>NaN)}};reset();
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const lh=(h-20)/4,tw=w-150,g=9.81,a=A();
+  OB.forEach(([n,k,col],i)=>{const y0=10+i*lh,sx=12,ex=sx+tw,yt=y0+8,yb=y0+lh-10,L=Math.hypot(ex-sx,yb-yt),fr=Math.min(1,S.s[i]/LR),px=sx+(ex-sx)*fr,py=yt+(yb-yt)*fr,ang=Math.atan2(yb-yt,ex-sx);
+   x.strokeStyle=C.wood;x.lineWidth=3;x.beginPath();x.moveTo(sx,yt);x.lineTo(ex,yb);x.stroke();
+   const r=Math.min(10,lh*.2),cx=px+Math.sin(ang)*r,cy=py-Math.cos(ang)*r;x.save();x.translate(cx,cy);x.rotate(k?S.s[i]/LR*L/r:ang);x.fillStyle=C[col];x.strokeStyle=C.ink;x.lineWidth=1.5;
+   if(k===0){x.fillRect(-r,-r,2*r,2*r)}else if(k===1){x.lineWidth=4;x.strokeStyle=C[col];x.beginPath();x.arc(0,0,r-2,0,7);x.stroke()}else{x.beginPath();x.arc(0,0,r,0,7);x.fill();x.stroke()}
+   if(k){x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.moveTo(0,0);x.lineTo(r,0);x.stroke()}x.restore();
+   const v2=2*g*S.s[i]*Math.sin(a)/(1+k),Kt=.5*v2,Kr=.5*k*v2,Km=g*LR*Math.sin(a),bx=w-128,bw=110;
+   x.fillStyle=C.panel;x.fillRect(bx,y0+lh*.25,bw,14);x.fillStyle=C.acc;x.fillRect(bx,y0+lh*.25,bw*Kt/Km,14);x.fillStyle=C.ff;x.fillRect(bx+bw*Kt/Km,y0+lh*.25,bw*Kr/Km,14);
+   x.fillStyle=C.ink;x.font='600 13px Lexend,sans-serif';x.textAlign='left';x.fillText(n+(Number.isFinite(S.fin[i])?` · ${f(S.fin[i])} s`:''),bx,y0+lh*.25+30)});
+ });
+ const L2=loop(dt=>{S.t+=dt*.6;const a=A();OB.forEach(([,k],i)=>{const acc=9.81*Math.sin(a)/(1+k);S.s[i]=Math.min(LR,.5*acc*S.t*S.t);if(S.s[i]>=LR&&isNaN(S.fin[i]))S.fin[i]=Math.sqrt(2*LR/acc)});draw();if(S.fin.every(Number.isFinite))return false});
+ $('go2').onclick=()=>{reset();L2.start()};$('rs2').onclick=()=>{L2.stop();reset();draw()};
+ $('a2').oninput=()=>{$('o2a').textContent=$('a2').value+'°';L2.stop();reset();draw()};$('o2a').textContent=$('a2').value+'°'}
+
+/* ---- 3: ciminiera ---- */
+{const c=$('c3'),Lr=1.5,g=9.81;let S=null;const T0=()=>+$('a3').value*Math.PI/180;
+ const reset=()=>{S={th:T0(),w:0,t:0,yb:Lr*Math.cos(T0()),vb:0,ta:NaN,tb:NaN}};reset();
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const gy=h-20,sc=Math.min((h-40)/Lr,(w-60)/(Lr*1.05)),hx=30,X=v=>hx+v*sc,Y=v=>gy-v*sc;
+  x.fillStyle=C.ground;x.fillRect(0,gy,w,h-gy);
+  x.strokeStyle=C.acc;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(hx,gy);x.lineTo(X(Lr*Math.sin(S.th)),Y(Lr*Math.cos(S.th)));x.stroke();x.lineCap='butt';
+  x.fillStyle=C.ink;x.beginPath();x.arc(hx,gy,6,0,7);x.fill();
+  const bx=X(Lr*Math.sin(T0()))+14;x.fillStyle=C.fn;x.beginPath();x.arc(bx,Y(S.yb)-8,8,0,7);x.fill();
+  $('r3a').textContent=Number.isFinite(S.ta)?f(S.ta,3)+' s':'—';$('r3b').textContent=Number.isFinite(S.tb)?f(S.tb,3)+' s':'—'});
+ const L3=loop(dt=>{const n=40,hh=dt*.5/n;for(let i=0;i<n;i++){if(isNaN(S.ta)){S.w+=1.5*g/Lr*Math.sin(S.th)*hh;S.th+=S.w*hh;if(S.th>=Math.PI/2){S.th=Math.PI/2;S.ta=S.t}}if(isNaN(S.tb)){S.vb+=g*hh;S.yb-=S.vb*hh;if(S.yb<=0){S.yb=0;S.tb=S.t}}S.t+=hh}draw();if(Number.isFinite(S.ta)&&Number.isFinite(S.tb))return false});
+ $('go3').onclick=()=>{reset();L3.start()};
+ $('a3').oninput=()=>{$('o3a').textContent=$('a3').value+'°';L3.stop();reset();draw()};$('o3a').textContent=$('a3').value+'°'}
+
+const Q=[
+ ['Una ruota che gira su sé stessa con l’asse fermo ha energia cinetica.',1,'Ogni suo pezzetto si muove: K = ½·I·ω².'],
+ ['A parità di massa, raggio e velocità angolare, un disco pieno ha più energia di un anello.',0,'È il contrario: I(anello) = M·R² è il doppio di I(disco) = ½·M·R², quindi anche l’energia è doppia.'],
+ ['Se la velocità angolare di un volano raddoppia, la sua energia quadruplica.',1,'K = ½·I·ω² dipende dal quadrato di ω.'],
+ ['Il lavoro di un momento costante τ che fa compiere al corpo un giro completo è τ·360.',0,'L’angolo va in radianti: W = τ·2π.'],
+ ['La potenza di un motore è il prodotto tra la coppia e la velocità angolare.',1,'P = τ·ω, con ω in rad/s.'],
+ ['Nel rotolamento senza strisciare l’attrito statico dissipa energia.',0,'Il punto di contatto è fermo: l’attrito statico non compie lavoro.'],
+ ['Una sfera piena e un anello, lasciati dalla stessa altezza, arrivano in fondo alla discesa con la stessa velocità.',0,'v = √(2gh/(1 + c)): la sfera (c = ⅖) è più veloce dell’anello (c = 1).'],
+ ['Una sfera pesante rotola giù più velocemente di una sfera leggera dello stesso raggio.',0,'Massa e raggio si semplificano: conta solo la forma, attraverso c.'],
+ ['Per l’energia potenziale di un’asta si usa la quota del suo centro di massa.',1,'U = m·g·h, con h quota del centro di massa: per un’asta omogenea è a metà.'],
+ ['La punta di una ciminiera che cade può avere un’accelerazione maggiore di g.',1,'Quando l’asta è abbastanza inclinata l’accelerazione della punta supera g: una pallina appoggiata lì resta indietro.']];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+}
+</script>
+</body>
+</html>

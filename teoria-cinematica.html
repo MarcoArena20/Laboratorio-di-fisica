@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinematica del punto materiale</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sulla cinematica del punto materiale: posizione, spostamento, velocità e accelerazione, moto rettilineo uniforme e uniformemente accelerato, caduta libera, vettori, moti nel piano e moto circolare uniforme. Ha animazioni interattive dei grafici del moto e della somma di vettori, errori comuni, una tabella riassuntiva e un quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Cinematica del punto materiale</h1>
+  <p>Teoria di Meccanica. Come si descrive il moto di un corpo, senza ancora chiedersi che cosa lo provoca: posizione, velocità, accelerazione, i grafici del moto e i moti nel piano.</p>
+  <div class="laws">
+    <a href="#velocita"><b>Velocità</b><span>v = Δx / Δt</span></a>
+    <a href="#accelerazione"><b>Accelerazione</b><span>a = Δv / Δt</span></a>
+    <a href="#mua"><b>Moto uniformemente accelerato</b><span>x = x₀ + v₀t + ½at²</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#intro">Punto materiale</a><a href="#velocita">Velocità</a><a href="#accelerazione">Accelerazione</a><a href="#mru">Moto uniforme</a><a href="#mua">Moto accelerato</a><a href="#caduta">Caduta libera</a><a href="#vettori">Vettori</a><a href="#piano">Moti nel piano</a><a href="#circolare">Moto circolare</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="intro">
+  <h2>Il punto materiale e il sistema di riferimento</h2>
+  <div class="cols">
+  <div class="txt">
+  <p>La <b>cinematica</b> è la parte della meccanica che descrive <b>come</b> si muovono i corpi: dove si trovano, quanto velocemente vanno, come cambia la loro velocità. Il <b>perché</b> si muovono così (le forze) è compito della dinamica, che viene dopo.</p>
+  <p>Per cominciare usiamo un modello semplice: il <b>punto materiale</b>, un corpo le cui dimensioni sono trascurabili rispetto alle distanze che percorre. Un’auto su un’autostrada di 100 km, la Terra attorno al Sole, una pallina lanciata in un cortile: in tutti questi casi possiamo pensare il corpo come un punto.</p>
+  <h3>Senza riferimento il moto non ha senso</h3>
+  <p>Un passeggero seduto in treno è fermo rispetto al vagone ma si muove rispetto ai binari. Per descrivere un moto bisogna prima scegliere un <b>sistema di riferimento</b>: un’origine, uno o più assi orientati e un orologio.</p>
+  <ul>
+    <li>Nel moto <b>rettilineo</b> basta un asse: la posizione è un numero x, con un segno.</li>
+    <li>Nel moto <b>nel piano</b> servono due assi: la posizione è un vettore di componenti (x ; y).</li>
+  </ul>
+  <h3>Posizione, spostamento, distanza percorsa</h3>
+  <p>La <b>legge oraria</b> x(t) dice dove si trova il corpo in ogni istante. Lo <b>spostamento</b> Δx = x₂ − x₁ è la differenza tra due posizioni e ha un segno; la <b>distanza percorsa</b> è la lunghezza della strada fatta ed è sempre positiva. Se vai a scuola e torni a casa hai percorso diversi chilometri, ma il tuo spostamento è zero.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 230" role="img" aria-label="Asse x orientato con origine, posizione iniziale e finale di un corpo e spostamento">
+      <path d="M20 120H340" stroke="var(--ink)" stroke-width="2.5"/><path d="M340 120l-12-6v12Z" fill="var(--ink)"/>
+      <g stroke="var(--ink)" stroke-width="2"><path d="M60 112v16M110 114v12M160 114v12M210 114v12M260 114v12M310 114v12"/></g>
+      <g font-family="Lexend,sans-serif" font-size="14" fill="var(--ink)" text-anchor="middle"><text x="60" y="148">0</text><text x="110" y="148">10</text><text x="160" y="148">20</text><text x="210" y="148">30</text><text x="260" y="148">40</text><text x="310" y="148">50 m</text><text x="346" y="108">x</text></g>
+      <circle cx="110" cy="120" r="9" fill="var(--fn)"/><circle cx="260" cy="120" r="9" fill="var(--acc)"/>
+      <g font-family="Lexend,sans-serif" font-size="15" font-weight="600" text-anchor="middle"><text x="110" y="98" fill="var(--fn)">x₁ (t₁)</text><text x="260" y="98" fill="var(--acc)">x₂ (t₂)</text></g>
+      <path d="M110 180H252" stroke="var(--ff)" stroke-width="4"/><path d="M262 180l-12-7v14Z" fill="var(--ff)"/>
+      <text x="185" y="206" text-anchor="middle" font-family="Lexend,sans-serif" font-size="15" font-weight="600" fill="var(--ff)">Δx = x₂ − x₁ = +30 m</text>
+      <text x="60" y="60" text-anchor="middle" font-family="Lexend,sans-serif" font-size="13" fill="var(--mute)">origine</text><path d="M60 66v40" stroke="var(--mute)" stroke-dasharray="4 4"/>
+    </svg>
+    <figcaption>Su un asse orientato la posizione è un numero con segno; lo spostamento è la differenza tra due posizioni.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="velocita">
+  <h2><small>Quanto in fretta cambia la posizione</small>La velocità</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>La velocità media è lo spostamento diviso per l’intervallo di tempo in cui avviene.</p><p class="eq">v = Δx / Δt</p></div>
+    <p>Si misura in <b>m/s</b>. Nella vita di tutti i giorni si usano i km/h: per passare da km/h a m/s si divide per 3,6 (perché 1 km/h = 1000 m / 3600 s). Così 36 km/h = 10 m/s e 108 km/h = 30 m/s.</p>
+    <p>La velocità ha un <b>segno</b>: è positiva se il corpo si muove nel verso dell’asse, negativa se va nel verso opposto. Il suo valore senza segno si chiama <b>modulo</b> (o, nel linguaggio comune, rapidità).</p>
+    <h3>Velocità istantanea</h3>
+    <p>Il tachimetro di un’auto non mostra la velocità media del viaggio ma quella di <b>ogni istante</b>. La velocità istantanea si ottiene calcolando Δx/Δt su intervalli di tempo sempre più piccoli. Sul grafico posizione-tempo è la <b>pendenza</b> della retta tangente alla curva in quel punto.</p>
+    <div class="box"><h4>Leggere il grafico x‑t</h4><ul>
+      <li>Tratto <b>orizzontale</b>: la posizione non cambia, il corpo è fermo.</li>
+      <li>Tratto <b>inclinato in salita</b>: velocità positiva; più è ripido, più è veloce.</li>
+      <li>Tratto <b>in discesa</b>: velocità negativa, il corpo torna indietro.</li>
+      <li>Tratto <b>curvo</b>: la pendenza cambia, quindi cambia la velocità.</li>
+    </ul></div>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: il moto e i suoi grafici</h3>
+    <p class="hint">Scegli velocità iniziale e accelerazione, poi premi Avvia. Guarda come nascono insieme i grafici posizione-tempo e velocità-tempo.</p>
+    <canvas id="c1" aria-label="Un punto si muove su una retta e disegna i grafici posizione-tempo e velocità-tempo"></canvas>
+    <div class="ctl">
+      <label>Velocità iniziale v₀ <output id="o1v"></output><input id="v1" type="range" min="-3" max="3" step="0.5" value="1"></label>
+      <label>Accelerazione a <output id="o1a"></output><input id="a1" type="range" min="-1" max="1" step="0.1" value="0"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go1">Avvia</button><button id="rs1">Reset</button></div>
+    <div class="read"><div>Tempo<b id="r1t"></b></div><div>Posizione x<b id="r1x"></b></div><div>Velocità v<b id="r1v"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="accelerazione">
+  <h2><small>Quanto in fretta cambia la velocità</small>L’accelerazione</h2>
+  <div class="txt">
+    <div class="law"><p>L’accelerazione media è la variazione di velocità divisa per l’intervallo di tempo.</p><p class="eq">a = Δv / Δt</p></div>
+    <p>Si misura in <b>m/s²</b>: un’accelerazione di 2 m/s² significa che la velocità aumenta di 2 m/s ogni secondo. Un’auto sportiva che passa da 0 a 100 km/h (27,8 m/s) in 4 s ha un’accelerazione media di circa 7 m/s².</p>
+    <p>Anche l’accelerazione ha un segno. Attenzione: <b>accelerazione negativa non vuol dire per forza “rallentare”</b>. Il corpo rallenta quando velocità e accelerazione hanno segni opposti; accelera quando hanno lo stesso segno. Un’auto che va in retromarcia (v &lt; 0) sempre più veloce ha a &lt; 0.</p>
+    <p>Sul grafico velocità-tempo l’accelerazione è la <b>pendenza</b>, e l’<b>area</b> tra il grafico e l’asse dei tempi è lo <b>spostamento</b>. Questa seconda proprietà è utilissima: permette di ricavare la legge oraria senza formule difficili.</p>
+  </div>
+</section>
+
+<section id="mru">
+  <h2><small>v costante</small>Il moto rettilineo uniforme</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Un corpo che percorre spazi uguali in tempi uguali, lungo una retta, si muove di moto rettilineo uniforme.</p><p class="eq">x(t) = x₀ + v·t</p></div>
+    <p>La velocità è costante e l’accelerazione è zero. Il grafico x‑t è una <b>retta</b>: l’intercetta è la posizione iniziale x₀, la pendenza è la velocità. Il grafico v‑t è una retta orizzontale.</p>
+    <h3>Due corpi che si incontrano</h3>
+    <p>Per sapere dove e quando si incontrano due corpi si scrive una legge oraria per ciascuno e si impone che le posizioni siano uguali: x<sub>A</sub>(t) = x<sub>B</sub>(t). Sul grafico x‑t è il punto in cui le due rette si intersecano.</p>
+    <p class="eqline">t* = (x₀B − x₀A) / (vA − vB)</p>
+    <p>Al denominatore compare la <b>velocità relativa</b>: se un’auto a 90 km/h insegue un camion a 80 km/h, si avvicina di soli 10 km/h.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 260" role="img" aria-label="Grafico posizione-tempo con due rette che si intersecano nel punto d'incontro">
+      <path d="M50 220H340M50 220V20" stroke="var(--ink)" stroke-width="2"/>
+      <path d="M50 200L320 60" stroke="var(--acc)" stroke-width="4"/><path d="M50 60L320 150" stroke="var(--fn)" stroke-width="4"/>
+      <circle cx="194" cy="108" r="7" fill="var(--ff)"/><path d="M194 108V220" stroke="var(--ff)" stroke-dasharray="5 4" stroke-width="2"/>
+      <g font-family="Lexend,sans-serif" font-size="14"><text x="330" y="238" text-anchor="end" fill="var(--ink)">t</text><text x="40" y="30" text-anchor="end" fill="var(--ink)">x</text><text x="300" y="54" fill="var(--acc)" font-weight="600">auto A</text><text x="300" y="170" fill="var(--fn)" font-weight="600">auto B</text><text x="194" y="242" text-anchor="middle" fill="var(--ff)" font-weight="600">t*</text><text x="206" y="98" fill="var(--ff)" font-weight="600">incontro</text></g>
+    </svg>
+    <figcaption>L’incontro di due corpi è l’intersezione delle loro leggi orarie.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="mua">
+  <h2><small>a costante</small>Il moto uniformemente accelerato</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Se l’accelerazione è costante, la velocità cambia in modo lineare e la posizione segue un arco di parabola.</p><p class="eq">v = v₀ + a·t &nbsp;&nbsp; x = x₀ + v₀·t + ½·a·t²</p></div>
+    <p>La prima legge viene direttamente dalla definizione di accelerazione. La seconda si ricava dall’<b>area</b> sotto il grafico v‑t, che è un trapezio di basi v₀ e v e altezza t.</p>
+    <p>Eliminando il tempo tra le due leggi si ottiene una terza relazione, utile quando il tempo non è noto (per esempio per lo spazio di frenata):</p>
+    <p class="eqline">v² = v₀² + 2·a·Δx</p>
+    <h3>Partenza da fermo</h3>
+    <p>Con v₀ = 0 e x₀ = 0 la legge diventa x = ½·a·t²: la distanza percorsa è proporzionale al <b>quadrato</b> del tempo. Dopo 2 s il corpo ha fatto 4 volte la strada fatta in 1 s, dopo 3 s 9 volte. Galileo lo verificò con le sfere che rotolavano su un piano inclinato.</p>
+    <h3>Frenata</h3>
+    <p>Un’auto che frena con decelerazione a si ferma in uno spazio v₀²/(2a): a velocità doppia lo spazio di frenata diventa <b>quadruplo</b>. A questo si aggiunge lo spazio percorso nel tempo di reazione, v₀·t<sub>r</sub>, durante il quale l’auto non rallenta affatto.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 260" role="img" aria-label="Grafico velocità-tempo di un moto uniformemente accelerato con l'area sotto la retta evidenziata">
+      <path d="M50 220H340M50 220V20" stroke="var(--ink)" stroke-width="2"/>
+      <path d="M50 170L300 60V220H50Z" fill="var(--acc)" opacity=".22"/><path d="M50 170L300 60" stroke="var(--acc)" stroke-width="4"/>
+      <path d="M50 170H300" stroke="var(--mute)" stroke-dasharray="5 4"/>
+      <g font-family="Lexend,sans-serif" font-size="14"><text x="330" y="238" text-anchor="end" fill="var(--ink)">t</text><text x="40" y="30" text-anchor="end" fill="var(--ink)">v</text><text x="40" y="175" text-anchor="end" fill="var(--ink)">v₀</text><text x="310" y="64" fill="var(--acc)" font-weight="600">v</text><text x="175" y="200" text-anchor="middle" fill="var(--ink)">area = v₀·t</text><text x="220" y="140" text-anchor="middle" fill="var(--ink)">½·a·t²</text></g>
+    </svg>
+    <figcaption>Lo spostamento è l’area sotto il grafico v‑t: il rettangolo v₀·t più il triangolo ½·a·t².</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="caduta">
+  <h2><small>a = −g</small>La caduta libera</h2>
+  <div class="txt">
+    <p>Se si trascura la resistenza dell’aria, <b>tutti i corpi cadono con la stessa accelerazione</b>, qualunque sia la loro massa: g = 9,81 m/s² sulla Terra, diretta verso il basso. Lo mostrò Galileo; sulla Luna l’astronauta David Scott lo verificò lasciando cadere insieme un martello e una piuma.</p>
+    <p>Con l’asse y verso l’alto, la caduta libera e il lancio verticale sono moti uniformemente accelerati con a = −g:</p>
+    <p class="eqline">v = v₀ − g·t &nbsp;&nbsp; y = h₀ + v₀·t − ½·g·t²</p>
+    <p>Una pallina lanciata verso l’alto sale rallentando, si ferma per un istante nel punto più alto e ridiscende. <b>Nel punto più alto la velocità è zero, ma l’accelerazione no</b>: vale sempre g, verso il basso. Lasciata cadere da ferma da un’altezza h, tocca terra dopo un tempo t = √(2h/g).</p>
+  </div>
+</section>
+
+<section id="vettori">
+  <h2><small>Grandezze con una direzione</small>I vettori</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Nel piano non basta un numero per dire dove si trova un corpo o come si muove: servono anche una <b>direzione</b> e un <b>verso</b>. Grandezze come lo spostamento, la velocità e l’accelerazione sono <b>vettori</b>; il tempo, la massa e la distanza percorsa sono <b>scalari</b>.</p>
+    <h3>Somma di vettori</h3>
+    <p>Due vettori si sommano con la <b>regola del parallelogramma</b>: si mettono con la coda nello stesso punto e la somma è la diagonale. In modo equivalente si usa il metodo <b>punta-coda</b>: si mette la coda del secondo sulla punta del primo. Il modulo della somma non è la somma dei moduli: 3 + 4 può fare 5, o 1, o 7, a seconda dell’angolo.</p>
+    <h3>Componenti</h3>
+    <p>Un vettore di modulo v che forma l’angolo θ con l’asse x si scompone in due componenti cartesiane, e dalle componenti si torna al vettore con il teorema di Pitagora:</p>
+    <p class="eqline">vₓ = v·cos θ &nbsp;&nbsp; v<sub>y</sub> = v·sin θ &nbsp;&nbsp; v = √(vₓ² + v<sub>y</sub>²)</p>
+    <p>Sommare vettori è facile per componenti: si sommano le componenti x tra loro e le componenti y tra loro.</p>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: sommare due velocità</h3>
+    <p class="hint">Una barca va a velocità v₁ rispetto all’acqua, l’acqua scorre a velocità v₂. Cambia moduli e angolo e guarda la somma.</p>
+    <canvas id="c2" aria-label="Due vettori, il parallelogramma e la loro somma"></canvas>
+    <div class="ctl">
+      <label>Modulo di v₁ <output id="o2a"></output><input id="a2" type="range" min="0" max="5" step="0.5" value="3"></label>
+      <label>Modulo di v₂ <output id="o2b"></output><input id="b2" type="range" min="0" max="5" step="0.5" value="4"></label>
+      <label>Angolo tra i due vettori <output id="o2g"></output><input id="g2" type="range" min="0" max="180" step="5" value="90"></label>
+    </div>
+    <div class="read"><div>Modulo della somma<b id="r2s"></b></div><div>Somma dei moduli<b id="r2m"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="piano">
+  <h2><small>Due moti in uno</small>I moti nel piano</h2>
+  <div class="txt">
+    <p>Il principio che rende semplici i moti nel piano è l’<b>indipendenza dei moti</b>: il moto lungo x e il moto lungo y avvengono contemporaneamente, ma ognuno per conto suo. Una pallina lanciata in orizzontale da un tavolo tocca terra nello stesso istante di una lasciata cadere dalla stessa altezza.</p>
+    <ul>
+      <li><b>Lancio orizzontale</b>: lungo x moto uniforme, x = v₀·t; lungo y caduta libera, y = h − ½·g·t². La traiettoria è un arco di parabola e la gittata è v₀·√(2h/g).</li>
+      <li><b>Lancio obliquo</b>: la velocità iniziale si scompone in v₀ cos θ (orizzontale, costante) e v₀ sin θ (verticale, che cambia come nel lancio verticale). Senza aria la gittata è massima a 45°.</li>
+      <li><b>Moti relativi</b>: la velocità di una barca rispetto alla riva è la somma vettoriale della sua velocità rispetto all’acqua e della velocità della corrente. Il tempo per attraversare un fiume dipende solo dalla componente perpendicolare alle rive.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="circolare">
+  <h2><small>Velocità costante in modulo, non in direzione</small>Il moto circolare uniforme</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Un punto che percorre una circonferenza con rapidità costante ha un’accelerazione diretta verso il centro.</p><p class="eq">a<sub>c</sub> = v² / r = ω²·r</p></div>
+    <p>Il <b>periodo</b> T è il tempo di un giro, la <b>frequenza</b> f = 1/T il numero di giri al secondo (in hertz). In un giro il punto percorre 2πr e il raggio spazza 2π radianti, quindi:</p>
+    <p class="eqline">v = 2πr / T &nbsp;&nbsp; ω = 2π / T &nbsp;&nbsp; v = ω·r</p>
+    <p>La velocità è sempre <b>tangente</b> alla circonferenza. Il suo modulo non cambia, ma la direzione sì: e un vettore che cambia significa un’accelerazione. Confrontando due velocità vicine si vede che la loro differenza Δv punta verso il <b>centro</b>: è l’accelerazione <b>centripeta</b>.</p>
+    <p>La proiezione del punto su un diametro (la sua ombra) va avanti e indietro: è un <b>moto armonico</b>, lo stesso di una massa attaccata a una molla.</p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: da dove viene a<sub>c</sub>?</h3>
+    <p class="hint">Due posizioni vicine sulla circonferenza e le loro velocità. Riduci l’angolo: dove punta Δv?</p>
+    <canvas id="c3" aria-label="Due vettori velocità su una circonferenza e la loro differenza che punta verso il centro"></canvas>
+    <div class="ctl"><label>Angolo tra le due posizioni Δθ <output id="o3d"></output><input id="d3" type="range" min="5" max="120" step="5" value="60"></label></div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Accelerazione negativa vuol dire che il corpo rallenta.</p><p class="si">Rallenta se a e v hanno <b>segni opposti</b>. Un corpo che va all’indietro sempre più veloce ha a &lt; 0 e accelera.</p></div>
+    <div><p class="no">Se la velocità è zero, anche l’accelerazione è zero.</p><p class="si">Nel punto più alto di un lancio verticale v = 0 ma a = g: la velocità sta cambiando segno.</p></div>
+    <div><p class="no">Il grafico x‑t è il disegno della strada percorsa.</p><p class="si">È un grafico della posizione <b>nel tempo</b>: un corpo che va avanti e indietro su una retta dà una curva che sale e scende.</p></div>
+    <div><p class="no">Un corpo lanciato in orizzontale cade più lentamente di uno lasciato cadere.</p><p class="si">I moti sono indipendenti: in verticale fanno la stessa caduta e arrivano a terra insieme.</p></div>
+    <div><p class="no">Nel moto circolare uniforme non c’è accelerazione perché la velocità è costante.</p><p class="si">È costante il <b>modulo</b>; la direzione cambia sempre, quindi c’è l’accelerazione centripeta.</p></div>
+    <div><p class="no">I corpi pesanti cadono più in fretta.</p><p class="si">Senza aria tutti i corpi cadono con la stessa accelerazione g. È l’aria che frena di più la piuma.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo: i moti a confronto</h2>
+  <p class="lead">Ogni moto si riconosce dall’accelerazione. Dopo la cinematica viene la <a href="teoria-dinamica.html" target="_top">dinamica</a>, che spiega quale forza produce ciascuna accelerazione.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Moto</th><th>Accelerazione</th><th>Leggi</th><th>Grafico x‑t</th></tr></thead>
+    <tbody>
+      <tr><td>Rettilineo uniforme</td><td>a = 0</td><td>x = x₀ + v·t</td><td>retta</td></tr>
+      <tr><td>Uniformemente accelerato</td><td>a costante</td><td>v = v₀ + a·t, x = x₀ + v₀·t + ½·a·t²</td><td>parabola</td></tr>
+      <tr><td>Caduta libera</td><td>a = −g</td><td>y = h₀ + v₀·t − ½·g·t²</td><td>parabola</td></tr>
+      <tr><td>Lancio nel piano</td><td>aₓ = 0, a<sub>y</sub> = −g</td><td>x = v₀ₓ·t, y = h₀ + v₀<sub>y</sub>·t − ½·g·t²</td><td>traiettoria parabolica</td></tr>
+      <tr><td>Circolare uniforme</td><td>a<sub>c</sub> = v²/r verso il centro</td><td>v = ω·r, ω = 2π/T</td><td>proiezione armonica</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const LAB=[['Moto rettilineo uniforme','mru.html','incontro di due auto'],['Moto uniformemente accelerato','mua.html','fotocellule, x ∝ t²'],['Caduta libera','caduta-libera.html','misurare g'],['Leggere i grafici del moto','grafici-moto.html','sfide x‑t e v‑t'],['Frenata','frenata.html','spazio di arresto'],['Attraversare il fiume','fiume.html','moti relativi'],['Lancio orizzontale','lancio-orizzontale.html','indipendenza dei moti'],['Moto circolare uniforme','moto-circolare.html','a = v²/r']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+
+/* ---- 1: moto e grafici ---- */
+{const c=$('c1'),TM=8;let S={t:0,x:0,v:0,h:[]};const V=()=>+$('v1').value,A=()=>+$('a1').value;
+ const reset=()=>{S={t:0,x:0,v:V(),h:[[0,0,V()]]}};reset();
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const XM=12,tx=v=>20+(v+XM)/(2*XM)*(w-40),ty=36;
+  x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(20,ty);x.lineTo(w-20,ty);x.stroke();
+  x.fillStyle=C.mute;x.font='12px Lexend,sans-serif';x.textAlign='center';for(let v=-10;v<=10;v+=5){x.fillRect(tx(v)-1,ty-5,2,10);x.fillText(v+(v?'':' m'),tx(v),ty+20)}
+  x.fillStyle=C.acc;x.beginPath();x.arc(tx(S.x),ty,9,0,7);x.fill();
+  if(Math.abs(S.v)>.01)arrow(x,tx(S.x),ty-16,tx(S.x)+S.v*14,ty-16,C.fn,3);
+  const gw=(w-70)/2,g=(ox,key,ym,lab,cc)=>{const gy=ty+44,gh=h-gy-24,Y=v=>gy+gh/2-v/ym*gh/2,X=t=>ox+t/TM*gw;
+   x.strokeStyle=C.rule;x.lineWidth=1;x.strokeRect(ox,gy,gw,gh);x.strokeStyle=C.mute;x.beginPath();x.moveTo(ox,Y(0));x.lineTo(ox+gw,Y(0));x.stroke();
+   x.fillStyle=C.ink;x.font='13px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,ox+4,gy+14);
+   x.strokeStyle=cc;x.lineWidth=3;x.beginPath();S.h.forEach((p,i)=>{const yy=Math.max(gy,Math.min(gy+gh,Y(p[key])));i?x.lineTo(X(p[0]),yy):x.moveTo(X(p[0]),yy)});x.stroke()};
+  g(30,1,XM,'x (m) in funzione di t',C.acc);g(40+gw,2,4,'v (m/s) in funzione di t',C.fn);
+  $('r1t').textContent=f(S.t,1)+' s';$('r1x').textContent=f(S.x,1)+' m';$('r1v').textContent=f(S.v,1)+' m/s'});
+ const L=loop(dt=>{S.t+=dt;S.v+=A()*dt;S.x+=S.v*dt;S.h.push([S.t,S.x,S.v]);if(S.t>=TM||Math.abs(S.x)>12){draw();$('go1').textContent='Avvia';return false}draw()});
+ const lbl=()=>{$('o1v').textContent=f(V(),1)+' m/s';$('o1a').textContent=f(A(),1)+' m/s²';if(!L.on){reset();draw()}};
+ $('go1').onclick=()=>{if(L.on){L.stop();$('go1').textContent='Avvia';return}if(S.t>=TM||Math.abs(S.x)>12)reset();$('go1').textContent='Pausa';L.start()};
+ $('rs1').onclick=()=>{L.stop();$('go1').textContent='Avvia';reset();draw()};
+ $('v1').oninput=lbl;$('a1').oninput=lbl;lbl()}
+
+/* ---- 2: somma di vettori ---- */
+{const c=$('c2');const A=()=>+$('a2').value,B=()=>+$('b2').value,G=()=>+$('g2').value*Math.PI/180;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const k=Math.min(w,h*1.4)/12,ox=w*.3,oy=h*.72;
+  const ax=A()*k,ay=0,bx=B()*k*Math.cos(G()),by=-B()*k*Math.sin(G());
+  x.setLineDash([5,4]);x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.moveTo(ox+ax,oy+ay);x.lineTo(ox+ax+bx,oy+ay+by);x.lineTo(ox+bx,oy+by);x.stroke();x.setLineDash([]);
+  arrow(x,ox,oy,ox+ax,oy+ay,C.acc,4,'v₁');arrow(x,ox,oy,ox+bx,oy+by,C.fn,4,'v₂');arrow(x,ox,oy,ox+ax+bx,oy+ay+by,C.ff,5,'v₁ + v₂');
+  const s=Math.hypot(A()+B()*Math.cos(G()),B()*Math.sin(G()));$('r2s').textContent=f(s,2)+' m/s';$('r2m').textContent=f(A()+B(),2)+' m/s'});
+ const lbl=()=>{$('o2a').textContent=f(A(),1)+' m/s';$('o2b').textContent=f(B(),1)+' m/s';$('o2g').textContent=$('g2').value+'°';draw()};
+ for(const i of['a2','b2','g2'])$(i).oninput=lbl;lbl()}
+
+/* ---- 3: accelerazione centripeta ---- */
+{const c=$('c3');const D=()=>+$('d3').value*Math.PI/180;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const R=Math.min(w*.28,h*.36),cx=w*.32,cy=h/2,d=D(),a1=Math.PI/2+d/2,a2=Math.PI/2-d/2,L=R*.8;
+  x.strokeStyle=C.mute;x.setLineDash([5,5]);x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.setLineDash([]);
+  x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,4,0,7);x.fill();
+  const P=a=>[cx+R*Math.cos(a),cy-R*Math.sin(a)],Vv=a=>[Math.sin(a)*L,Math.cos(a)*L];
+  const [p1x,p1y]=P(a1),[p2x,p2y]=P(a2),v1=Vv(a1),v2=Vv(a2);
+  for(const [px,py] of [[p1x,p1y],[p2x,p2y]]){x.fillStyle=C.acc;x.beginPath();x.arc(px,py,7,0,7);x.fill()}
+  arrow(x,p1x,p1y,p1x+v1[0],p1y+v1[1],C.fn,3,'v₁');arrow(x,p2x,p2y,p2x+v2[0],p2y+v2[1],C.fn,3,'v₂');
+  const bx=w*.78,by=h*.3;x.fillStyle=C.ink;x.font='14px Lexend,sans-serif';x.textAlign='center';x.fillText('stessa origine',bx,22);
+  arrow(x,bx,by,bx+v1[0],by+v1[1],C.fn,3,'v₁');arrow(x,bx,by,bx+v2[0],by+v2[1],C.fn,3,'v₂');arrow(x,bx+v1[0],by+v1[1],bx+v2[0],by+v2[1],C.fp,4,'Δv');
+  const mx=(p1x+p2x)/2,my=(p1y+p2y)/2;arrow(x,mx,my+6,mx+(cx-mx)*.45,my+6+(cy-my)*.45,C.fp,3,'');
+  x.fillStyle=C.fp;x.font='600 14px Lexend,sans-serif';x.textAlign='left';x.fillText('Δv punta verso il centro',12,h-12)});
+ $('d3').oninput=()=>{$('o3d').textContent=$('d3').value+'°';draw()};$('o3d').textContent=$('d3').value+'°';draw()}
+
+/* ---- vero o falso ---- */
+const Q=[
+ ['Lo spostamento e la distanza percorsa sono sempre uguali.',0,'Sono uguali solo se il corpo non torna mai indietro. Andata e ritorno: distanza positiva, spostamento zero.'],
+ ['Nel grafico posizione-tempo la pendenza è la velocità.',1,'La pendenza Δx/Δt è proprio la definizione di velocità.'],
+ ['Un tratto orizzontale nel grafico velocità-tempo vuol dire che il corpo è fermo.',0,'Vuol dire velocità costante. Il corpo è fermo se il grafico v‑t sta sull’asse dei tempi.'],
+ ['Partendo da fermo con accelerazione costante, in un tempo doppio si percorre una distanza doppia.',0,'x = ½at²: in un tempo doppio la distanza diventa quadrupla.'],
+ ['Nel punto più alto di un lancio verticale l’accelerazione è zero.',0,'L’accelerazione vale sempre g verso il basso; è la velocità a essere zero.'],
+ ['Senza aria, un sasso e una piuma lasciati cadere insieme arrivano a terra insieme.',1,'Tutti i corpi cadono con la stessa accelerazione g.'],
+ ['Due velocità di 3 m/s e 4 m/s perpendicolari danno una velocità risultante di 5 m/s.',1,'Per il teorema di Pitagora √(3² + 4²) = 5.'],
+ ['Il tempo per attraversare un fiume aumenta se la corrente è più forte.',0,'Il tempo dipende solo dalla componente della velocità perpendicolare alle rive; la corrente sposta la barca a valle.'],
+ ['Nel moto circolare uniforme l’accelerazione è diretta verso il centro.',1,'È l’accelerazione centripeta, di modulo v²/r.'],
+ ['Raddoppiando la velocità, lo spazio di frenata raddoppia.',0,'È proporzionale a v²: raddoppiando la velocità diventa quadruplo.']];
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+}
+</script>
+
+</body>
+</html>

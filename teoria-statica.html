@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statica: l’equilibrio</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sulla statica: forze come vettori, legge di Hooke, equilibrio del punto materiale, piano inclinato e attrito statico, momento di una forza, equilibrio del corpo rigido, leve e baricentro. Ha animazioni interattive su tre forze in equilibrio, sul momento di una chiave inglese e sul ribaltamento, errori comuni, una tabella riassuntiva e un quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Statica: l’equilibrio</h1>
+  <p>Teoria di Meccanica. Quando un corpo resta fermo? Le forze come vettori, l’equilibrio del punto materiale, il momento di una forza, l’equilibrio del corpo rigido, le leve e il baricentro.</p>
+  <div class="laws">
+    <a href="#punto"><b>Equilibrio del punto materiale</b><span>ΣF = 0</span></a>
+    <a href="#momento"><b>Momento di una forza</b><span>M = F · b</span></a>
+    <a href="#rigido"><b>Equilibrio del corpo rigido</b><span>ΣF = 0 e ΣM = 0</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#forze">Le forze</a><a href="#tipi">Tipi di forze</a><a href="#punto">Equilibrio del punto</a><a href="#piano">Piano inclinato</a><a href="#momento">Momento</a><a href="#rigido">Corpo rigido</a><a href="#leve">Leve</a><a href="#baricentro">Baricentro</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="forze">
+  <h2>Le forze sono vettori</h2>
+  <div class="cols">
+  <div class="txt">
+  <p>Una <b>forza</b> è un’azione che può deformare un corpo o cambiarne il moto. Si misura in <b>newton</b> (N): circa il peso di un oggetto di 100 g, come una mela piccola.</p>
+  <p>Una forza non è descritta solo da un numero. Spingere un carrello in avanti o di lato non è la stessa cosa: conta la <b>direzione</b>, il <b>verso</b> e anche il <b>punto di applicazione</b>. Le forze sono <b>vettori</b>, e si sommano con le regole dei vettori: la regola del parallelogramma, il metodo punta-coda o, più comodamente, per componenti.</p>
+  <h3>Misurare una forza: il dinamometro</h3>
+  <p>Una molla si allunga in modo proporzionale alla forza che la tira: è la <b>legge di Hooke</b>. Il dinamometro è una molla con una scala: dall’allungamento si legge la forza.</p>
+  <p class="eqline">F = k · Δx</p>
+  <p>La costante elastica k si misura in N/m e dice quanto è dura la molla. Due molle uguali <b>in serie</b> si comportano come una molla di costante k/2 (più morbida); <b>in parallelo</b> come una molla di costante 2k (più dura).</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 260" role="img" aria-label="Due forze applicate in un punto e la loro risultante con la regola del parallelogramma">
+      <circle cx="80" cy="200" r="7" fill="var(--ink)"/>
+      <path d="M80 200L250 200L310 90L140 90Z" fill="var(--ff)" opacity=".08"/>
+      <path d="M250 200L310 90M140 90L310 90" stroke="var(--mute)" stroke-dasharray="6 5" stroke-width="2"/>
+      <path d="M80 200H236" stroke="var(--fp)" stroke-width="5"/><path d="M250 200l-14-7v14Z" fill="var(--fp)"/>
+      <path d="M80 200L134 101" stroke="var(--fn)" stroke-width="5"/><path d="M140 90l-1 16-12-7Z" fill="var(--fn)"/>
+      <path d="M80 200L298 97" stroke="var(--ff)" stroke-width="5"/><path d="M310 90l-9 13-5-12Z" fill="var(--ff)"/>
+      <g font-family="Lexend,sans-serif" font-size="16" font-weight="600"><text x="200" y="224" fill="var(--fp)">F₁</text><text x="92" y="118" fill="var(--fn)">F₂</text><text x="230" y="126" fill="var(--ff)">F₁ + F₂</text></g>
+    </svg>
+    <figcaption>La risultante di due forze è la diagonale del parallelogramma costruito su di esse.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="tipi">
+  <h2><small>Chi spinge e chi tira</small>Le forze più comuni</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Forza</th><th>Direzione</th><th>Quanto vale</th></tr></thead>
+    <tbody>
+      <tr><td>Peso P</td><td>verticale, verso il basso</td><td>P = m·g, con g = 9,81 N/kg</td></tr>
+      <tr><td>Reazione normale N</td><td>perpendicolare alla superficie d’appoggio</td><td>quanto serve per non far sprofondare il corpo</td></tr>
+      <tr><td>Tensione T</td><td>lungo il filo, verso il filo</td><td>uguale in tutto un filo ideale</td></tr>
+      <tr><td>Forza elastica</td><td>opposta alla deformazione</td><td>F = k·Δx</td></tr>
+      <tr><td>Attrito statico</td><td>parallelo alla superficie, contro il moto che inizierebbe</td><td>quanto serve, fino a μₛ·N</td></tr>
+      <tr><td>Attrito dinamico</td><td>parallelo alla superficie, contro il moto</td><td>F = μ<sub>d</sub>·N</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lead" style="margin-top:14px">Le reazioni vincolari (normale, tensione, attrito statico) non hanno un valore fisso: si adattano a quello che serve per mantenere l’equilibrio, entro un limite. Un filo si spezza, un appoggio non può tirare, l’attrito statico non supera μₛ·N.</p>
+</section>
+
+<section id="punto">
+  <h2><small>Il primo principio</small>L’equilibrio del punto materiale</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Un punto materiale fermo resta fermo se la somma vettoriale delle forze che agiscono su di esso è zero.</p><p class="eq">Σ<span class="v">F</span> = 0</p></div>
+    <p>È un’equazione tra vettori: nel piano equivale a due equazioni tra numeri, una per ogni asse.</p>
+    <p class="eqline">ΣFₓ = 0 &nbsp;&nbsp; ΣF<sub>y</sub> = 0</p>
+    <h3>Come si risolve un problema di statica</h3>
+    <ol class="steps">
+      <li>Isola il corpo (o il nodo) e disegna <b>tutte</b> le forze che agiscono su di esso.</li>
+      <li>Scegli due assi comodi: spesso orizzontale e verticale, sul piano inclinato parallelo e perpendicolare al piano.</li>
+      <li>Scomponi ogni forza lungo gli assi con seno e coseno.</li>
+      <li>Scrivi ΣFₓ = 0 e ΣF<sub>y</sub> = 0 e risolvi il sistema.</li>
+    </ol>
+    <h3>Un esempio: il corpo appeso a due funi</h3>
+    <p>Un quadro di peso P è appeso a due funi inclinate di α rispetto all’orizzontale. Le componenti orizzontali delle tensioni si bilanciano, quelle verticali reggono il peso: 2·T·sin α = P, quindi <span class="eqline">T = P / (2 sin α)</span> Se le funi sono quasi orizzontali, sin α è piccolissimo e la tensione enorme: per questo un filo teso orizzontale con un peso nel mezzo si spezza.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: tre forze in equilibrio</h3>
+    <p class="hint">F₁ e F₂ sono fissate. Regola F₃ finché la risultante (in viola) sparisce e il poligono punta-coda si chiude.</p>
+    <canvas id="c1" aria-label="Tre forze applicate in un punto, la risultante e il poligono punta-coda"></canvas>
+    <div class="ctl">
+      <label>Intensità di F₃ <output id="o1m"></output><input id="m1" type="range" min="0" max="8" step="0.1" value="3"></label>
+      <label>Direzione di F₃ <output id="o1a"></output><input id="a1" type="range" min="0" max="355" step="5" value="200"></label>
+    </div>
+    <div class="read"><div>Risultante |R|<b id="r1r"></b></div><div>Stato<b id="r1s"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="piano">
+  <h2><small>Assi inclinati</small>Il blocco fermo sul piano inclinato</h2>
+  <div class="txt">
+    <p>Su un blocco fermo su un piano inclinato di θ agiscono il peso, la reazione normale e l’attrito statico. Conviene usare un asse parallelo al piano e uno perpendicolare: il peso si scompone in <b>P∥ = mg sin θ</b>, che tende a farlo scivolare, e <b>P⊥ = mg cos θ</b>, bilanciata dalla normale.</p>
+    <p>L’attrito statico bilancia P∥ finché non supera il suo valore massimo μₛ·N = μₛ·mg cos θ. Il blocco resta fermo se</p>
+    <p class="eqline">mg sin θ ≤ μₛ mg cos θ &nbsp;⇒&nbsp; tan θ ≤ μₛ</p>
+    <p>La massa si semplifica: l’<b>angolo limite</b> non dipende da quanto pesa il blocco, solo dai materiali. Misurando l’angolo a cui un oggetto comincia a scivolare si misura il suo coefficiente di attrito statico.</p>
+  </div>
+</section>
+
+<section id="momento">
+  <h2><small>L’effetto di rotazione</small>Il momento di una forza</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>L’effetto rotatorio di una forza rispetto a un punto (il polo) è il prodotto della forza per il suo braccio.</p><p class="eq">M = F · b</p></div>
+    <p>Il <b>braccio</b> b è la distanza tra il polo e la <b>retta d’azione</b> della forza, non la distanza dal punto di applicazione. Se la forza forma l’angolo φ con il segmento r che la collega al polo, b = r·sin φ.</p>
+    <ul>
+      <li>Il momento si misura in <b>N·m</b>.</li>
+      <li>È massimo quando la forza è perpendicolare a r e nullo quando la retta d’azione passa per il polo.</li>
+      <li>Si sceglie un verso positivo, di solito antiorario: i momenti orari sono negativi.</li>
+    </ul>
+    <h3>La coppia di forze</h3>
+    <p>Due forze uguali e opposte con rette d’azione diverse (le mani su un volante, un cacciavite) formano una <b>coppia</b>: la risultante è zero ma il momento no, e il corpo ruota. Il momento di una coppia è F·d, dove d è la distanza tra le rette d’azione.</p>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: la chiave inglese</h3>
+    <p class="hint">Cambia il punto in cui spingi e l’angolo. Il braccio è il segmento viola, perpendicolare alla retta d’azione.</p>
+    <canvas id="c2" aria-label="Chiave inglese con una forza, la sua retta d'azione e il braccio"></canvas>
+    <div class="ctl">
+      <label>Distanza dal bullone r <output id="o2r"></output><input id="r2" type="range" min="0.05" max="0.3" step="0.01" value="0.25"></label>
+      <label>Angolo φ tra forza e chiave <output id="o2p"></output><input id="p2" type="range" min="0" max="180" step="5" value="90"></label>
+      <label>Forza F <output id="o2F"></output><input id="F2" type="range" min="10" max="200" step="10" value="100"></label>
+    </div>
+    <div class="read"><div>Braccio b<b id="r2b"></b></div><div>Momento M<b id="r2m"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="rigido">
+  <h2><small>Non trasla e non ruota</small>L’equilibrio del corpo rigido</h2>
+  <div class="txt">
+    <div class="law"><p>Un corpo rigido fermo resta in equilibrio se sono nulle sia la risultante delle forze sia la somma dei momenti rispetto a un polo qualsiasi.</p><p class="eq">Σ<span class="v">F</span> = 0 &nbsp; e &nbsp; ΣM = 0</p></div>
+    <p>La prima condizione impedisce al corpo di spostarsi, la seconda di ruotare. Servono <b>tutte e due</b>: una coppia ha risultante nulla ma fa ruotare.</p>
+    <div class="box"><h4>Il trucco del polo</h4><p>Il polo si può scegliere dove si vuole: se la somma dei momenti è zero rispetto a un punto, lo è rispetto a tutti. Conviene metterlo dove agisce una forza sconosciuta (una cerniera, un appoggio): il suo braccio è zero e sparisce dall’equazione.</p></div>
+    <h3>Esempi dal laboratorio</h3>
+    <ul>
+      <li><b>Trave su due appoggi</b>: con il polo in A si trova subito la reazione in B; poi dalla somma delle forze si trova quella in A. Un appoggio può solo spingere: se il calcolo dà una reazione negativa, la trave si ribalta.</li>
+      <li><b>Scala appoggiata al muro</b>: con il polo nel piede della scala, la spinta del muro bilancia il momento dei pesi; quella spinta deve essere equilibrata dall’attrito del pavimento. Più la scala è inclinata, più attrito serve.</li>
+      <li><b>Gru con tirante</b>: con il polo nella cerniera si trova la tensione del cavo, T = (momento dei pesi)/b. Un tirante quasi parallelo al braccio ha un braccio piccolo e deve sopportare una tensione enorme.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="leve">
+  <h2><small>Guadagnare in forza</small>Le leve</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Una <b>leva</b> è un’asta rigida che ruota attorno a un fulcro. Su di essa agiscono la <b>resistenza</b> R (il carico) e la <b>forza motrice</b> F. L’equilibrio dei momenti rispetto al fulcro dà</p>
+    <p class="eqline">F · b<sub>F</sub> = R · b<sub>R</sub></p>
+    <p>Il <b>guadagno</b> G = b<sub>F</sub>/b<sub>R</sub> dice quante volte la forza necessaria è più piccola del carico: la leva è <b>vantaggiosa</b> se G &gt; 1, <b>svantaggiosa</b> se G &lt; 1, <b>indifferente</b> se G = 1.</p>
+    <ul>
+      <li><b>1° genere</b>, fulcro tra le due forze: altalena, forbici, pinze. Può essere di ogni tipo.</li>
+      <li><b>2° genere</b>, resistenza in mezzo: carriola, schiaccianoci, apribottiglie. Sempre vantaggiosa.</li>
+      <li><b>3° genere</b>, forza in mezzo: pinzetta, canna da pesca, il nostro avambraccio. Sempre svantaggiosa, ma permette movimenti ampi e veloci.</li>
+    </ul>
+    <p>Non si ottiene niente gratis: la mano si sposta G volte più del carico, e il lavoro fatto dalla mano è uguale a quello fatto sul carico.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 300" role="img" aria-label="I tre generi di leva: posizione del fulcro, della resistenza e della forza">
+      <g font-family="Lexend,sans-serif" font-size="14" font-weight="600">
+      <g transform="translate(0 20)"><path d="M40 60H320" stroke="var(--wood)" stroke-width="10" stroke-linecap="round"/><path d="M150 66l-16 28h32Z" fill="var(--ground)"/><path d="M60 30v26" stroke="var(--fp)" stroke-width="4"/><path d="M60 64l-6-12h12Z" fill="var(--fp)"/><path d="M300 30v26" stroke="var(--fn)" stroke-width="4"/><path d="M300 64l-6-12h12Z" fill="var(--fn)"/><text x="40" y="22" fill="var(--fp)">R</text><text x="306" y="22" fill="var(--fn)">F</text><text x="200" y="96" fill="var(--ink)">1° genere</text></g>
+      <g transform="translate(0 110)"><path d="M40 60H320" stroke="var(--wood)" stroke-width="10" stroke-linecap="round"/><path d="M50 66l-16 28h32Z" fill="var(--ground)"/><path d="M150 30v26" stroke="var(--fp)" stroke-width="4"/><path d="M150 64l-6-12h12Z" fill="var(--fp)"/><path d="M300 56V30" stroke="var(--fn)" stroke-width="4"/><path d="M300 22l-6 12h12Z" fill="var(--fn)"/><text x="130" y="22" fill="var(--fp)">R</text><text x="312" y="34" fill="var(--fn)">F</text><text x="200" y="96" fill="var(--ink)">2° genere</text></g>
+      <g transform="translate(0 200)"><path d="M40 60H320" stroke="var(--wood)" stroke-width="10" stroke-linecap="round"/><path d="M50 66l-16 28h32Z" fill="var(--ground)"/><path d="M300 30v26" stroke="var(--fp)" stroke-width="4"/><path d="M300 64l-6-12h12Z" fill="var(--fp)"/><path d="M140 56V30" stroke="var(--fn)" stroke-width="4"/><path d="M140 22l-6 12h12Z" fill="var(--fn)"/><text x="306" y="22" fill="var(--fp)">R</text><text x="152" y="34" fill="var(--fn)">F</text><text x="200" y="96" fill="var(--ink)">3° genere</text></g>
+      </g>
+    </svg>
+    <figcaption>Il genere dipende da che cosa sta in mezzo: il fulcro, la resistenza o la forza.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="baricentro">
+  <h2><small>Dove agisce il peso</small>Il baricentro e la stabilità</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Il peso di un corpo esteso è la somma dei pesi di tutte le sue parti, ma per l’equilibrio si può pensare applicato in un solo punto: il <b>baricentro</b> G. Per un corpo omogeneo e simmetrico è il centro di simmetria; in generale è la media delle posizioni pesata con le masse.</p>
+    <h3>Corpi appesi</h3>
+    <p>Un corpo appeso a un punto è in equilibrio quando G si trova sulla <b>verticale</b> del punto di sospensione. Appendendo una sagoma da due punti diversi e tracciando le due verticali con un filo a piombo, il baricentro è il loro punto d’incontro. L’equilibrio è <b>stabile</b> se G è sotto il punto di sospensione, <b>instabile</b> se è sopra.</p>
+    <h3>Corpi appoggiati</h3>
+    <p>Un corpo appoggiato è in equilibrio se la <b>verticale che passa per G cade dentro la base d’appoggio</b>. Se cade fuori, il peso ha un momento rispetto allo spigolo che nessuna reazione può bilanciare, e il corpo si ribalta. Un blocco di base b e altezza h su un piano inclinato si ribalta quando tan θ = b/h: i corpi alti e stretti si ribaltano facilmente, quelli bassi e larghi sono stabili.</p>
+    <p>Una torre di mattoni sporgenti sta in piedi se, a ogni livello, il baricentro di tutti i mattoni sopra cade sul mattone sotto. Con le sporgenze ½, ¼, ⅙… dall’alto la cima può sporgere più di un mattone intero.</p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: quando si ribalta?</h3>
+    <p class="hint">Inclina il piano. Finché la verticale da G (rossa) cade dentro la base (verde) il blocco sta in piedi.</p>
+    <canvas id="c3" aria-label="Blocco su un piano inclinato con baricentro e verticale"></canvas>
+    <div class="ctl">
+      <label>Inclinazione del piano θ <output id="o3t"></output><input id="t3" type="range" min="0" max="50" step="1" value="15"></label>
+      <label>Rapporto base / altezza <output id="o3r"></output><input id="r3" type="range" min="0.2" max="1.2" step="0.05" value="0.4"></label>
+    </div>
+    <div class="read"><div>tan θ<b id="r3t"></b></div><div>Stato<b id="r3s"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Se un corpo è fermo, su di esso non agiscono forze.</p><p class="si">Agiscono forze che si <b>bilanciano</b>: il libro sul tavolo ha il peso e la reazione del tavolo.</p></div>
+    <div><p class="no">Due funi che reggono un peso hanno ognuna una tensione pari a metà del peso.</p><p class="si">Solo se sono verticali. Più sono inclinate, più cresce la tensione: T = P/(2 sin α).</p></div>
+    <div><p class="no">L’attrito statico vale sempre μₛ·N.</p><p class="si">μₛ·N è il valore <b>massimo</b>. L’attrito statico vale esattamente quanto serve per l’equilibrio.</p></div>
+    <div><p class="no">Il braccio è la distanza tra il polo e il punto in cui è applicata la forza.</p><p class="si">È la distanza dalla <b>retta d’azione</b>. Coincide con r solo se la forza è perpendicolare.</p></div>
+    <div><p class="no">Per l’equilibrio di un corpo rigido basta che la risultante delle forze sia zero.</p><p class="si">Serve anche ΣM = 0: una coppia ha risultante nulla ma fa ruotare.</p></div>
+    <div><p class="no">Il baricentro sta sempre dentro il corpo.</p><p class="si">Un anello, una squadra a L o un boomerang hanno il baricentro in un punto dove non c’è materiale.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo: le condizioni di equilibrio</h2>
+  <p class="lead">La statica è il caso particolare della dinamica in cui tutto resta fermo. I principi da cui si parte sono nella pagina <a href="teoria-dinamica.html" target="_top">I tre principi della dinamica</a>; le rotazioni sono approfondite in <a href="teoria-rotazioni.html" target="_top">La dinamica delle rotazioni</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Situazione</th><th>Condizione</th><th>Conseguenza</th></tr></thead>
+    <tbody>
+      <tr><td>Punto materiale</td><td>ΣF = 0</td><td>ΣFₓ = 0 e ΣF<sub>y</sub> = 0</td></tr>
+      <tr><td>Blocco sul piano inclinato</td><td>mg sin θ ≤ μₛ mg cos θ</td><td>tan θ ≤ μₛ</td></tr>
+      <tr><td>Molla</td><td>k·Δx = F</td><td>Δx proporzionale a F</td></tr>
+      <tr><td>Corpo rigido</td><td>ΣF = 0 e ΣM = 0</td><td>non trasla e non ruota</td></tr>
+      <tr><td>Leva</td><td>F·b<sub>F</sub> = R·b<sub>R</sub></td><td>G = b<sub>F</sub>/b<sub>R</sub></td></tr>
+      <tr><td>Corpo appeso</td><td>G sulla verticale del punto di sospensione</td><td>stabile se G è sotto</td></tr>
+      <tr><td>Corpo appoggiato</td><td>verticale da G dentro la base</td><td>si ribalta se cade fuori</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const LAB=[['Tavolo delle forze','tavolo-forze.html','ΣF = 0'],['Corpo appeso a due funi','due-funi.html','T = P/(2 sin α)'],['Legge di Hooke','hooke.html','F = k·Δx'],['Equilibrio sul piano inclinato','equilibrio-piano.html','tan θ = μₛ'],['Leva e momento','leva.html','m₁d₁ = m₂d₂'],['I tre generi di leva','leve.html','guadagno'],['Baricentro e stabilità','baricentro.html','ribaltamento'],['Trave su due appoggi','trave.html','reazioni vincolari'],['Scala appoggiata al muro','scala.html','attrito e momenti'],['Gru con tirante','gru.html','tensione e braccio']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+
+/* ---- 1: tre forze ---- */
+{const c=$('c1');const F1=[4,0],F2=[3*Math.cos(2.2),3*Math.sin(2.2)],M=()=>+$('m1').value,A=()=>+$('a1').value*Math.PI/180;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const F3=[M()*Math.cos(A()),M()*Math.sin(A())],R=[F1[0]+F2[0]+F3[0],F1[1]+F2[1]+F3[1]],r=Math.hypot(...R),eq=r<.2;
+  const k=Math.min(w*.3,h*.44)/4.5,ox=w*.32,oy=h/2;x.fillStyle=C.ink;x.beginPath();x.arc(ox,oy,6,0,7);x.fill();
+  const cs=[C.fp,C.fn,C.fk];[F1,F2,F3].forEach((F,i)=>arrow(x,ox,oy,ox+F[0]*k,oy-F[1]*k,cs[i],4,'F'+'₁₂₃'[i]));
+  if(!eq)arrow(x,ox,oy,ox+R[0]*k,oy-R[1]*k,C.ff,5,'R');
+  let px=w*.72,py=h*.7;const k2=k*.55;x.fillStyle=C.ink;x.font='13px Lexend,sans-serif';x.textAlign='center';x.fillText('punta-coda',w*.8,18);
+  const sx=px,sy=py;[F1,F2,F3].forEach((F,i)=>{arrow(x,px,py,px+F[0]*k2,py-F[1]*k2,cs[i],3,'');px+=F[0]*k2;py-=F[1]*k2});
+  x.fillStyle=C.ink;x.beginPath();x.arc(sx,sy,4,0,7);x.fill();
+  $('r1r').textContent=f(r,2)+' N';$('r1s').textContent=eq?'equilibrio':'non in equilibrio'});
+ const lbl=()=>{$('o1m').textContent=f(M(),1)+' N';$('o1a').textContent=$('a1').value+'°';draw()};
+ $('m1').oninput=lbl;$('a1').oninput=lbl;lbl()}
+
+/* ---- 2: chiave inglese ---- */
+{const c=$('c2');const R=()=>+$('r2').value,P=()=>+$('p2').value*Math.PI/180,F=()=>+$('F2').value;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const sc=(w-120)/.3,bx=60,by=h*.55,L=.3*sc;
+  x.fillStyle=C.mute;x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;i?x.lineTo(bx+16*Math.cos(a),by+16*Math.sin(a)):x.moveTo(bx+16*Math.cos(a),by+16*Math.sin(a))}x.closePath();x.fill();
+  x.fillStyle=C.wood;x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(bx+14,by-9,L,18);x.strokeRect(bx+14,by-9,L,18);
+  const px=bx+R()*sc,py=by,ph=P(),dx=-Math.cos(ph),dy=Math.sin(ph),ln=24+F()*.5;
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.setLineDash([6,6]);x.beginPath();x.moveTo(px-dx*w,py-dy*w);x.lineTo(px+dx*w,py+dy*w);x.stroke();x.setLineDash([]);
+  const t=(bx-px)*dx+(by-py)*dy,qx=px+dx*t,qy=py+dy*t,b=R()*Math.sin(ph);
+  if(b>.003){x.strokeStyle=C.ff;x.lineWidth=3;x.setLineDash([5,4]);x.beginPath();x.moveTo(bx,by);x.lineTo(qx,qy);x.stroke();x.setLineDash([]);x.fillStyle=C.ff;x.font='600 15px Lexend,sans-serif';x.fillText('b',(bx+qx)/2+8,(by+qy)/2)}
+  arrow(x,px-dx*ln,py-dy*ln,px,py,C.fp,5,'');x.fillStyle=C.fp;x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText('F',px-dx*ln+8,py-dy*ln-4);
+  $('r2b').textContent=f(b*100,1)+' cm';$('r2m').textContent=f(F()*b,1)+' N·m'});
+ const lbl=()=>{$('o2r').textContent=f(R()*100,0)+' cm';$('o2p').textContent=$('p2').value+'°';$('o2F').textContent=$('F2').value+' N';draw()};
+ for(const i of['r2','p2','F2'])$(i).oninput=lbl;lbl()}
+
+/* ---- 3: ribaltamento ---- */
+{const c=$('c3');const T=()=>+$('t3').value*Math.PI/180,Q=()=>+$('r3').value;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const th=T(),cth=Math.cos(th),sth=Math.sin(th),gy=h-24,hx=30,L=w-60;
+  x.fillStyle=C.wood;x.beginPath();x.moveTo(hx,gy);x.lineTo(hx+L*cth,gy-L*sth);x.lineTo(hx+L*cth,gy);x.closePath();x.fill();
+  const bh=Math.min(h*.55,140),bw=bh*Q(),s=L*.4,cx0=hx+s*cth,cy0=gy-s*sth,tip=Math.tan(th)>Q();
+  x.save();x.translate(cx0,cy0);x.rotate(-th);x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=1.5;x.fillRect(0,-bh,bw,bh);x.strokeRect(0,-bh,bw,bh);const m=x.getTransform();x.restore();
+  const d=devicePixelRatio||1,gx=(m.a*bw/2+m.c*(-bh/2)+m.e)/d,gyy=(m.b*bw/2+m.d*(-bh/2)+m.f)/d;
+  x.strokeStyle=tip?C.fp:C.fk;x.lineWidth=5;x.beginPath();x.moveTo(cx0,cy0);x.lineTo(cx0+bw*cth,cy0-bw*sth);x.stroke();
+  x.strokeStyle=C.fp;x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(gx,gyy);x.lineTo(gx,gy);x.stroke();x.setLineDash([]);
+  x.fillStyle=C.ink;x.beginPath();x.arc(gx,gyy,5,0,7);x.fill();x.font='600 14px Lexend,sans-serif';x.fillText('G',gx+8,gyy-8);
+  $('r3t').textContent=f(Math.tan(th),2)+' (b/h = '+f(Q(),2)+')';$('r3s').textContent=tip?'si ribalta':'sta in piedi'});
+ const lbl=()=>{$('o3t').textContent=$('t3').value+'°';$('o3r').textContent=f(Q(),2);draw()};
+ $('t3').oninput=lbl;$('r3').oninput=lbl;lbl()}
+
+/* ---- vero o falso ---- */
+const Q=[
+ ['Un corpo fermo può avere delle forze che agiscono su di esso.',1,'Sì, purché la loro risultante sia zero: è l’equilibrio.'],
+ ['Due forze di 3 N e 4 N hanno sempre una risultante di 7 N.',0,'Solo se hanno la stessa direzione e lo stesso verso. Perpendicolari danno 5 N, opposte 1 N.'],
+ ['Un quadro appeso con due fili molto inclinati verso l’orizzontale tende i fili più di un quadro appeso con fili verticali.',1,'T = P/(2 sin α): se α è piccolo la tensione cresce molto.'],
+ ['L’angolo a cui un blocco comincia a scivolare su un piano dipende dalla sua massa.',0,'tan θ = μₛ: la massa si semplifica.'],
+ ['Il momento di una forza è nullo se la sua retta d’azione passa per il polo.',1,'Il braccio è zero, quindi M = F·b = 0.'],
+ ['Una coppia di forze ha risultante nulla e quindi non produce effetti.',0,'Ha risultante nulla ma momento diverso da zero: fa ruotare il corpo.'],
+ ['Una carriola è una leva di secondo genere, sempre vantaggiosa.',1,'La resistenza sta tra il fulcro (la ruota) e la forza: b_F > b_R.'],
+ ['Un corpo appoggiato si ribalta quando la verticale per il baricentro cade fuori dalla base.',1,'Il peso ha allora un momento rispetto allo spigolo che nessuna reazione può bilanciare.'],
+ ['Due molle uguali in parallelo si allungano il doppio di una sola.',0,'Si dividono il carico: si allungano la metà. Sono le molle in serie ad allungarsi il doppio.'],
+ ['Un appoggio può tirare una trave verso il basso.',0,'Un appoggio può solo spingere. Se servirebbe una reazione negativa, la trave si ribalta.']];
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+}
+</script>
+
+</body>
+</html>

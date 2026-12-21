@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I tre principi della dinamica</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sui tre principi della dinamica di Newton: inerzia, legge fondamentale ΣF = ma, azione e reazione. Spiegazioni dettagliate con storia, esempi, errori comuni, un esempio svolto, tre animazioni interattive (disco sul ghiaccio, carrello spinto, pattinatori) e un vero o falso finale. Parte del laboratorio virtuale di fisica, sezione Meccanica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>I tre principi della dinamica</h1>
+  <p>Teoria di Meccanica. Le tre leggi di Newton spiegano perché i corpi si muovono come si muovono, e sono la base di tutti gli esperimenti di meccanica del laboratorio.</p>
+  <div class="laws">
+    <a href="#primo"><b>Primo principio · inerzia</b><span>ΣF = 0 ⇔ v costante</span></a>
+    <a href="#secondo"><b>Secondo principio · legge fondamentale</b><span>ΣF = m·a</span></a>
+    <a href="#terzo"><b>Terzo principio · azione e reazione</b><span>F<sub>AB</sub> = −F<sub>BA</sub></span></a>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#intro">Prima di cominciare</a><a href="#primo">Primo principio</a><a href="#secondo">Secondo principio</a><a href="#terzo">Terzo principio</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+
+<main>
+<section id="intro">
+  <h2>Prima di cominciare: forze e moto</h2>
+  <div class="txt">
+  <p>La <b>cinematica</b> descrive il moto: posizione, velocità, accelerazione. La <b>dinamica</b> fa un passo in più e ne cerca le cause. Le cause del cambiamento del moto si chiamano <b>forze</b>.</p>
+  <p>Una forza è una grandezza <b>vettoriale</b>: per descriverla servono modulo (quanto è intensa), direzione, verso e punto di applicazione. Si misura in <b>newton (N)</b>, per esempio con un dinamometro. Su un corpo agiscono di solito più forze insieme (peso, reazione del piano, attrito, tensione di un filo, forza elastica…). Quella che conta per il moto è la loro somma vettoriale, la <b>forza risultante</b> <span class="eqline">Σ<span class="v">F</span> = <span class="v">F</span>₁ + <span class="v">F</span>₂ + …</span></p>
+  <p>Isaac Newton enunciò i tre principi nei <i>Philosophiæ Naturalis Principia Mathematica</i> (1687), partendo dal lavoro di Galileo Galilei. Valgono con ottima approssimazione per tutti gli oggetti della vita quotidiana: smettono di funzionare solo per velocità vicine a quella della luce (relatività) o su scala atomica (meccanica quantistica). E valgono nei <b>sistemi di riferimento inerziali</b>, che il primo principio ci aiuterà a definire.</p>
+  </div>
+</section>
+
+<section id="primo">
+  <h2><small>Primo principio</small>Il principio d’inerzia</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Un corpo rimane nel suo stato di quiete o di moto rettilineo uniforme finché la forza risultante che agisce su di esso è nulla.</p><p class="eq">Σ<span class="v">F</span> = 0 ⇔ <span class="v">v</span> = costante</p></div>
+
+    <h3>Da Aristotele a Galileo</h3>
+    <p>Per Aristotele lo stato naturale dei corpi era la quiete: per mantenere un corpo in movimento serviva una forza che continuasse ad agire. L’esperienza di tutti i giorni sembra dargli ragione: un libro spinto sul tavolo si ferma subito, una bicicletta senza pedalare rallenta.</p>
+    <p>Galileo capì che quei corpi si fermano perché <b>c’è una forza</b> che li frena, l’attrito. Lo mostrò con un esperimento ideale: una pallina lasciata scendere da un piano inclinato risale su un secondo piano fino quasi alla stessa altezza. Se il secondo piano è meno inclinato, per raggiungere quell’altezza percorre più strada. Se il secondo piano diventa orizzontale, la pallina non raggiungerà mai l’altezza di partenza e, senza attriti, <b>continuerà a muoversi per sempre</b> con la stessa velocità.</p>
+    <figure>
+      <svg viewBox="0 0 600 170" role="img" aria-label="Esperimento ideale di Galileo: la pallina scende da sinistra e risale su piani sempre meno inclinati, fino a un piano orizzontale">
+        <path d="M20 30L170 140H580" fill="none" stroke="var(--ink)" stroke-width="3"/>
+        <path d="M170 140L290 30M170 140L400 30M170 140L560 30" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="7 6"/>
+        <path d="M20 30H580" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="3 6"/>
+        <circle cx="32" cy="20" r="10" fill="var(--acc)"/><circle cx="290" cy="20" r="8" fill="none" stroke="var(--acc)" stroke-width="2"/><circle cx="400" cy="20" r="8" fill="none" stroke="var(--acc)" stroke-width="2"/><circle cx="545" cy="130" r="10" fill="var(--acc)"/>
+        <path d="M480 120h50" stroke="var(--fk)" stroke-width="3" marker-end="url(#ah)"/>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--fk)"/></marker></defs>
+        <text x="200" y="162" font-size="15" fill="var(--mute)" font-family="Lexend,sans-serif">sul piano orizzontale la pallina non si ferma più</text>
+        <text x="420" y="16" font-size="14" fill="var(--acc)" font-family="Lexend,sans-serif">stessa altezza</text>
+      </svg>
+      <figcaption>Più il secondo piano è inclinato poco, più strada percorre la pallina per tornare alla quota di partenza.</figcaption>
+    </figure>
+    <p>La conclusione rovescia il punto di vista di Aristotele: <b>non serve una forza per mantenere il moto, serve una forza per cambiarlo</b>. La tendenza di un corpo a conservare la propria velocità si chiama <b>inerzia</b>, e la sua misura è la <b>massa</b>: più un corpo è massiccio, più è difficile metterlo in moto, fermarlo o fargli cambiare direzione.</p>
+
+    <h3>Quiete e moto rettilineo uniforme sono la stessa cosa</h3>
+    <p>Il principio mette sullo stesso piano la quiete e il moto rettilineo uniforme: in entrambi i casi la velocità (vettore) non cambia. Del resto, se una valigia è ferma sul pavimento di un treno che viaggia a velocità costante, per chi è sul treno è ferma, per chi è sulla banchina si muove di moto rettilineo uniforme. Quando Σ<span class="v">F</span> = 0 diciamo che il corpo è in <b>equilibrio</b>: <i>statico</i> se è fermo, <i>dinamico</i> se si muove a velocità costante.</p>
+    <p>Un corpo in equilibrio non è un corpo «senza forze». Un paracadutista che scende a velocità costante subisce il peso e la resistenza dell’aria, ma le due forze si bilanciano. Un libro fermo sul tavolo subisce il peso e la spinta del tavolo, che si annullano.</p>
+
+    <h3>I sistemi di riferimento inerziali</h3>
+    <p>Su un autobus che frena bruscamente i passeggeri «vengono spinti» in avanti, ma nessuno li spinge: è l’autobus che rallenta sotto di loro, mentre loro tendono, per inerzia, a mantenere la velocità che avevano. Visto dall’autobus, il primo principio sembra violato: un corpo si mette in moto senza forze.</p>
+    <p>Per questo il primo principio vale solo in certi sistemi di riferimento, detti <b>inerziali</b>: quelli in cui un corpo su cui non agiscono forze resta fermo o si muove di moto rettilineo uniforme. Ogni sistema che si muove di moto rettilineo uniforme rispetto a un sistema inerziale è anch’esso inerziale (principio di relatività galileiana); un sistema che accelera, frena o curva non lo è. La Terra, per gli esperimenti di laboratorio, si può considerare un sistema inerziale con ottima approssimazione.</p>
+  </div>
+
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: un disco sul ghiaccio</h3>
+    <p class="hint">Dai una spinta al disco e poi abbassa l’attrito fino a zero. Che cosa serve per tenerlo in moto?</p>
+    <canvas id="c1" aria-label="Animazione di un disco che scivola su una superficie con attrito regolabile"></canvas>
+    <div class="ctl"><label>Coefficiente d’attrito μ <output id="o1mu"></output><input id="mu" type="range" min="0" max="0.4" step="0.01" value="0.15"></label></div>
+    <div class="btns"><button class="pri" id="push">Dai una spinta</button><button id="stop1">Ricomincia</button></div>
+    <div class="read"><div>Velocità<b id="r1v">0,00 m/s</b></div><div>Strada percorsa<b id="r1x">0,0 m</b></div><div>Forza risultante<b id="r1f">0,00 N</b></div></div>
+  </div>
+  </div>
+
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Se un corpo si muove, c’è una forza nella direzione del moto.</p><p class="si">Un corpo può muoversi senza alcuna forza. La forza è legata al <b>cambiamento</b> della velocità, non alla velocità.</p></div>
+    <div><p class="no">Il pallone, dopo il calcio, si porta dietro «la forza del piede».</p><p class="si">Il calcio agisce solo durante il contatto. Dopo, sul pallone agiscono solo il peso e l’aria: continua a muoversi per inerzia.</p></div>
+    <div><p class="no">Un corpo fermo non subisce forze.</p><p class="si">Può subirne molte: è fermo perché la loro <b>risultante</b> è zero.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab1"></ul>
+</section>
+
+<section id="secondo">
+  <h2><small>Secondo principio</small>La legge fondamentale della dinamica</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>L’accelerazione di un corpo ha la stessa direzione e lo stesso verso della forza risultante che agisce su di esso. Il suo modulo è direttamente proporzionale alla forza risultante e inversamente proporzionale alla massa del corpo.</p><p class="eq">Σ<span class="v">F</span> = m·<span class="v">a</span></p></div>
+
+    <h3>Come si legge</h3>
+    <p>Scritta come <span class="eqline">a = ΣF / m</span> la legge dice due cose. Se raddoppia la forza risultante, raddoppia l’accelerazione. Se raddoppia la massa, a parità di forza l’accelerazione si dimezza. La massa è quindi la misura dell’inerzia del corpo: si chiama anche <b>massa inerziale</b>, è uno scalare e si misura in chilogrammi.</p>
+    <p>Da qui nasce l’unità di misura della forza: <b>1 N è la forza che imprime a una massa di 1 kg un’accelerazione di 1 m/s²</b>, cioè 1 N = 1 kg·m/s².</p>
+
+    <h3>È una legge vettoriale</h3>
+    <p>Forza risultante e accelerazione sono vettori paralleli. In pratica la legge si usa per componenti, una per ogni asse scelto:</p>
+    <p><span class="eqline">ΣF<sub>x</sub> = m·a<sub>x</sub></span> &nbsp; <span class="eqline">ΣF<sub>y</sub> = m·a<sub>y</sub></span></p>
+    <p>L’accelerazione non ha per forza il verso della velocità. Se la forza è opposta alla velocità il corpo rallenta (un’auto che frena). Se la forza è perpendicolare alla velocità il corpo cambia direzione senza cambiare il modulo della velocità: è il moto circolare uniforme, dove la risultante punta verso il centro (forza centripeta) e a = v²/r.</p>
+
+    <h3>Il peso e la caduta dei gravi</h3>
+    <p>In caduta libera l’unica forza è il peso, e tutti i corpi cadono con la stessa accelerazione g ≈ 9,81 m/s². Applicando il secondo principio si ottiene subito <span class="eqline">P = m·g</span>. Che un martello e una piuma cadano insieme nel vuoto (lo ha mostrato l’astronauta David Scott sulla Luna nel 1971) significa che il peso è proporzionale alla massa inerziale: la massa che misura l’inerzia è la stessa che determina l’attrazione gravitazionale.</p>
+
+    <h3>La forma di Newton: forza e quantità di moto</h3>
+    <p>Newton scrisse la legge usando la <b>quantità di moto</b> <span class="eqline"><span class="v">p</span> = m·<span class="v">v</span></span>. Se la massa non cambia, m·<span class="v">a</span> = m·Δ<span class="v">v</span>/Δt = Δ<span class="v">p</span>/Δt, quindi <span class="eqline">Σ<span class="v">F</span> = Δ<span class="v">p</span> / Δt</span> La forza risultante è la rapidità con cui cambia la quantità di moto. Moltiplicando per Δt si ottiene il <b>teorema dell’impulso</b>: <span class="eqline"><span class="v">F</span>·Δt = Δ<span class="v">p</span></span> Lo stesso cambiamento di quantità di moto si può ottenere con una forza grande per poco tempo o con una forza piccola per più tempo: per questo airbag e caschi allungano la durata dell’urto e riducono la forza.</p>
+
+    <h3>Il primo principio è un caso particolare?</h3>
+    <p>Se Σ<span class="v">F</span> = 0, il secondo principio dà <span class="v">a</span> = 0, cioè velocità costante: sembra che il primo principio sia superfluo. Non lo è, perché è il primo principio a stabilire in quali sistemi di riferimento (quelli inerziali) ha senso usare il secondo.</p>
+  </div>
+
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: un carrello spinto senza attrito</h3>
+    <p class="hint">Scegli forza e massa e fai partire il carrello. Nel grafico v–t la pendenza della retta è l’accelerazione: confronta più prove.</p>
+    <canvas id="c2" aria-label="Animazione di un carrello spinto da una forza costante, con il grafico velocità-tempo"></canvas>
+    <div class="ctl">
+      <label>Forza risultante F <output id="o2F"></output><input id="F" type="range" min="0" max="20" step="1" value="10"></label>
+      <label>Massa m <output id="o2m"></output><input id="m" type="range" min="1" max="10" step="0.5" value="2"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go2">Avvia</button><button id="clr2">Cancella le prove</button></div>
+    <div class="read"><div>a = F/m<b id="r2a">—</b></div><div>Tempo<b id="r2t">0,00 s</b></div><div>Velocità<b id="r2v">0,00 m/s</b></div></div>
+  </div>
+  </div>
+
+  <h3>Come si usa: il metodo in cinque passi</h3>
+  <div class="txt">
+  <p>Ogni esperimento del laboratorio ha una scheda «Come si ricava l’equazione del moto» che segue sempre questo schema.</p>
+  <ol class="steps">
+    <li><b>Isola il corpo</b> che vuoi studiare (se sono più corpi, uno alla volta).</li>
+    <li><b>Disegna il diagramma di corpo libero</b>: tutte le forze che agiscono <i>su quel corpo</i>, e solo quelle. Peso, reazione vincolare, attriti, tensioni, forza elastica… ognuna deve avere un «autore».</li>
+    <li><b>Scegli gli assi</b>, comodi se uno dei due è parallelo all’accelerazione.</li>
+    <li><b>Scrivi il secondo principio per componenti</b>: ΣF<sub>x</sub> = m·a<sub>x</sub>, ΣF<sub>y</sub> = m·a<sub>y</sub>.</li>
+    <li><b>Risolvi e controlla</b>: unità di misura, segni, casi limite (che cosa succede se l’angolo è zero, se l’attrito sparisce…).</li>
+  </ol>
+  <div class="box">
+    <h4>Esempio svolto: blocco su un piano inclinato con attrito</h4>
+    <p>Un blocco di massa m scivola su un piano inclinato di θ = 30° con coefficiente d’attrito dinamico μ = 0,20. Forze sul blocco: peso m·g (verso il basso), reazione N (perpendicolare al piano), attrito μN (lungo il piano, verso l’alto). Asse x lungo il piano verso il basso, asse y perpendicolare.</p>
+    <p>Asse y (il blocco non si stacca, a<sub>y</sub> = 0): N − m·g·cos θ = 0 ⇒ N = m·g·cos θ</p>
+    <p>Asse x: m·g·sin θ − μ·N = m·a ⇒ <span class="eqline">a = g·(sin θ − μ·cos θ)</span></p>
+    <p>Numeri: a = 9,81 · (0,500 − 0,20 · 0,866) = 9,81 · 0,327 ≈ <b>3,2 m/s²</b>. La massa si semplifica: blocchi più pesanti non scendono più in fretta. Controllo: con μ = 0 si ritrova a = g·sin θ; con θ = 90° si ritrova la caduta libera a = g.</p>
+  </div>
+  </div>
+
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Più forza vuol dire più velocità.</p><p class="si">Più forza vuol dire più <b>accelerazione</b>. Con forza costante la velocità continua a crescere.</p></div>
+    <div><p class="no">m·a è una forza da disegnare nel diagramma.</p><p class="si">m·a è il <b>risultato</b> della somma delle forze, non un’altra forza. Nel diagramma vanno solo forze con un autore.</p></div>
+    <div><p class="no">I corpi più pesanti cadono più in fretta.</p><p class="si">Il peso è più grande, ma lo è anche la massa da accelerare: nel vuoto tutti cadono con accelerazione g. Nell’aria conta anche la resistenza del mezzo.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab2"></ul>
+</section>
+
+<section id="terzo">
+  <h2><small>Terzo principio</small>Il principio di azione e reazione</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Se un corpo A esercita una forza su un corpo B, allora B esercita su A una forza di uguale modulo, stessa direzione e verso opposto.</p><p class="eq"><span class="v">F</span><sub>A su B</sub> = −<span class="v">F</span><sub>B su A</sub></p></div>
+
+    <h3>Le forze nascono sempre in coppia</h3>
+    <p>Una forza è sempre un’<b>interazione</b> tra due corpi: non esiste una forza «da sola». Quando spingi un muro, il muro spinge te; quando la Terra attira una mela, la mela attira la Terra. Le due forze di una coppia:</p>
+    <ul>
+      <li>hanno lo stesso modulo e la stessa direzione, verso opposto;</li>
+      <li>agiscono <b>su due corpi diversi</b>, quindi non si annullano mai tra loro;</li>
+      <li>sono della stessa natura (entrambe gravitazionali, entrambe di contatto, entrambe elettriche…);</li>
+      <li>nascono e spariscono nello stesso istante: non c’è prima l’azione e poi la reazione;</li>
+      <li>valgono sia per le forze di contatto sia per quelle a distanza.</li>
+    </ul>
+
+    <h3>Forze uguali, effetti diversi</h3>
+    <p>Forze uguali non vuol dire accelerazioni uguali. Per il secondo principio a = F/m, quindi <span class="eqline">a<sub>A</sub> / a<sub>B</sub> = m<sub>B</sub> / m<sub>A</sub></span> La mela (0,1 kg) e la Terra si attirano con una forza di circa 1 N ciascuna: la mela accelera di 9,8 m/s², la Terra di circa 1,7 · 10⁻²⁵ m/s², un valore impossibile da misurare. Allo stesso modo, in un urto tra un camion e un’auto le due forze sono uguali, ma è l’auto a subire la variazione di velocità più grande.</p>
+
+    <h3>Come facciamo a muoverci</h3>
+    <p>Per camminare spingiamo il terreno all’indietro con il piede: il terreno, per reazione, spinge noi in avanti (è l’attrito statico). Sul ghiaccio liscio non riusciamo a spingere il terreno, e infatti non riusciamo a partire. Un nuotatore spinge l’acqua indietro; un’auto fa girare le ruote che spingono indietro l’asfalto. Un razzo espelle gas ad alta velocità: il razzo spinge i gas indietro, i gas spingono il razzo in avanti. Per questo un razzo funziona anche nel vuoto, dove non c’è «niente contro cui spingere» se non i suoi stessi gas.</p>
+
+    <h3>Una conseguenza: la quantità di moto si conserva</h3>
+    <p>Se due corpi interagiscono solo tra loro (sistema isolato), durante l’interazione si scambiano forze uguali e opposte per lo stesso tempo Δt. I loro impulsi sono quindi opposti: Δ<span class="v">p</span><sub>A</sub> = −Δ<span class="v">p</span><sub>B</sub>. Quello che un corpo guadagna, l’altro lo perde: <b>la quantità di moto totale del sistema resta costante</b>. È la legge che governa urti, esplosioni e rinculi, e che puoi verificare con i pattinatori qui accanto.</p>
+
+    <div class="box">
+      <h4>Attenzione: peso e reazione del piano non sono una coppia azione-reazione</h4>
+      <p>Un libro è fermo sul tavolo. Su di esso agiscono il peso (la Terra attira il libro) e la reazione N (il tavolo spinge il libro verso l’alto). Sono uguali e opposte, ma <b>agiscono sullo stesso corpo</b>, quindi non sono una coppia del terzo principio. Sono uguali per il <i>secondo</i> principio, perché il libro non accelera.</p>
+      <p>Le vere coppie sono: Terra attira libro ↔ <b>libro attira Terra</b>; tavolo spinge libro ↔ <b>libro preme sul tavolo</b>. In un ascensore che accelera, N e peso diventano diversi, mentre ciascuna coppia resta fatta di forze uguali.</p>
+    </div>
+    <div class="box">
+      <h4>Il paradosso del cavallo e del carro</h4>
+      <p>«Se il carro tira il cavallo indietro con la stessa forza con cui il cavallo tira il carro, come fanno a partire?» Per capire se il carro si muove bisogna guardare solo le forze <i>sul carro</i>: il tiro del cavallo e l’attrito sulle ruote. Il cavallo invece parte perché il terreno lo spinge in avanti (reazione alla spinta dei suoi zoccoli) più di quanto il carro lo tiri indietro.</p>
+    </div>
+  </div>
+
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: due pattinatori che si spingono</h3>
+    <p class="hint">Fermi sul ghiaccio, si spingono con le mani per 0,4 s. Cambia le masse: le forze cambiano? E le velocità?</p>
+    <canvas id="c3" aria-label="Animazione di due pattinatori che si spingono a vicenda"></canvas>
+    <div class="ctl">
+      <label>Massa di A (blu) <output id="o3a"></output><input id="mA" type="range" min="30" max="100" step="5" value="50"></label>
+      <label>Massa di B (rosso) <output id="o3b"></output><input id="mB" type="range" min="30" max="100" step="5" value="80"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go3">Spingetevi!</button><button id="rs3">Ricomincia</button></div>
+    <div class="read"><div>Forza su A<b id="r3fa">0 N</b></div><div>Forza su B<b id="r3fb">0 N</b></div><div>v<sub>A</sub><b id="r3va">0,00 m/s</b></div><div>v<sub>B</sub><b id="r3vb">0,00 m/s</b></div><div>p<sub>A</sub> + p<sub>B</sub><b id="r3p">0,0 kg·m/s</b></div></div>
+  </div>
+  </div>
+
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Il corpo più grande o più veloce spinge di più.</p><p class="si">Le due forze di una coppia sono <b>sempre</b> uguali in modulo. Sono diversi gli effetti, perché le masse sono diverse.</p></div>
+    <div><p class="no">Azione e reazione si annullano, quindi nulla può muoversi.</p><p class="si">Agiscono su corpi diversi: per il moto di un corpo si sommano solo le forze che agiscono su di lui.</p></div>
+    <div><p class="no">Prima c’è l’azione, poi arriva la reazione.</p><p class="si">Le due forze sono simultanee: sono due facce della stessa interazione.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab3"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo: i tre principi insieme</h2>
+  <p class="lead">Quasi ogni problema di meccanica li usa tutti e tre: il primo dice in quale riferimento lavorare, il terzo aiuta a trovare tutte le forze (e a capire chi le esercita), il secondo collega le forze al moto.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Principio</th><th>Che cosa dice</th><th>Formula</th><th>Quando lo usi</th></tr></thead>
+    <tbody>
+      <tr><td><b>Primo</b> · inerzia</td><td>Senza forza risultante la velocità non cambia.</td><td>ΣF = 0 ⇔ v costante</td><td>Corpi in equilibrio, fermi o a velocità costante; scelta del sistema di riferimento.</td></tr>
+      <tr><td><b>Secondo</b> · legge fondamentale</td><td>La forza risultante determina l’accelerazione.</td><td>ΣF = m·a &nbsp;·&nbsp; ΣF = Δp/Δt</td><td>Ogni volta che vuoi l’equazione del moto o una forza incognita.</td></tr>
+      <tr><td><b>Terzo</b> · azione e reazione</td><td>Le forze sono interazioni: a coppie, uguali e opposte, su corpi diversi.</td><td>F<sub>A su B</sub> = −F<sub>B su A</sub></td><td>Sistemi di più corpi (fili, contatti, urti); conservazione della quantità di moto.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const L={piano:['Piano inclinato','piano-inclinato.html'],molla:['Massa-molla','massa-molla.html'],proiettile:['Proiettile','proiettile.html'],atwood:['Macchina di Atwood','atwood.html'],traino:['Blocco trainato','traino.html'],pendolo:['Pendolo semplice','pendolo.html'],mollav:['Massa-molla verticale','molla-verticale.html'],circolare:['Moneta sul piatto','circolare.html'],urti:['Urti','urti.html'],caduta:['Caduta viscosa','caduta.html'],ascensore:['Ascensore','ascensore.html'],leva:['Leva','leva.html'],volano:['Volano','volano.html'],momang:['Momento angolare','momento-angolare.html']};
+const lab=(id,a)=>{$(id).innerHTML=a.map(([k,why])=>`<li><a href="${U+L[k][1]}" target="_top">${L[k][0]}<span>${why}</span></a></li>`).join('')};
+lab('lab1',[['piano','blocco fermo: attrito statico'],['caduta','velocità limite'],['ascensore','tratto a velocità costante'],['leva','equilibrio'],['urti','carrelli tra un urto e l’altro']]);
+lab('lab2',[['piano','a = g(sin θ − μ cos θ)'],['atwood','sistemi di corpi'],['traino','attrito e tensione'],['proiettile','ΣF = m·g'],['circolare','forza centripeta'],['molla','F = −kx'],['pendolo','componente tangenziale'],['volano','versione per le rotazioni']]);
+lab('lab3',[['urti','forze uguali nell’urto'],['atwood','il filo tira entrambe le masse'],['traino','tensione'],['ascensore','persona e bilancia'],['momang','sistema isolato']]);
+
+/* colori risolti dal tema corrente */
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ice','ground','rule','bg']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.font='14px Lexend,sans-serif';return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='center';x.fillText(lab,(x0+x1)/2,Math.min(y0,y1)-9)}};
+const loop=(step)=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false}}};
+
+/* ---- 1: disco sul ghiaccio ---- */
+{const c=$('c1'),g=9.81,W=10;let S={x:1,v:0,d:0,pushT:0};let G;
+ const mu=()=>+$('mu').value;
+ const lbl=()=>{const m=mu();$('o1mu').textContent=m===0?'0 (nessun attrito)':f(m,2)};
+ const draw=()=>{G=G||setup(c);const{x,w,h}=G,m=mu(),gy=h*.68,sc=w/W;x.clearRect(0,0,w,h);
+  x.fillStyle=m<.04?C.ice:C.wood;x.fillRect(0,gy,w,h-gy);x.fillStyle=C.ground;x.fillRect(0,gy+18,w,h);
+  for(let i=0;i<=W;i++){x.fillStyle=C.mute;x.fillRect(i*sc,gy+18,1.5,8)}
+  const px=(S.x%W+W)%W*sc,bw=Math.max(54,w*.1),bh=28;
+  x.fillStyle=C.ink;x.beginPath();x.ellipse(px,gy-bh/2,bw/2,bh/2,0,0,7);x.fill();x.fillStyle=C.acc;x.fillRect(px-bw/2,gy-bh/2-2,bw,4);
+  if(S.v>0){arrow(x,px,gy-bh-26,px+Math.min(160,S.v*34),gy-bh-26,C.fk,4,'v')}
+  const fr=S.v>0&&m>0?m*g:0;
+  if(S.pushT>0)arrow(x,px-bw/2-90,gy-bh/2,px-bw/2-4,gy-bh/2,C.acc,5,'spinta');
+  else if(fr>0)arrow(x,px,gy+6,px-Math.max(14,fr*14),gy+6,C.fp,4);
+  x.fillStyle=C.ink;x.font='15px Lexend,sans-serif';x.textAlign='left';
+  x.fillText(S.pushT>0?'La mano spinge: la velocità cambia':S.v<=0?(S.d>0?'Fermo: l’attrito ha annullato la velocità':'Disco fermo'):fr>0?'Solo l’attrito agisce: il disco rallenta':'ΣF = 0: velocità costante, per sempre',12,24);
+  $('r1v').textContent=f(S.v)+' m/s';$('r1x').textContent=f(S.d,1)+' m';$('r1f').textContent=(S.pushT>0?'+8,00':fr>0?'−'+f(fr):'0,00')+' N'};
+ const L1=loop(dt=>{const m=mu();if(S.pushT>0){S.v+=8*dt;S.pushT-=dt}else if(S.v>0){S.v=Math.max(0,S.v-m*g*dt)}S.x+=S.v*dt;S.d+=S.v*dt;draw();return S.v>0||S.pushT>0});
+ $('push').onclick=()=>{S.pushT=.4;L1.start()};
+ $('stop1').onclick=()=>{L1.stop();S={x:1,v:0,d:0,pushT:0};draw()};
+ $('mu').oninput=()=>{lbl();draw();if(S.v>0)L1.start()};
+ lbl();redraw.push(()=>{G=null;draw()});draw();
+ new ResizeObserver(()=>{G=null;draw()}).observe(c)}
+
+/* ---- 2: carrello e grafico v-t ---- */
+{const c=$('c2'),TR=10,TM=5,VM=12;let G,run=null,runs=[];
+ const F=()=>+$('F').value,M=()=>+$('m').value;
+ const lbl=()=>{$('o2F').textContent=f(F(),0)+' N';$('o2m').textContent=f(M(),1)+' kg';$('r2a').textContent=f(F()/M())+' m/s²'};
+ const shade=['fn','ff','fk','fp'];
+ const draw=()=>{G=G||setup(c);const{x,w,h}=G;x.clearRect(0,0,w,h);
+  const ty=h*.3,sc=(w-60)/TR,cur=run||{x:0,F:F(),m:M(),v:0,t:0};
+  x.fillStyle=C.ground;x.fillRect(0,ty+14,w,6);
+  const cx=20+Math.min(cur.x,TR)*sc,cw=60+cur.m*3,ch=26+cur.m*1.6;
+  x.fillStyle=C.acc;x.fillRect(cx,ty-ch,cw,ch);x.fillStyle=C.ink;x.beginPath();x.arc(cx+12,ty+6,8,0,7);x.arc(cx+cw-12,ty+6,8,0,7);x.fill();
+  x.fillStyle=C.bg;x.font='600 14px Lexend,sans-serif';x.textAlign='center';x.fillText(f(cur.m,1)+' kg',cx+cw/2,ty-ch/2+5);
+  if(cur.F>0){arrow(x,cx+cw,ty-ch/2,cx+cw+cur.F*5,ty-ch/2,C.fp,4,'F');arrow(x,cx+cw/2-30,ty-ch-14,cx+cw/2-30+Math.min(120,cur.F/cur.m*8),ty-ch-14,C.ff,3,'a')}
+  // grafico
+  const gx=46,gy0=h-26,gw=w-gx-14,gh=h*.5-20;
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.moveTo(gx,gy0-gh);x.lineTo(gx,gy0);x.lineTo(gx+gw,gy0);x.stroke();
+  x.fillStyle=C.mute;x.font='13px Lexend,sans-serif';x.textAlign='right';
+  for(let v=0;v<=VM;v+=4){const y=gy0-v/VM*gh;x.fillText(v,gx-6,y+4);x.strokeStyle=C.rule;x.lineWidth=1;x.beginPath();x.moveTo(gx,y);x.lineTo(gx+gw,y);x.stroke()}
+  x.textAlign='center';for(let t=0;t<=TM;t++)x.fillText(t,gx+t/TM*gw,gy0+16);
+  x.textAlign='left';x.fillText('v (m/s)',gx+6,gy0-gh+2);x.textAlign='right';x.fillText('t (s)',gx+gw,gy0-6);
+  const all=run?[...runs,run]:runs;
+  all.forEach((r,i)=>{const k=C[shade[i%4]];x.strokeStyle=k;x.lineWidth=3;x.beginPath();const tt=Math.min(r.t,TM);x.moveTo(gx,gy0);const ve=Math.min(r.F/r.m*tt,VM),te=r.F>0?Math.min(tt,VM*r.m/r.F):tt;x.lineTo(gx+te/TM*gw,gy0-ve/VM*gh);x.stroke();
+   x.fillStyle=k;x.font='600 13px Lexend,sans-serif';x.textAlign='left';x.fillText(`a = ${f(r.F/r.m)} m/s²`,gx+10+((i%2)*(gw/2)),gy0-gh+20+Math.floor(i/2)*17)});
+  $('r2t').textContent=f(cur.t)+' s';$('r2v').textContent=f(cur.v)+' m/s'};
+ const L2=loop(dt=>{run.t+=dt;run.v=run.F/run.m*run.t;run.x=.5*run.F/run.m*run.t**2;const end=run.t>=TM||run.x>=TR;if(end){runs.push(run);if(runs.length>4)runs.shift();draw();run=null;$('go2').disabled=false;return false}draw()});
+ $('go2').onclick=()=>{run={x:0,v:0,t:0,F:F(),m:M()};$('go2').disabled=true;L2.start()};
+ $('clr2').onclick=()=>{L2.stop();run=null;runs=[];$('go2').disabled=false;draw()};
+ for(const i of ['F','m'])$(i).oninput=()=>{lbl();if(!run)draw()};
+ lbl();redraw.push(()=>{G=null;draw()});draw();
+ new ResizeObserver(()=>{G=null;draw()}).observe(c)}
+
+/* ---- 3: pattinatori ---- */
+{const c=$('c3'),FP=150,DT=.4,W=12;let G,S;
+ const mA=()=>+$('mA').value,mB=()=>+$('mB').value;
+ const reset=()=>{S={a:-.35,b:.35,va:0,vb:0,t:0,on:false}};reset();
+ const lbl=()=>{$('o3a').textContent=mA()+' kg';$('o3b').textContent=mB()+' kg'};
+ const skater=(x,px,gy,m,k,dir)=>{const s=.75+m/200;x.fillStyle=k;x.beginPath();x.arc(px,gy-92*s,11*s,0,7);x.fill();x.beginPath();x.roundRect(px-14*s,gy-78*s,28*s,50*s,9*s);x.fill();x.fillRect(px-11*s,gy-30*s,8*s,28*s);x.fillRect(px+3*s,gy-30*s,8*s,28*s);
+  x.strokeStyle=k;x.lineWidth=7*s;x.lineCap='round';x.beginPath();x.moveTo(px,gy-66*s);x.lineTo(px+dir*26*s,gy-62*s);x.stroke();
+  x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.moveTo(px-14*s,gy);x.lineTo(px+16*s,gy);x.stroke();
+  x.fillStyle=C.ink;x.font='600 13px Lexend,sans-serif';x.textAlign='center';x.fillText(m+' kg',px,gy-108*s)};
+ const draw=()=>{G=G||setup(c);const{x,w,h}=G,gy=h*.78,sc=w/W,cx=w/2;x.clearRect(0,0,w,h);
+  x.fillStyle=C.ice;x.fillRect(0,gy,w,h-gy);
+  const pa=cx+S.a*sc-18,pb=cx+S.b*sc+18;
+  skater(x,pa,gy,mA(),C.fn,1);skater(x,pb,gy,mB(),C.fp,-1);
+  const push=S.on&&S.t<DT;
+  if(push){arrow(x,pa,gy-136,pa-75,gy-136,C.fn,4,'F su A');arrow(x,pb,gy-136,pb+75,gy-136,C.fp,4,'F su B')}
+  else if(S.t>0){x.globalAlpha=.8;arrow(x,pa,gy+18,pa-Math.min(130,Math.abs(S.va)*70),gy+18,C.fn,3);arrow(x,pb,gy+18,pb+Math.min(130,Math.abs(S.vb)*70),gy+18,C.fp,3);x.globalAlpha=1}
+  x.fillStyle=C.ink;x.font='15px Lexend,sans-serif';x.textAlign='left';x.fillText(push?'Si spingono: forze uguali e opposte':S.t>0?'Si allontanano a velocità costante (ΣF = 0)':'Fermi, mani a contatto',12,24);
+  $('r3fa').textContent=push?'−'+FP+' N':'0 N';$('r3fb').textContent=push?'+'+FP+' N':'0 N';
+  $('r3va').textContent=(S.va<0?'−':'')+f(Math.abs(S.va))+' m/s';$('r3vb').textContent=(S.vb>0?'+':'')+f(S.vb)+' m/s';
+  const p=mA()*S.va+mB()*S.vb;$('r3p').textContent=f(Math.abs(p)<1e-9?0:p,1)+' kg·m/s'};
+ const L3=loop(dt=>{const push=S.t<DT;const d=push?Math.min(dt,DT-S.t):0;if(push){S.va-=FP/mA()*d;S.vb+=FP/mB()*d}S.t+=dt;S.a+=S.va*dt;S.b+=S.vb*dt;draw();if(S.b>W/2-.3||S.a<-W/2+.3){S.on=false;draw();return false}});
+ $('go3').onclick=()=>{reset();S.on=true;L3.start()};
+ $('rs3').onclick=()=>{L3.stop();reset();draw()};
+ for(const i of ['mA','mB'])$(i).oninput=()=>{lbl();L3.stop();reset();draw()};
+ lbl();redraw.push(()=>{G=null;draw()});draw();
+ new ResizeObserver(()=>{G=null;draw()}).observe(c)}
+
+/* ---- vero o falso ---- */
+const Q=[
+ ['Un’auto che percorre un rettilineo a 100 km/h costanti ha forza risultante nulla.',1,'Velocità costante in modulo e direzione: per il primo principio ΣF = 0. Il motore spinge, ma attrito e aria compensano esattamente.'],
+ ['Per mantenere in movimento un corpo serve sempre una forza.',0,'Serve solo per compensare gli attriti. Senza attriti un corpo continua a muoversi da solo (primo principio).'],
+ ['Se la forza risultante su un corpo raddoppia, raddoppia la sua velocità.',0,'Raddoppia l’accelerazione, cioè la rapidità con cui cambia la velocità (secondo principio).'],
+ ['Un sasso lanciato in alto, nel punto più alto, è fermo per un istante: lì la forza risultante è zero.',0,'Sul sasso agisce sempre il peso: anche nel punto più alto l’accelerazione vale g verso il basso. Velocità nulla non vuol dire forza nulla.'],
+ ['Nel vuoto un martello e una piuma lasciati cadere insieme arrivano a terra insieme.',1,'Il peso è proporzionale alla massa, quindi a = P/m = g per tutti i corpi.'],
+ ['Un’auto che percorre una curva a velocità costante di 50 km/h ha forza risultante nulla.',0,'La direzione della velocità cambia, quindi c’è accelerazione (centripeta) e una forza risultante verso il centro della curva.'],
+ ['Per un libro fermo sul tavolo, il peso e la reazione del tavolo sono una coppia azione-reazione.',0,'Agiscono sullo stesso corpo. Sono uguali per il secondo principio (a = 0). La reazione al peso è la forza con cui il libro attira la Terra.'],
+ ['In un incidente tra un camion e un’auto, il camion esercita sull’auto una forza maggiore di quella che l’auto esercita sul camion.',0,'Le due forze sono uguali (terzo principio). L’auto subisce un’accelerazione maggiore perché ha massa minore.'],
+ ['Un razzo può accelerare anche nello spazio vuoto, dove non c’è aria da spingere.',1,'Il razzo spinge indietro i gas che espelle; i gas spingono avanti il razzo (terzo principio).']];
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ const n=ans.filter(a=>a!==undefined).length;if(n===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+}
+</script>
+</body>
+</html>

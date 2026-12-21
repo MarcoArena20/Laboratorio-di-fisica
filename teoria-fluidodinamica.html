@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La dinamica dei fluidi</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sulla dinamica dei fluidi: portata ed equazione di continuità, equazione di Bernoulli, tubo di Venturi, legge di Torricelli, tubo di Pitot, sifone, viscosità, legge di Poiseuille, numero di Reynolds, legge di Stokes e resistenza aerodinamica. Tre animazioni interattive (tubo che si stringe, tubo di Venturi, moto laminare e turbolento), esempi svolti, errori comuni, riepilogo e quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:240px}#c2{height:320px}#c3{height:300px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>La dinamica dei fluidi</h1>
+  <p>Teoria di Fluidi, seconda parte. Liquidi e gas in movimento: la portata, l’equazione di continuità, l’equazione di Bernoulli e le sue applicazioni, poi i fluidi reali con la viscosità, il numero di Reynolds e la resistenza dell’aria.</p>
+  <div class="laws">
+    <a href="#continuita"><b>Equazione di continuità</b><span>S₁v₁ = S₂v₂</span></a>
+    <a href="#bernoulli"><b>Equazione di Bernoulli</b><span>p + ½ρv² + ρgh = cost.</span></a>
+    <a href="#viscosita"><b>Legge di Poiseuille</b><span>Q = πr⁴Δp / (8ηL)</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#ideale">Il fluido ideale</a><a href="#continuita">Continuità</a><a href="#bernoulli">Bernoulli</a><a href="#applicazioni">Venturi, Torricelli, Pitot</a><a href="#viscosita">Viscosità</a><a href="#resistenza">Resistenza del mezzo</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="ideale">
+  <h2><small>Un modello semplice</small>Il fluido ideale e le linee di flusso</h2>
+  <div class="txt">
+    <p>Per studiare un fluido in movimento si parte da un modello semplificato, il <b>fluido ideale</b>: <b>incomprimibile</b> (la densità non cambia), <b>non viscoso</b> (nessun attrito interno né con le pareti) e in <b>moto stazionario</b> (in ogni punto la velocità non cambia nel tempo, anche se cambia da punto a punto). Acqua e olio in un tubo si avvicinano bene a questo modello; anche l’aria, finché la sua velocità resta molto minore di quella del suono.</p>
+    <p>Il moto si rappresenta con le <b>linee di flusso</b>: curve tangenti in ogni punto alla velocità del fluido. In moto stazionario sono le traiettorie delle particelle e non si incrociano mai. Dove le linee si avvicinano, il fluido va più veloce.</p>
+  </div>
+</section>
+
+<section id="continuita">
+  <h2><small>Quanto fluido passa</small>Portata ed equazione di continuità</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>In un tubo percorso da un fluido incomprimibile, la portata è la stessa in ogni sezione: dove il tubo si stringe, il fluido accelera.</p><p class="eq">Q = S·v = costante</p></div>
+    <p>La <b>portata</b> Q è il volume di fluido che attraversa una sezione in un secondo, in m³/s (o in litri al secondo: 1 L/s = 10⁻³ m³/s). In un tempo Δt il fluido avanza di v·Δt, quindi attraverso la sezione S passa il volume di un cilindro S·v·Δt: <span class="eqline">Q = ΔV/Δt = S·v</span></p>
+    <p>Se il fluido non si comprime e il tubo non ha perdite, il volume che entra da una parte in un secondo deve uscire dall’altra: <span class="eqline">S₁·v₁ = S₂·v₂</span> Per un tubo circolare S = πd²/4, quindi la velocità va come l’inverso del quadrato del diametro: dimezzando il diametro la velocità quadruplica. È ciò che succede quando si schiaccia la punta della canna da giardino, o nei tratti stretti di un fiume, dove la corrente è più forte.</p>
+    <div class="box"><h4>Esempio svolto: la canna da giardino</h4>
+      <ol class="steps">
+        <li>Dal rubinetto escono 0,3 L/s in una canna di diametro 2 cm. Sezione: <span class="eqline">S = π·0,01² = 3,14·10⁻⁴ m²</span></li>
+        <li>Velocità nella canna: <span class="eqline">v = Q/S = 3·10⁻⁴ / 3,14·10⁻⁴ ≈ 0,95 m/s</span></li>
+        <li>Con il pollice riduciamo l’uscita a 0,5 cm²: <span class="eqline">v = 3·10⁻⁴ / 5·10⁻⁵ = 6 m/s</span> più di sei volte più veloce: il getto arriva molto più lontano.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: il tubo che si stringe</h3>
+    <p class="hint">Cambia il diametro del tratto centrale e guarda le particelle. Dove sono più veloci?</p>
+    <canvas id="c1" aria-label="Tubo con un restringimento e particelle che scorrono più veloci nel tratto stretto"></canvas>
+    <div class="ctl">
+      <label>Diametro del tratto centrale (quello largo è 8 cm) <output id="o1d"></output><input id="d1" type="range" min="2" max="12" step="0.5" value="4"></label>
+      <label>Portata <output id="o1q"></output><input id="q1" type="range" min="0.5" max="3" step="0.1" value="1"></label>
+    </div>
+    <div class="read"><div>v nel tratto largo<b id="r1a"></b></div><div>v nel tratto centrale<b id="r1b"></b></div><div>S·v nei due tratti<b id="r1q"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="bernoulli">
+  <h2><small>L’energia del fluido</small>L’equazione di Bernoulli</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Lungo una linea di flusso di un fluido ideale in moto stazionario, la somma di pressione, energia cinetica per unità di volume ed energia potenziale per unità di volume resta costante.</p><p class="eq">p + ½ρv² + ρgh = costante</p></div>
+    <p>È il teorema dell’energia cinetica applicato a una porzione di fluido. Mentre la porzione avanza nel tubo, la pressione dietro di essa compie un lavoro positivo p₁ΔV e quella davanti un lavoro negativo −p₂ΔV. Il peso compie il lavoro −ρΔVg(h₂ − h₁). La somma è uguale alla variazione di energia cinetica ½ρΔV(v₂² − v₁²). Dividendo per ΔV e riordinando: <span class="eqline">p₁ + ½ρv₁² + ρgh₁ = p₂ + ½ρv₂² + ρgh₂</span></p>
+    <p>I tre termini sono tutti pressioni (pascal, cioè joule per metro cubo): p è la <b>pressione statica</b>, ½ρv² la <b>pressione dinamica</b>, ρgh la <b>pressione idrostatica</b>. Se il fluido è fermo (v = 0) l’equazione diventa la legge di Stevino. Se il tubo è orizzontale resta <span class="eqline">p + ½ρv² = costante</span> cioè: <b>dove il fluido è più veloce, la pressione è più bassa</b>. Per accelerare, il fluido deve essere spinto da dietro più di quanto sia frenato davanti: per questo va da pressione alta a pressione bassa.</p>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: il tubo di Venturi</h3>
+    <p class="hint">I tubicini verticali mostrano la pressione nel tubo: più alta è la colonna, maggiore è la pressione. Aumenta la portata.</p>
+    <canvas id="c2" aria-label="Tubo di Venturi con tre tubicini verticali: nella strozzatura il livello è più basso"></canvas>
+    <div class="ctl">
+      <label>Portata <output id="o2q"></output><input id="q2" type="range" min="0" max="3" step="0.1" value="1.5"></label>
+    </div>
+    <div class="read"><div>v₁ / v₂<b id="r2v"></b></div><div>Dislivello h₁ − h₂<b id="r2h"></b></div><div>Pressione nella strozzatura<b id="r2p"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="applicazioni">
+  <h2><small>Bernoulli al lavoro</small>Venturi, Torricelli, Pitot e il sifone</h2>
+  <div class="txt">
+    <p><b>Tubo di Venturi.</b> In una strozzatura orizzontale la velocità aumenta (continuità) e la pressione cala (Bernoulli). Il dislivello h₁ − h₂ tra due tubicini verticali vale (v₂² − v₁²)/(2g): misurandolo si ricava la portata. Lo stesso effetto aspira il profumo nel nebulizzatore e il carburante nel carburatore.</p>
+    <p><b>Legge di Torricelli.</b> Da un foro a profondità h sotto la superficie libera di un serbatoio largo, il liquido esce con <span class="eqline">v = √(2gh)</span> la stessa velocità di un sasso caduto da quell’altezza (sulla superficie e nel foro la pressione è quella atmosferica e la superficie scende lentamente). Il getto disegna una parabola, e il serbatoio si svuota sempre più lentamente perché, al calare di h, cala anche v.</p>
+    <p><b>Tubo di Pitot.</b> Davanti alla presa frontale l’aria si ferma e la pressione sale di ½ρv²; le prese laterali misurano la pressione statica. Un manometro collegato alle due prese misura la pressione dinamica, da cui v = √(2Δp/ρ). È l’anemometro degli aerei.</p>
+    <p><b>Il sifone.</b> Un tubo pieno di liquido scavalca il bordo di una vasca e scarica più in basso: il liquido esce con v = √(2gΔ), con Δ dislivello tra superficie e uscita. Nel punto più alto la pressione è minore di quella atmosferica, p<sub>colmo</sub> = p₀ − ρgh − ½ρv²: per l’acqua il colmo non può superare circa 10 m, altrimenti l’acqua bolle a temperatura ambiente e la colonna si spezza.</p>
+    <div class="box"><h4>Esempio svolto: il foro nella botte</h4>
+      <ol class="steps">
+        <li>Una botte è piena di vino fino a 80 cm sopra un foro alto 40 cm dal pavimento. Velocità di uscita: <span class="eqline">v = √(2 · 9,81 · 0,8) ≈ 3,96 m/s</span></li>
+        <li>Tempo di caduta del getto dal foro al pavimento: <span class="eqline">t = √(2 · 0,4/9,81) ≈ 0,29 s</span></li>
+        <li>Gittata: <span class="eqline">x = v·t ≈ 1,13 m</span> Si può scrivere anche x = 2√(h·y) = 2√(0,8 · 0,4).</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="viscosita">
+  <h2><small>I fluidi reali</small>Viscosità, Poiseuille e Reynolds</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Nei fluidi reali gli strati vicini che scorrono a velocità diverse si frenano a vicenda: è la <b>viscosità</b>, misurata dal coefficiente η in pascal per secondo (Pa·s). L’acqua ha η ≈ 0,001 Pa·s, l’olio d’oliva circa 0,08, la glicerina circa 1,4, il miele circa 10. La viscosità dei liquidi diminuisce molto quando si scaldano.</p>
+    <p>In un tubo il fluido a contatto con la parete è fermo e quello al centro è il più veloce: nel moto ordinato, detto <b>laminare</b>, il profilo delle velocità è una parabola. Per mantenere il moto contro l’attrito interno serve una differenza di pressione Δp fra le estremità. La portata segue la <b>legge di Poiseuille</b>: <span class="eqline">Q = π·r⁴·Δp / (8·η·L)</span> Il raggio compare alla quarta potenza: dimezzando il raggio la portata diventa 16 volte più piccola. È per questo che un piccolo restringimento di un’arteria riduce tanto il flusso del sangue.</p>
+    <p><b>Laminare o turbolento?</b> Quando la velocità cresce, il moto ordinato si rompe in vortici: è il moto <b>turbolento</b>. Lo decide il <b>numero di Reynolds</b>, che confronta l’inerzia del fluido con la viscosità: <span class="eqline">Re = ρ·v·d / η</span> In un tubo il moto è laminare se Re è minore di circa 2000-2300 e turbolento sopra circa 4000. Il fumo di un bastoncino d’incenso sale prima in un filo liscio (laminare) e poi si scompone in riccioli (turbolento).</p>
+    <p id="stokes"><b>Legge di Stokes.</b> Una sfera di raggio r che si muove lentamente in un fluido viscoso subisce la forza <span class="eqline">F = 6π·η·r·v</span> Una sferetta che cade nell’olio raggiunge presto la velocità limite v = 2r²(ρ<sub>s</sub> − ρ<sub>l</sub>)g/(9η): misurandola si ricava la viscosità.</p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: laminare o turbolento?</h3>
+    <p class="hint">Un filo di colorante entra in un tubo di 2 cm di diametro. Aumenta la velocità o cambia liquido: quando il filo si rompe?</p>
+    <canvas id="c3" aria-label="Tubo con un filo di colorante e il profilo delle velocità, laminare o turbolento"></canvas>
+    <div class="ctl">
+      <label>Velocità media <output id="o3v"></output><input id="v3" type="range" min="0.01" max="0.5" step="0.01" value="0.05"></label>
+      <label>Liquido <output id="o3l"></output><input id="l3" type="range" min="0" max="2" step="1" value="0"></label>
+    </div>
+    <div class="read"><div>Numero di Reynolds<b id="r3r"></b></div><div>Tipo di moto<b id="r3m"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="resistenza">
+  <h2><small>Muoversi in un fluido</small>La resistenza del mezzo</h2>
+  <div class="txt">
+    <p>Un corpo che si muove in un fluido subisce una forza opposta alla velocità. A bassa velocità e per corpi piccoli prevale l’attrito viscoso (Stokes, proporzionale a v). Per corpi grandi e veloci nell’aria, come auto, ciclisti e paracadutisti, il corpo deve spostare continuamente il fluido davanti a sé e la resistenza cresce con il quadrato della velocità: <span class="eqline">R = ½·C·ρ·S·v²</span> dove S è la superficie frontale e C il coefficiente di resistenza, che dipende dalla forma (circa 0,05 per un corpo affusolato, 0,3 per un’auto, 0,5 per una sfera, 1,3 per un paracadute).</p>
+    <p>Un corpo che cade accelera finché la resistenza non eguaglia il peso; da lì scende a <b>velocità limite</b> costante: <span class="eqline">v<sub>lim</sub> = √(2mg / (CρS))</span> Un paracadutista a pancia in giù arriva a circa 200 km/h; aprendo il paracadute C·S diventa circa cinquanta volte più grande e la velocità limite scende a 5-6 m/s.</p>
+    <p>Poiché la resistenza cresce con v², la potenza necessaria per vincerla cresce con v³: raddoppiare la velocità in bicicletta richiede circa otto volte la potenza.</p>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Dove il tubo si stringe l’acqua rallenta, perché “fa più fatica” a passare.</p><p class="si">Per l’equazione di continuità accelera: lo stesso volume al secondo deve passare da una sezione più piccola.</p></div>
+    <div><p class="no">Dove il fluido è più veloce la pressione è più alta, perché “spinge di più”.</p><p class="si">È il contrario (Bernoulli): in un tubo orizzontale, dove v è maggiore, la pressione statica è minore.</p></div>
+    <div><p class="no">L’ala vola perché l’aria sopra deve “ricongiungersi” con quella sotto nello stesso tempo.</p><p class="si">Quella dei “tempi uguali” è un mito: l’aria sopra arriva anzi prima. La portanza nasce perché l’ala devia l’aria verso il basso; Bernoulli descrive la minore pressione sopra, ma senza quella regola.</p></div>
+    <div><p class="no">L’equazione di Bernoulli vale sempre.</p><p class="si">Vale per fluidi ideali in moto stazionario, lungo una linea di flusso. Con viscosità e turbolenza una parte dell’energia si dissipa in calore.</p></div>
+    <div><p class="no">Con un tubo largo il doppio passa il doppio dell’acqua.</p><p class="si">Nel moto laminare, a parità di Δp, la portata cresce con r⁴: raddoppiando il raggio diventa 16 volte più grande.</p></div>
+    <div><p class="no">Un corpo che cade nell’aria accelera sempre con g.</p><p class="si">Solo nel vuoto. Nell’aria la resistenza cresce con v² e il corpo raggiunge una velocità limite.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo</h2>
+  <p class="lead">Le grandezze e le leggi di questa pagina. Per i fluidi fermi c’è la pagina <a href="teoria-fluidostatica.html" target="_top">La statica dei fluidi</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead>
+    <tbody>
+      <tr><td>Portata</td><td>Q = S·v</td><td>m³/s</td><td>1 L/s = 10⁻³ m³/s</td></tr>
+      <tr><td>Equazione di continuità</td><td>S₁v₁ = S₂v₂</td><td>—</td><td>tubo stretto ⇒ fluido veloce</td></tr>
+      <tr><td>Equazione di Bernoulli</td><td>p + ½ρv² + ρgh = cost.</td><td>Pa</td><td>fluido ideale, moto stazionario</td></tr>
+      <tr><td>Legge di Torricelli</td><td>v = √(2gh)</td><td>m/s</td><td>come la caduta libera da h</td></tr>
+      <tr><td>Tubo di Pitot</td><td>Δp = ½ρv²</td><td>Pa</td><td>misura la velocità dell’aria</td></tr>
+      <tr><td>Legge di Poiseuille</td><td>Q = πr⁴Δp/(8ηL)</td><td>m³/s</td><td>moto laminare, cresce con r⁴</td></tr>
+      <tr><td>Numero di Reynolds</td><td>Re = ρvd/η</td><td>numero puro</td><td>laminare sotto circa 2000</td></tr>
+      <tr><td>Legge di Stokes</td><td>F = 6πηrv</td><td>N</td><td>sfera lenta in fluido viscoso</td></tr>
+      <tr><td>Resistenza aerodinamica</td><td>R = ½CρSv²</td><td>N</td><td>v<sub>lim</sub> = √(2mg/(CρS))</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[['Portata e continuità','continuita.html','S₁v₁ = S₂v₂'],['Tubo di Venturi','venturi.html','Bernoulli'],['Legge di Torricelli','svuotamento.html','v = √(2gh)'],['Il sifone','sifone.html','colmo massimo 10 m'],['Tubo di Pitot','pitot.html','Δp = ½ρv²'],['Viscosimetro a sfera','stokes.html','legge di Stokes'],['Poiseuille e Reynolds','poiseuille.html','Q ∝ r⁴'],['Il paracadutista','aerodinamica.html','R = ½CρSv²']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const WAT='rgba(64,150,230,.45)',rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+// tempi di transito lungo un tubo con velocità v(x), per muovere le particelle
+const path=(vf,L)=>{const n=300,tt=[0];for(let i=1;i<=n;i++)tt.push(tt[i-1]+L/n/vf((i-.5)/n*L));return{n,tt,L}};
+const posAt=(T,x0,t)=>{const u=x0/T.L*T.n,i=Math.min(T.n-1,Math.floor(u)),t0=T.tt[i]+(T.tt[i+1]-T.tt[i])*(u-i),tm=(t0+t)%T.tt[T.n];let lo=0,hi=T.n;while(hi-lo>1){const m=(lo+hi)>>1;if(T.tt[m]<=tm)lo=m;else hi=m}return(lo+(tm-T.tt[lo])/(T.tt[lo+1]-T.tt[lo]))/T.n*T.L};
+const prof=(x,R1,R2,a,b,c,d)=>{const s=u=>(1-Math.cos(Math.PI*Math.max(0,Math.min(1,u))))/2;return x<a?R1:x<b?R1+(R2-R1)*s((x-a)/(b-a)):x<c?R2:x<d?R2+(R1-R2)*s((x-c)/(d-c)):R1};
+const vis=c=>{let on=true;new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(c);return()=>on};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- 1: tubo che si stringe ---- */
+{const c=$('c1'),D=()=>+$('d1').value,Q=()=>+$('q1').value,L=1.3;let t=0,T=null,key='';
+ const R=x=>prof(x,.04,D()/200,.4,.5,.8,.9),v=x=>Q()/1000/(Math.PI*R(x)**2);
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const k=D()+'|'+Q();if(k!==key){T=path(v,L);key=k}
+  const sx=(w-20)/L,ox=10,cy=h/2,sy=Math.min(sx*1.6,(h*.8)/.12),X=u=>ox+u*sx,n=100;
+  x.fillStyle=WAT;x.beginPath();for(let i=0;i<=n;i++){const u=i/n*L;x.lineTo(X(u),cy-R(u)*sy)}for(let i=n;i>=0;i--){const u=i/n*L;x.lineTo(X(u),cy+R(u)*sy)}x.closePath();x.fill();
+  x.strokeStyle=C.ink;x.lineWidth=3;for(const s of[-1,1]){x.beginPath();for(let i=0;i<=n;i++){const u=i/n*L;x.lineTo(X(u),cy+s*R(u)*sy)}x.stroke()}
+  x.fillStyle='#ffffff';for(let i=0;i<120;i++){const u=posAt(T,rnd(i)*L,t),fy=rnd(i+400)*1.7-.85;x.beginPath();x.arc(X(u),cy+fy*R(u)*sy,2.2,0,7);x.fill()}
+  for(const u of[.2,.65]){const vv=v(u);arrow(x,X(u)-20,cy,X(u)-20+Math.min(160,vv*60),cy,C.acc,4)}
+  const v1=v(.2),v2=v(.65);$('r1a').textContent=f(v1,2)+' m/s';$('r1b').textContent=f(v2,2)+' m/s';$('r1q').textContent=f(Q(),1)+' L/s'});
+ const on=vis(c);const L1=loop(dt=>{if(on()&&!still){t+=dt;draw()}});L1.start();
+ const lbl=()=>{$('o1d').textContent=f(D(),1)+' cm';$('o1q').textContent=f(Q(),1)+' L/s';draw()};for(const i of['d1','q1'])$(i).oninput=lbl;lbl()}
+
+/* ---- 2: tubo di Venturi ---- */
+{const c=$('c2'),Q=()=>+$('q2').value,L=1.3,R1=.035,R2=.0175,H1=.6,XS=[.22,.65,1.1];let t=0,T=null,key='',lv=[H1,H1,H1];
+ const R=x=>prof(x,R1,R2,.45,.55,.75,.95),v=x=>Math.max(1e-6,Q())/1000/(Math.PI*R(x)**2),hd=x=>H1-(v(x)**2-v(.1)**2)/(2*9.81);
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const k=''+Q();if(k!==key){T=path(v,L);key=k}
+  const sx=(w-20)/L,ox=10,cy=h-50,sy=Math.min(sx*1.4,40/R1),vs=(cy-20)/.75,X=u=>ox+u*sx,n=100;
+  x.fillStyle=WAT;x.beginPath();for(let i=0;i<=n;i++){const u=i/n*L;x.lineTo(X(u),cy-R(u)*sy)}for(let i=n;i>=0;i--){const u=i/n*L;x.lineTo(X(u),cy+R(u)*sy)}x.closePath();x.fill();
+  XS.forEach((u,i)=>{const top=cy-lv[i]*vs,yt=cy-R(u)*sy;if(top<yt){x.fillStyle=WAT;x.fillRect(X(u)-6,top,12,yt-top)}x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(X(u)-7,yt);x.lineTo(X(u)-7,10);x.moveTo(X(u)+7,yt);x.lineTo(X(u)+7,10);x.stroke();
+   x.fillStyle=C.ink;x.font='600 13px Lexend,sans-serif';x.textAlign='left';x.fillText(f(lv[i]*100,0)+' cm',X(u)+11,Math.max(16,top+4))});
+  x.strokeStyle=C.ink;x.lineWidth=3;for(const s of[-1,1]){x.beginPath();for(let i=0;i<=n;i++){const u=i/n*L;x.lineTo(X(u),cy+s*R(u)*sy)}x.stroke()}
+  if(Q()>0){x.fillStyle='#ffffff';for(let i=0;i<90;i++){const u=posAt(T,rnd(i)*L,t),fy=rnd(i+400)*1.6-.8;x.beginPath();x.arc(X(u),cy+fy*R(u)*sy,2,0,7);x.fill()}}
+  const dh=(v(.65)**2-v(.1)**2)/(2*9.81);$('r2v').textContent=Q()>0?f(v(.1),2)+' / '+f(v(.65),2)+' m/s':'0 / 0 m/s';$('r2h').textContent=f(Q()>0?dh*100:0,1)+' cm';$('r2p').textContent=Q()>0&&hd(.65)<0?'sotto l’atmosfera':'sopra l’atmosfera'});
+ const on=vis(c);const L2=loop(dt=>{if(!on())return;t+=still?0:dt;const tg=XS.map(u=>Q()>0?Math.max(0,hd(u)):H1);lv=lv.map((l,i)=>l+(tg[i]-l)*Math.min(1,dt*3));draw()});L2.start();
+ const lbl=()=>{$('o2q').textContent=f(Q(),1)+' L/s';draw()};$('q2').oninput=lbl;lbl()}
+
+/* ---- 3: laminare o turbolento ---- */
+{const c=$('c3'),LQ=[['acqua',1000,.001],['olio d’oliva',920,.084],['glicerina',1260,1.41]],VV=()=>+$('v3').value,LL=()=>LQ[+$('l3').value],d=.02;let t=0;
+ const Re=()=>LL()[1]*VV()*d/LL()[2];
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const re=Re(),turb=re>4000,tr=re>2300&&!turb,cy=h*.38,R=h*.22,x0=20,x1=w-20;
+  x.fillStyle=WAT;x.fillRect(x0,cy-R,x1-x0,2*R);x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.moveTo(x0,cy-R);x.lineTo(x1,cy-R);x.moveTo(x0,cy+R);x.lineTo(x1,cy+R);x.stroke();
+  // filo di colorante
+  x.strokeStyle=C.fp;x.lineWidth=3;x.beginPath();const amp=turb?1:tr?.35:0;for(let px=x0+30;px<x1;px+=3){const u=(px-x0-30)/(x1-x0),grow=Math.min(1,u*3),y=cy+amp*grow*R*.8*(Math.sin(px*.06-t*9)*.6+Math.sin(px*.13+t*5)*.4);px===x0+30?x.moveTo(px,y):x.lineTo(px,y)}x.stroke();
+  if(turb)for(let i=0;i<40;i++){const px=x0+80+rnd(i)*(x1-x0-90),py=cy+(rnd(i+9)*2-1)*R*.85+Math.sin(t*6+i)*4;x.fillStyle='rgba(215,38,61,.35)';x.beginPath();x.arc(px,py,3+rnd(i+3)*4,0,7);x.fill()}
+  x.fillStyle=C.fp;x.fillRect(x0+20,cy-3,12,6);
+  // profilo di velocità
+  const by=h*.72,bh=h*.24,bx=40;x.fillStyle=C.ink;x.font='600 13px Lexend,sans-serif';x.textAlign='left';x.fillText('profilo delle velocità',bx,by-6);
+  for(let i=0;i<9;i++){const u=-1+2*i/8,p=turb?Math.pow(1-Math.abs(u),1/7)*.85:1-u*u;if(p>.02)arrow(x,bx,by+bh/2+u*bh/2*.9,bx+p*(w*.45),by+bh/2+u*bh/2*.9,C.fn,2.5)}
+  $('r3r').textContent=f(re,0);$('r3m').textContent=turb?'turbolento':tr?'di transizione':'laminare'});
+ const on=vis(c);const L3=loop(dt=>{if(on()&&!still){t+=dt;draw()}});L3.start();
+ const lbl=()=>{$('o3v').textContent=f(VV()*100,0)+' cm/s';$('o3l').textContent=LL()[0];draw()};for(const i of['v3','l3'])$(i).oninput=lbl;lbl()}
+
+const Q=[
+ ['Se il diametro di un tubo si dimezza, la velocità dell’acqua raddoppia.',0,'Quadruplica: la sezione diventa un quarto e S·v deve restare costante.'],
+ ['In un tubo orizzontale, dove l’acqua è più veloce la pressione è più bassa.',1,'Dall’equazione di Bernoulli: p + ½ρv² è costante, quindi se v cresce p diminuisce.'],
+ ['Per un fluido fermo l’equazione di Bernoulli si riduce alla legge di Stevino.',1,'Con v = 0 resta p + ρgh = costante, cioè p = p₀ + ρg·(profondità).'],
+ ['L’acqua esce da un foro con la stessa velocità che avrebbe un sasso caduto dalla superficie del liquido fino al foro.',1,'È la legge di Torricelli: v = √(2gh).'],
+ ['Un serbatoio che si svuota da un foro sul fondo si abbassa sempre con la stessa rapidità.',0,'Calando h cala anche la velocità di uscita: il livello scende sempre più lentamente.'],
+ ['Con un sifone l’acqua può superare un colmo alto 15 metri.',0,'Nel colmo la pressione sarebbe minore di zero: oltre circa 10 m l’acqua bolle e la colonna si spezza.'],
+ ['Raddoppiando il raggio di un tubo sottile, a parità di pressione la portata diventa 16 volte più grande.',1,'Per la legge di Poiseuille Q è proporzionale a r⁴: 2⁴ = 16.'],
+ ['Il miele scorre lentamente perché è molto denso.',0,'Scorre lentamente perché è molto viscoso (η circa 10 000 volte quella dell’acqua); la sua densità è solo 1,4 volte quella dell’acqua.'],
+ ['Il moto in un tubo diventa turbolento quando il numero di Reynolds è grande.',1,'Re = ρvd/η: velocità alte, tubi larghi e fluidi poco viscosi favoriscono la turbolenza.'],
+ ['Raddoppiando la velocità di un’auto, la resistenza dell’aria raddoppia.',0,'Quadruplica, perché R = ½CρSv² dipende dal quadrato della velocità.']];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

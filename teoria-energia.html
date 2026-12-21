@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lavoro ed energia</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo su lavoro ed energia del punto materiale: lavoro di una forza, teorema dell’energia cinetica, forze conservative ed energia potenziale, conservazione dell’energia meccanica, attrito, potenza e rendimento. Tre animazioni interattive (cassa tirata, skater nella mezzapipe, salire le scale), esempi svolti, errori comuni, riepilogo e quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c2{height:300px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Lavoro ed energia</h1>
+  <p>Teoria di Meccanica, punto materiale. Il lavoro di una forza, l’energia cinetica e potenziale, la conservazione dell’energia meccanica e la potenza: un modo nuovo, spesso più semplice, di risolvere i problemi di dinamica.</p>
+  <div class="laws">
+    <a href="#lavoro"><b>Lavoro di una forza</b><span>W = F·s·cos θ</span></a>
+    <a href="#cinetica"><b>Teorema dell’energia cinetica</b><span>W<sub>tot</sub> = ΔK</span></a>
+    <a href="#conservazione"><b>Conservazione dell’energia</b><span>K + U = costante</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#lavoro">Lavoro</a><a href="#cinetica">Energia cinetica</a><a href="#potenziale">Energia potenziale</a><a href="#conservazione">Conservazione</a><a href="#attrito">Attrito ed energia dissipata</a><a href="#potenza">Potenza</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="lavoro">
+  <h2><small>Forza e spostamento</small>Il lavoro di una forza</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Il lavoro di una forza costante è il prodotto tra lo spostamento e la componente della forza nella direzione dello spostamento.</p><p class="eq">W = F·s·cos θ</p></div>
+    <p>Nel linguaggio di tutti i giorni “lavorare” vuol dire fare fatica. In fisica il <b>lavoro</b> ha un significato preciso: una forza compie lavoro quando il suo punto di applicazione si sposta e la forza ha una componente lungo lo spostamento. Reggere una valigia ferma stanca, ma la forza non compie lavoro, perché la valigia non si sposta.</p>
+    <p>Se la forza <span class="v">F</span> forma un angolo θ con lo spostamento <span class="v">s</span>, solo la componente parallela F<sub>∥</sub> = F·cos θ aiuta (o ostacola) il moto: <span class="eqline">W = <span class="v">F</span> · <span class="v">s</span> = F·s·cos θ</span> Il lavoro è uno scalare e si misura in <b>joule</b>: 1 J = 1 N · 1 m.</p>
+    <h3>Il segno del lavoro</h3>
+    <ul>
+      <li>θ &lt; 90°: <b>lavoro motore</b>, positivo (la forza spinge nel verso del moto);</li>
+      <li>θ = 90°: <b>lavoro nullo</b> (per esempio il peso su un piano orizzontale, la forza centripeta nel moto circolare);</li>
+      <li>θ &gt; 90°: <b>lavoro resistente</b>, negativo (per esempio l’attrito, che è sempre opposto al moto).</li>
+    </ul>
+    <h3>Forze variabili: il lavoro come area</h3>
+    <p>Nel grafico della componente F<sub>∥</sub> in funzione della posizione, il lavoro è l’<b>area sotto la curva</b>. Per una forza costante è un rettangolo; per una molla, che esercita F = k·x, è un triangolo: per allungarla di x serve il lavoro <span class="eqline">W = ½·k·x²</span> Quando le forze sono più di una, il <b>lavoro totale</b> è la somma dei lavori delle singole forze, ed è uguale al lavoro della forza risultante.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: tirare una cassa</h3>
+    <p class="hint">La cassa si sposta di 2 m verso destra. Cambia l’intensità e l’angolo della forza: quando il lavoro è zero? Quando è negativo?</p>
+    <canvas id="c1" aria-label="Cassa tirata da una forza inclinata con le sue componenti parallela e perpendicolare allo spostamento"></canvas>
+    <div class="ctl">
+      <label>Forza F <output id="o1F"></output><input id="F1" type="range" min="0" max="50" step="1" value="30"></label>
+      <label>Angolo θ tra forza e spostamento <output id="o1t"></output><input id="t1" type="range" min="0" max="180" step="5" value="30"></label>
+    </div>
+    <div class="read"><div>F<sub>∥</sub> = F·cos θ<b id="r1p"></b></div><div>F<sub>⊥</sub> = F·sin θ<b id="r1q"></b></div><div>Lavoro su 2 m<b id="r1w"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="cinetica">
+  <h2><small>L’energia del movimento</small>Il teorema dell’energia cinetica</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Il lavoro totale compiuto su un corpo è uguale alla variazione della sua energia cinetica.</p><p class="eq">W<sub>tot</sub> = K<sub>f</sub> − K<sub>i</sub> &nbsp;&nbsp; K = ½·m·v²</p></div>
+    <p>Prendiamo una forza risultante costante F lungo lo spostamento s. Dal secondo principio a = F/m, e dalla legge del moto uniformemente accelerato v<sub>f</sub>² − v<sub>i</sub>² = 2·a·s. Moltiplicando per m/2 si ottiene <span class="eqline">F·s = ½·m·v<sub>f</sub>² − ½·m·v<sub>i</sub>²</span> A sinistra c’è il lavoro, a destra la variazione della grandezza <b>K = ½·m·v²</b>, l’<b>energia cinetica</b>. Il risultato vale anche per forze variabili e traiettorie curve: è il <b>teorema dell’energia cinetica</b> (o delle forze vive).</p>
+    <p>L’energia cinetica è sempre positiva o nulla, e dipende dal <b>quadrato</b> della velocità: raddoppiando la velocità l’energia quadruplica. Il teorema dice che il lavoro è il modo in cui una forza <b>trasferisce energia</b> a un corpo: lavoro positivo la aumenta, lavoro negativo la toglie.</p>
+    <div class="box"><h4>Esempio svolto: lo spazio di frenata</h4>
+      <p>Un’auto di 1200 kg frena con una forza d’attrito costante di 7200 N. Quanto spazio serve per fermarsi a 50 km/h (13,9 m/s) e a 100 km/h (27,8 m/s)?</p>
+      <ol class="steps">
+        <li>Alla fine l’auto è ferma, quindi ΔK = −½·m·v². Il lavoro dell’attrito è −F·d. <span class="eqline">−F·d = −½·m·v²</span></li>
+        <li>Ricaviamo lo spazio di frenata. <span class="eqline">d = m·v² / (2F)</span></li>
+        <li>A 50 km/h: d = 1200 · 13,9² / 14400 ≈ <b>16 m</b>. A 100 km/h: d ≈ <b>64 m</b>.</li>
+      </ol>
+      <p>Raddoppiando la velocità lo spazio di frenata quadruplica: è il motivo per cui la velocità conta così tanto nella sicurezza stradale.</p>
+    </div>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Barre dello spazio di frenata a 30, 50, 70, 100 e 130 chilometri orari">
+      <g font-family="Lexend,sans-serif" font-size="15" fill="var(--ink)">
+        <text x="10" y="24" font-weight="600">Spazio di frenata (stessa forza frenante)</text>
+        <text x="10" y="60">30 km/h</text><rect x="90" y="47" width="14" height="18" rx="4" fill="var(--fn)"/><text x="112" y="61">6 m</text>
+        <text x="10" y="100">50 km/h</text><rect x="90" y="87" width="38" height="18" rx="4" fill="var(--fn)"/><text x="136" y="101">16 m</text>
+        <text x="10" y="140">70 km/h</text><rect x="90" y="127" width="75" height="18" rx="4" fill="var(--fn)"/><text x="173" y="141">31 m</text>
+        <text x="10" y="180">100 km/h</text><rect x="90" y="167" width="154" height="18" rx="4" fill="var(--acc)"/><text x="252" y="181">64 m</text>
+        <text x="10" y="220">130 km/h</text><rect x="90" y="207" width="260" height="18" rx="4" fill="var(--fp)"/><text x="300" y="242" text-anchor="end">109 m</text>
+      </g>
+    </svg>
+    <figcaption>Lo spazio di frenata cresce con il quadrato della velocità (auto di 1200 kg, forza frenante 7200 N, senza tempo di reazione).</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="potenziale">
+  <h2><small>L’energia di posizione</small>Forze conservative ed energia potenziale</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Solleviamo un libro di massa m da terra fino a uno scaffale alto h. Qualunque strada seguiamo (dritta, a zig-zag, passando prima per il soffitto), il lavoro del peso è sempre <span class="eqline">W<sub>P</sub> = −m·g·h</span> perché nei tratti orizzontali il peso non lavora e nei tratti verticali conta solo il dislivello. Una forza il cui lavoro tra due punti <b>non dipende dal percorso</b> si chiama <b>conservativa</b>. Equivalentemente, il suo lavoro lungo un percorso chiuso è zero.</p>
+    <p>Per una forza conservativa possiamo definire una funzione della sola posizione, l’<b>energia potenziale</b> U, tale che <span class="eqline">W<sub>cons</sub> = −ΔU = U<sub>i</sub> − U<sub>f</sub></span> L’energia potenziale è “lavoro messo da parte”: sollevando il libro facciamo lavoro contro il peso, e il libro, cadendo, lo restituisce sotto forma di energia cinetica.</p>
+    <h3>Due energie potenziali da ricordare</h3>
+    <ul>
+      <li><b>Gravitazionale</b> (vicino alla superficie terrestre): <span class="eqline">U = m·g·h</span> dove h è la quota rispetto a un livello di riferimento scelto da noi. Il livello zero è arbitrario: contano solo le <b>differenze</b> di energia potenziale.</li>
+      <li><b>Elastica</b> (molla di costante k deformata di x): <span class="eqline">U = ½·k·x²</span> con zero quando la molla è a riposo. È positiva sia se la molla è allungata sia se è compressa.</li>
+    </ul>
+    <p>Sono conservative anche la forza elastica, la gravitazione universale e la forza elettrica. <b>Non</b> sono conservative l’attrito e la resistenza dell’aria: il loro lavoro dipende dalla strada fatta, e per loro non esiste un’energia potenziale.</p>
+    <h3>Forza e pendenza</h3>
+    <p>In una dimensione la forza conservativa è legata alla pendenza del grafico di U: <span class="eqline">F = −ΔU/Δx</span> La forza spinge sempre verso dove U diminuisce. Nei minimi di U c’è equilibrio stabile, nei massimi equilibrio instabile.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 260" role="img" aria-label="Tre percorsi diversi tra il punto A in basso e il punto B in alto: il lavoro del peso è lo stesso">
+      <rect x="0" y="226" width="360" height="34" fill="var(--ground)"/>
+      <path d="M40 220L320 60" stroke="var(--acc)" stroke-width="4" fill="none"/>
+      <path d="M40 220V60H320" stroke="var(--fn)" stroke-width="4" fill="none" stroke-dasharray="10 6"/>
+      <path d="M40 220L320 167L40 113L320 60" stroke="var(--ff)" stroke-width="3" fill="none" stroke-dasharray="3 5"/>
+      <circle cx="40" cy="220" r="7" fill="var(--ink)"/><circle cx="320" cy="60" r="7" fill="var(--ink)"/>
+      <path d="M340 60V220" stroke="var(--mute)" stroke-dasharray="5 4"/>
+      <g font-family="Lexend,sans-serif" font-size="16" fill="var(--ink)"><text x="20" y="244">A</text><text x="314" y="44">B</text><text x="344" y="146">h</text></g>
+      <g font-family="Lexend,sans-serif" font-size="14"><text x="60" y="30" fill="var(--fn)">su e poi avanti</text><text x="180" y="132" fill="var(--acc)">rampa</text><text x="200" y="196" fill="var(--ff)">serpentina</text></g>
+    </svg>
+    <figcaption>Per ogni percorso da A a B il peso compie lo stesso lavoro, −m·g·h. L’attrito invece toglie più energia sulla serpentina, che è più lunga.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="conservazione">
+  <h2><small>Un principio fondamentale</small>La conservazione dell’energia meccanica</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Se sul corpo compiono lavoro solo forze conservative, la somma di energia cinetica e potenziale resta costante.</p><p class="eq">E = K + U = costante</p></div>
+    <p>Mettiamo insieme i due risultati: il teorema dell’energia cinetica, W<sub>tot</sub> = ΔK, e la definizione di energia potenziale, W<sub>cons</sub> = −ΔU. Se tutte le forze che lavorano sono conservative, ΔK = −ΔU, cioè <span class="eqline">ΔK + ΔU = 0</span> La somma <b>E = K + U</b> si chiama <b>energia meccanica</b> e, in assenza di attriti, non cambia. L’energia passa da una forma all’altra: in salita la cinetica diventa potenziale, in discesa il contrario.</p>
+    <p>Le forze che non lavorano, come la reazione di una rotaia o la tensione del filo di un pendolo (sempre perpendicolari alla velocità), non cambiano il bilancio, anche se non sono conservative.</p>
+    <div class="box"><h4>Esempio svolto: lo scivolo d’acqua</h4>
+      <p>Un ragazzo parte da fermo dalla cima di uno scivolo alto 5 m, tutto curve. Con che velocità arriva in acqua? Trascuriamo gli attriti.</p>
+      <ol class="steps">
+        <li>Scegliamo lo zero di U al livello dell’acqua. All’inizio: K = 0, U = m·g·h. Alla fine: K = ½·m·v², U = 0.</li>
+        <li>Conservazione dell’energia: <span class="eqline">m·g·h = ½·m·v²</span></li>
+        <li>La massa si semplifica: v = √(2·g·h) = √(2 · 9,81 · 5) ≈ <b>9,9 m/s</b> (circa 36 km/h).</li>
+      </ol>
+      <p>Con le forze avremmo dovuto conoscere la forma dello scivolo punto per punto. Con l’energia basta il dislivello: ecco perché è così utile.</p>
+    </div>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: lo skater nella mezzapipe</h3>
+    <p class="hint">Scegli da che altezza parte e quanto attrito c’è, poi avvia. Guarda le barre: la somma resta costante?</p>
+    <canvas id="c2" aria-label="Pallina in una pista a U con le barre dell'energia cinetica, potenziale e dissipata"></canvas>
+    <div class="ctl">
+      <label>Altezza di partenza <output id="o2h"></output><input id="h2" type="range" min="0.5" max="4" step="0.1" value="3"></label>
+      <label>Attrito <output id="o2m"></output><input id="m2" type="range" min="0" max="0.15" step="0.01" value="0"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go2">Avvia</button><button id="rs2">Ricomincia</button></div>
+    <div class="read"><div>Velocità<b id="r2v"></b></div><div>K + U<b id="r2e"></b></div><div>Dissipata<b id="r2q"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="attrito">
+  <h2><small>Dove va l’energia “persa”</small>Attrito ed energia dissipata</h2>
+  <div class="txt">
+    <p>Con l’attrito l’energia meccanica diminuisce. Il teorema dell’energia cinetica resta valido, ma nel lavoro totale c’è anche quello, negativo, delle forze non conservative: <span class="eqline">ΔK + ΔU = W<sub>nc</sub></span> L’energia meccanica non scompare: diventa <b>energia interna</b> dei corpi a contatto, che si scaldano (pensa ai freni di un’auto o alle mani strofinate). Allargando lo sguardo a tutte le forme di energia, termica, chimica, elettrica, l’energia totale si conserva <b>sempre</b>: è uno dei principi più generali della fisica.</p>
+    <p>Per un blocco che striscia su un piano orizzontale il lavoro dell’attrito dinamico vale −μ<sub>d</sub>·m·g·d: è proporzionale alla strada percorsa d, non allo spostamento. Su una strada lunga, anche un attrito piccolo dissipa molta energia.</p>
+  </div>
+</section>
+
+<section id="potenza">
+  <h2><small>Quanto in fretta</small>La potenza</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>La potenza è il lavoro compiuto nell’unità di tempo, cioè la rapidità con cui si trasferisce energia.</p><p class="eq">P = W/Δt = F·v</p></div>
+    <p>Un ascensore e una persona che sale le scale possono portare lo stesso carico allo stesso piano: il lavoro è lo stesso, ma l’ascensore lo fa in meno tempo. La <b>potenza</b> si misura in <b>watt</b> (1 W = 1 J/s). Per una forza costante lungo il moto, dividendo W = F·Δs per Δt si ottiene <span class="eqline">P = F·v</span> Per questo un’auto in salita deve scalare marcia: a parità di potenza del motore, per avere una forza più grande deve andare più piano.</p>
+    <h3>Rendimento</h3>
+    <p>Nessuna macchina reale trasferisce tutta l’energia che riceve: una parte diventa calore. Il <b>rendimento</b> η è il rapporto tra energia utile ed energia assorbita, sempre minore di 1 (o 100%): <span class="eqline">η = P<sub>utile</sub> / P<sub>assorbita</sub></span> Un motore elettrico ha rendimenti attorno al 90%, un motore a benzina attorno al 25–30%.</p>
+    <h3>Il kilowattora</h3>
+    <p>In bolletta l’energia elettrica si paga in <b>kilowattora</b>: l’energia trasferita in un’ora con una potenza di 1 kW. Attenzione, è un’energia, non una potenza: <span class="eqline">1 kWh = 1000 W · 3600 s = 3,6 · 10⁶ J</span></p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: quanto sei potente sulle scale?</h3>
+    <p class="hint">Scegli la tua massa, quanti piani sali (3 m l’uno) e in quanto tempo. Confronta la tua potenza con quella di una lampadina.</p>
+    <canvas id="c3" aria-label="Una persona che sale una scala di più piani"></canvas>
+    <div class="ctl">
+      <label>Massa <output id="o3m"></output><input id="m3" type="range" min="40" max="100" step="1" value="60"></label>
+      <label>Piani <output id="o3p"></output><input id="p3" type="range" min="1" max="6" step="1" value="3"></label>
+      <label>Tempo <output id="o3t"></output><input id="t3" type="range" min="5" max="90" step="1" value="20"></label>
+    </div>
+    <div class="btns"><button class="pri" id="go3">Sali</button></div>
+    <div class="read"><div>Lavoro m·g·h<b id="r3w"></b></div><div>Potenza media<b id="r3p"></b></div><div>Lampadine LED da 10 W<b id="r3l"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Se faccio fatica, compio lavoro.</p><p class="si">Il lavoro richiede uno spostamento con una componente della forza lungo di esso. Reggere un peso fermo non compie lavoro sul peso.</p></div>
+    <div><p class="no">Il lavoro è un vettore, perché forza e spostamento sono vettori.</p><p class="si">È uno <b>scalare</b>: il prodotto scalare di due vettori. Può essere positivo, negativo o nullo, ma non ha direzione.</p></div>
+    <div><p class="no">Raddoppiando la velocità raddoppia l’energia cinetica.</p><p class="si">Quadruplica, perché K = ½·m·v². Per questo lo spazio di frenata cresce tanto con la velocità.</p></div>
+    <div><p class="no">L’energia potenziale ha un valore assoluto.</p><p class="si">Dipende dal livello di riferimento, che scegliamo noi. Hanno significato fisico solo le <b>variazioni</b> di U.</p></div>
+    <div><p class="no">Con l’attrito l’energia si distrugge.</p><p class="si">Si trasforma in energia interna (calore). Si perde energia <b>meccanica</b>, non energia.</p></div>
+    <div><p class="no">Un corpo più pesante arriva in fondo allo scivolo più veloce.</p><p class="si">Senza attriti v = √(2gh): la massa si semplifica. Conta solo il dislivello.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo</h2>
+  <p class="lead">Le grandezze di questa pagina, le loro formule e le unità di misura. Per l’energia dei corpi che ruotano c’è la pagina <a href="teoria-energia-rotazioni.html" target="_top">Energia nei corpi rigidi</a>; per i principi di partenza <a href="teoria-dinamica.html" target="_top">I tre principi della dinamica</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead>
+    <tbody>
+      <tr><td>Lavoro</td><td>W = F·s·cos θ</td><td>J = N·m</td><td>conta solo F lungo lo spostamento</td></tr>
+      <tr><td>Energia cinetica</td><td>K = ½·m·v²</td><td>J</td><td>sempre ≥ 0, cresce con v²</td></tr>
+      <tr><td>Teorema dell’energia cinetica</td><td>W<sub>tot</sub> = ΔK</td><td>J</td><td>vale sempre</td></tr>
+      <tr><td>Energia potenziale gravitazionale</td><td>U = m·g·h</td><td>J</td><td>lo zero si sceglie</td></tr>
+      <tr><td>Energia potenziale elastica</td><td>U = ½·k·x²</td><td>J</td><td>zero con la molla a riposo</td></tr>
+      <tr><td>Forza conservativa</td><td>W = −ΔU</td><td>J</td><td>lavoro indipendente dal percorso</td></tr>
+      <tr><td>Conservazione</td><td>K + U = costante</td><td>J</td><td>solo senza attriti</td></tr>
+      <tr><td>Con forze non conservative</td><td>Δ(K + U) = W<sub>nc</sub></td><td>J</td><td>l’energia persa diventa calore</td></tr>
+      <tr><td>Potenza</td><td>P = W/Δt = F·v</td><td>W = J/s</td><td>1 kWh = 3,6 MJ</td></tr>
+      <tr><td>Rendimento</td><td>η = P<sub>utile</sub>/P<sub>assorbita</sub></td><td>numero puro</td><td>sempre minore di 1</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[['Lavoro di una forza','lavoro.html','W = F·s·cos θ'],['Teorema dell’energia cinetica','energia-cinetica.html','W = ΔK'],['Pista libera','pista.html','K + U costante'],['Molla che lancia','molla-rampa.html','½kx² = mgh'],['Forze conservative','conservative.html','percorsi diversi'],['Giro della morte','giro-morte.html','h = 5R/2'],['Curva dell’energia potenziale','curva-potenziale.html','F = −dU/dx'],['Potenza e rendimento','potenza.html','P = F·v'],['Pendolo semplice','pendolo.html','energia che oscilla'],['Oscillatore massa-molla','massa-molla.html','½kx² + ½mv²'],['Urti in una dimensione','urti.html','urti elastici e anelastici']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+
+/* ---- 1: lavoro di una forza ---- */
+{const c=$('c1');const F=()=>+$('F1').value,T=()=>+$('t1').value;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const gy=h-40,bw=70,bh=50,bx=w*.38;
+  x.fillStyle=C.ground;x.fillRect(0,gy,w,h-gy);
+  x.save();x.setLineDash([6,5]);x.strokeStyle=C.mute;x.lineWidth=2;x.beginPath();x.moveTo(bx,gy+18);x.lineTo(bx+Math.min(w*.5,220),gy+18);x.stroke();x.restore();
+  arrow(x,bx,gy+18,bx+Math.min(w*.5,220),gy+18,C.mute,2);x.fillStyle=C.mute;x.font='14px Lexend,sans-serif';x.textAlign='center';x.fillText('spostamento s = 2 m',bx+Math.min(w*.25,110),gy+36);
+  x.fillStyle=C.wood;x.strokeStyle=C.ink;x.lineWidth=2;x.fillRect(bx-bw/2,gy-bh,bw,bh);x.strokeRect(bx-bw/2,gy-bh,bw,bh);
+  const th=T()*Math.PI/180,k=3,ox=bx,oy=gy-bh/2,fx=F()*Math.cos(th)*k,fy=F()*Math.sin(th)*k;
+  if(F()>0){arrow(x,ox,oy,ox+fx,oy-fy,C.fp,5,'F');x.save();x.setLineDash([5,4]);arrow(x,ox,oy,ox+fx,oy,C.acc,3,'F∥');arrow(x,ox,oy,ox,oy-fy,C.fn,3,'F⊥');x.restore();
+   x.strokeStyle=C.ink;x.lineWidth=1.5;x.setLineDash([]);x.beginPath();x.arc(ox,oy,26,-th,0);x.stroke();x.fillStyle=C.ink;x.font='14px Lexend,sans-serif';x.textAlign='left';x.fillText('θ',ox+30,oy-8)}
+  const W=F()*2*Math.cos(th);x.font='600 16px Lexend,sans-serif';x.textAlign='left';x.fillStyle=Math.abs(W)<.05?C.mute:W>0?C.fk:C.fp;
+  x.fillText(Math.abs(W)<.05?'Lavoro nullo':W>0?'Lavoro motore (positivo)':'Lavoro resistente (negativo)',12,24);
+  $('r1p').textContent=f(F()*Math.cos(th),1)+' N';$('r1q').textContent=f(F()*Math.sin(th),1)+' N';$('r1w').textContent=f(W,1)+' J'});
+ const lbl=()=>{$('o1F').textContent=F()+' N';$('o1t').textContent=T()+'°';draw()};
+ for(const i of['F1','t1'])$(i).oninput=lbl;lbl()}
+
+/* ---- 2: mezzapipe ---- */
+{const c=$('c2'),g=9.81,m=1,HW=4;let S=null;const H0=()=>+$('h2').value,MU=()=>+$('m2').value;
+ const y=X=>X*X/4,yp=X=>X/2,ypp=()=>.5; // pista y = x²/4, x tra −4 e 4
+ const reset=()=>{const x0=-Math.sqrt(4*H0());S={x:x0,v:0,Q:0,E0:m*g*H0(),run:false}};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);if(!S)reset();const sc=Math.min((w-150)/(2*HW),(h-40)/4.3),cx=(w-130)/2+10,gy=h-16,X=v=>cx+v*sc,Y=v=>gy-v*sc;
+  x.fillStyle=C.ground;x.beginPath();x.moveTo(X(-HW),h);for(let v=-HW;v<=HW+1e-9;v+=.05)x.lineTo(X(v),Y(y(v)));x.lineTo(X(HW),h);x.closePath();x.fill();
+  x.strokeStyle=C.wood;x.lineWidth=4;x.beginPath();for(let v=-HW;v<=HW+1e-9;v+=.05)v===-HW?x.moveTo(X(v),Y(y(v))):x.lineTo(X(v),Y(y(v)));x.stroke();
+  const hm=(S.E0-S.Q)/(m*g);x.save();x.setLineDash([6,5]);x.strokeStyle=C.ff;x.lineWidth=2;x.beginPath();x.moveTo(X(-HW),Y(hm));x.lineTo(X(HW),Y(hm));x.stroke();x.restore();
+  const p=yp(S.x),r=Math.hypot(1,p),bx=X(S.x)-p/r*10,by=Y(y(S.x))-10/r;x.fillStyle=C.acc;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(bx,by,10,0,7);x.fill();x.stroke();
+  const K=.5*m*S.v*S.v,U=m*g*y(S.x),bw=26,b0=w-118,bt=20,bb=h-30,sc2=(bb-bt)/(m*g*4);
+  [['K',K,C.acc],['U',U,C.fn],['dissip.',S.Q,C.ff]].forEach(([n,v,col],i)=>{const xx=b0+i*(bw+10);x.fillStyle=col;x.fillRect(xx,bb-v*sc2,bw,v*sc2);x.fillStyle=C.ink;x.font='12px Lexend,sans-serif';x.textAlign='center';x.fillText(n,xx+bw/2,bb+14)});
+  x.strokeStyle=C.ink;x.lineWidth=1;x.beginPath();x.moveTo(b0-4,bb);x.lineTo(b0+3*(bw+10),bb);x.stroke();
+  $('r2v').textContent=f(Math.abs(S.v))+' m/s';$('r2e').textContent=f(K+U)+' J';$('r2q').textContent=f(S.Q)+' J'});
+ const L2=loop(dt=>{const n=20,hh=dt/n;for(let i=0;i<n;i++){const p=yp(S.x),r=Math.hypot(1,p),N=g/r+S.v*S.v*ypp()/(r*r*r),a=-g*p/r-MU()*Math.max(0,N)*Math.sign(S.v);const ov=S.v;S.v+=a*hh;
+   if(MU()>0&&ov!==0&&Math.sign(S.v)!==Math.sign(ov)&&Math.abs(p)<=MU())S.v=0;S.x+=S.v/r*hh;S.x=Math.max(-HW,Math.min(HW,S.x));S.Q=Math.max(0,S.E0-.5*m*S.v*S.v-m*g*y(S.x))}
+  draw();if(MU()>0&&Math.abs(S.v)<1e-3&&Math.abs(yp(S.x))<=MU()){$('go2').textContent='Avvia';return false}});
+ $('go2').onclick=()=>{if(L2.on){L2.stop();$('go2').textContent='Avvia'}else{L2.start();$('go2').textContent='Pausa'}};
+ $('rs2').onclick=()=>{L2.stop();$('go2').textContent='Avvia';reset();draw()};
+ const lbl=()=>{$('o2h').textContent=f(H0(),1)+' m';$('o2m').textContent=f(MU(),2);if(!L2.on){reset();draw()}};
+ for(const i of['h2','m2'])$(i).oninput=lbl;lbl()}
+
+/* ---- 3: le scale ---- */
+{const c=$('c3');let t=0;const M=()=>+$('m3').value,PI_=()=>+$('p3').value,T=()=>+$('t3').value;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const n=PI_(),st=n*6,sw=Math.min(28,(w-60)/st),sh=Math.min(16,(h-40)/st),ox=20,oy=h-12;
+  x.fillStyle=C.wood;x.beginPath();x.moveTo(ox,oy);for(let i=0;i<st;i++){x.lineTo(ox+i*sw,oy-(i+1)*sh);x.lineTo(ox+(i+1)*sw,oy-(i+1)*sh)}x.lineTo(ox+st*sw,oy);x.closePath();x.fill();
+  for(let k=1;k<=n;k++){x.fillStyle=C.mute;x.font='12px Lexend,sans-serif';x.textAlign='right';x.fillText(k+'° piano',ox+k*6*sw-4,oy-k*6*sh-6)}
+  const fr=Math.min(1,t/T()),q=fr*st,px=ox+q*sw,py=oy-Math.ceil(q-1e-9)*sh;x.fillStyle=C.acc;x.beginPath();x.arc(px+sw/2,py-18,8,0,7);x.fill();x.strokeStyle=C.acc;x.lineWidth=4;x.beginPath();x.moveTo(px+sw/2,py-10);x.lineTo(px+sw/2,py);x.stroke();
+  x.fillStyle=C.ink;x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(`t = ${f(fr*T(),1)} s`,12,22);
+  const W=M()*9.81*3*n,P=W/T();$('r3w').textContent=f(W/1000,1)+' kJ';$('r3p').textContent=f(P,0)+' W';$('r3l').textContent=f(P/10,0)});
+ const L3=loop(dt=>{t+=dt*Math.max(1,T()/8);draw();if(t>=T()){t=T();draw();return false}});
+ $('go3').onclick=()=>{t=0;L3.start()};
+ const lbl=()=>{$('o3m').textContent=M()+' kg';$('o3p').textContent=PI_();$('o3t').textContent=T()+' s';t=0;draw()};
+ for(const i of['m3','p3','t3'])$(i).oninput=lbl;lbl()}
+
+const Q=[
+ ['Una persona che regge una valigia ferma compie lavoro sulla valigia.',0,'La valigia non si sposta: senza spostamento il lavoro è zero, anche se i muscoli si stancano.'],
+ ['La forza centripeta in un moto circolare uniforme non compie lavoro.',1,'È sempre perpendicolare alla velocità (cos 90° = 0): infatti l’energia cinetica non cambia.'],
+ ['Il lavoro dell’attrito dinamico è sempre negativo.',1,'L’attrito dinamico è opposto alla velocità relativa, quindi forma 180° con lo spostamento.'],
+ ['Se la velocità di un’auto raddoppia, la sua energia cinetica raddoppia.',0,'Quadruplica: K = ½·m·v² dipende dal quadrato della velocità.'],
+ ['Il lavoro del peso per portare un corpo da A a B dipende dal percorso seguito.',0,'Il peso è conservativo: conta solo il dislivello, W = −m·g·Δh.'],
+ ['Il valore dell’energia potenziale gravitazionale dipende dal livello di riferimento scelto.',1,'Lo zero è arbitrario; le differenze di U, che sono quelle che contano, non dipendono dalla scelta.'],
+ ['Senza attriti, due palline di massa diversa lasciate dalla stessa altezza su uno scivolo arrivano in fondo con la stessa velocità.',1,'Da m·g·h = ½·m·v² la massa si semplifica: v = √(2gh).'],
+ ['Con l’attrito l’energia totale dell’universo diminuisce.',0,'Diminuisce l’energia meccanica, ma l’energia si trasforma in energia interna: il totale si conserva.'],
+ ['Il kilowattora è un’unità di misura della potenza.',0,'È un’energia: 1 kWh = 3,6 · 10⁶ J, cioè la potenza di 1 kW mantenuta per un’ora.'],
+ ['A parità di potenza, un motore che va più piano può esercitare una forza più grande.',1,'Da P = F·v: con P fissa, se v diminuisce F può aumentare. Per questo in salita si scala marcia.']];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperatura e calore</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo su temperatura e calore: scale termometriche e zero assoluto, dilatazione termica, calore specifico e calorimetria, equilibrio termico, cambiamenti di stato e calore latente, propagazione del calore per conduzione, convezione e irraggiamento. Con tre animazioni interattive, esempi svolti, errori comuni, tabella riassuntiva e quiz vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:300px}#c2{height:300px}#c3{height:300px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Temperatura e calore</h1>
+  <p>Teoria di Termologia e termodinamica, prima parte. Che cosa misura un termometro, perché i corpi si dilatano, che cos’è il calore, come si raggiunge l’equilibrio termico, che cosa succede nei cambiamenti di stato e come il calore si propaga.</p>
+  <div class="laws">
+    <a href="#calore"><b>Equazione della calorimetria</b><span>Q = m · c · ΔT</span></a>
+    <a href="#stati"><b>Calore latente</b><span>Q = m · L</span></a>
+    <a href="#propagazione"><b>Legge di Fourier</b><span>Φ = k · A · ΔT / L</span></a>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#temperatura">Temperatura</a><a href="#dilatazione">Dilatazione</a><a href="#calore">Calore</a><a href="#equilibrio">Equilibrio termico</a><a href="#stati">Cambiamenti di stato</a><a href="#propagazione">Propagazione</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+<main>
+<section id="temperatura">
+  <h2><small>Che cosa misura un termometro</small>Temperatura e scale termometriche</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Nella vita di tutti i giorni diciamo che un corpo è «caldo» o «freddo», ma il tatto inganna: una maniglia di metallo e una porta di legno nella stessa stanza sono alla stessa temperatura, eppure il metallo sembra più freddo. La <b>temperatura</b> si misura con un <b>termometro</b>, sfruttando una grandezza che cambia in modo regolare quando il corpo si scalda: la lunghezza di una colonnina di liquido, la pressione di un gas chiuso, la resistenza elettrica di un filo.</p>
+    <p>Per costruire una scala servono <b>punti fissi</b> facili da riprodurre. Nella scala <b>Celsius</b> il ghiaccio che fonde è 0 °C e l’acqua che bolle (a pressione atmosferica normale) è 100 °C; l’intervallo si divide in 100 parti uguali. Nella scala <b>Fahrenheit</b>, usata negli Stati Uniti, gli stessi punti valgono 32 °F e 212 °F: <span class="eqline">T(°F) = 1,8 · T(°C) + 32</span></p>
+    <div class="law"><p>Raffreddando un gas a volume costante la sua pressione cala in modo lineare e, prolungando la retta, si annulla a −273,15 °C per qualunque gas. È lo <b>zero assoluto</b>, la temperatura più bassa possibile. La scala <b>Kelvin</b> parte da lì:</p><p class="eq">T(K) = T(°C) + 273,15</p></div>
+    <p>Un kelvin è grande quanto un grado Celsius: le <b>differenze</b> di temperatura sono uguali nelle due scale (ΔT = 10 °C = 10 K). Nelle leggi della termodinamica si usa sempre la temperatura assoluta, in kelvin.</p>
+    <p><b>Che cos’è, davvero, la temperatura?</b> La materia è fatta di particelle in continuo movimento: nei solidi oscillano attorno a posizioni fisse, nei liquidi e nei gas si spostano. La temperatura assoluta è proporzionale all’<b>energia cinetica media</b> di questa agitazione. Allo zero assoluto l’agitazione è la minima possibile.</p>
+    <p><b>Equilibrio termico (principio zero).</b> Due corpi a contatto, isolati dal resto, raggiungono dopo un po’ la stessa temperatura. Se A è in equilibrio con B e B con C, anche A e C sono in equilibrio: è il principio che rende possibile usare un termometro.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: l’agitazione delle particelle</h3>
+    <p class="hint">Cambia la temperatura: guarda come si muovono le particelle di un solido e come cambiano le tre scale.</p>
+    <canvas id="c1" aria-label="Reticolo di particelle che oscillano più o meno a seconda della temperatura, con termometro"></canvas>
+    <div class="ctl">
+      <label>Temperatura <output id="o1"></output><input id="t1" type="range" min="-273" max="300" step="1" value="20"></label>
+    </div>
+    <div class="read"><div>Celsius<b id="r1c"></b></div><div>Kelvin<b id="r1k"></b></div><div>Fahrenheit<b id="r1f"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="dilatazione">
+  <h2><small>Più caldo, più grande</small>La dilatazione termica</h2>
+  <div class="txt">
+    <p>Scaldando un corpo le sue particelle oscillano con ampiezza maggiore e in media si allontanano: il corpo si allunga in tutte le direzioni. Per un’asta di lunghezza iniziale L₀ l’allungamento è proporzionale a L₀ e alla variazione di temperatura:</p>
+    <div class="law"><p>Dilatazione lineare dei solidi (λ è il coefficiente di dilatazione lineare, in K⁻¹):</p><p class="eq">ΔL = λ · L₀ · ΔT</p></div>
+    <p>I valori sono piccoli: per l’acciaio λ ≈ 12 · 10⁻⁶ K⁻¹, quindi un binario lungo 30 m, tra l’inverno (−10 °C) e l’estate (+50 °C), si allunga di 30 · 12·10⁻⁶ · 60 ≈ 2 cm. Per questo binari, ponti e marciapiedi hanno dei <b>giunti di dilatazione</b>. Nella <b>lamina bimetallica</b> due metalli con λ diversi sono saldati: scaldandosi la lamina si incurva, e si usa nei termostati.</p>
+    <p>Anche il volume aumenta: <span class="eqline">ΔV = β · V₀ · ΔT</span> Per i solidi β ≈ 3λ. I liquidi si dilatano molto di più (β dell’alcol ≈ 1,1 · 10⁻³ K⁻¹): è il principio del termometro a liquido, in cui un piccolo aumento di volume fa salire molto la colonnina in un capillare sottile.</p>
+    <p><b>L’anomalia dell’acqua.</b> Tra 0 °C e 4 °C l’acqua, scaldandosi, si contrae: ha la densità massima a 4 °C. Per questo d’inverno i laghi gelano dalla superficie e sul fondo l’acqua resta a 4 °C, permettendo ai pesci di sopravvivere.</p>
+  </div>
+</section>
+
+<section id="calore">
+  <h2><small>Energia in transito</small>Il calore e la sua misura</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Il <b>calore</b> è l’energia che passa da un corpo a un altro <b>a causa di una differenza di temperatura</b>, sempre dal più caldo al più freddo. Non è una sostanza contenuta nei corpi: un corpo possiede energia interna, il calore è energia in transito. Si misura in joule, come ogni energia.</p>
+    <div class="law"><p>Per scaldare un corpo di massa m di ΔT, senza che cambi stato, serve il calore</p><p class="eq">Q = m · c · ΔT</p></div>
+    <p>Il <b>calore specifico</b> c dice quanti joule servono per scaldare di 1 K un kilogrammo di sostanza. L’acqua ha un calore specifico molto alto, 4186 J/(kg·K): per questo il mare si scalda e si raffredda lentamente e mitiga il clima delle coste. I metalli ne hanno uno molto più basso (ferro 450, rame 385, piombo 128 J/(kg·K)). Il prodotto <span class="eqline">C = m · c</span> è la <b>capacità termica</b> del corpo, in J/K.</p>
+    <p><b>Lavoro e calore.</b> Una volta il calore si misurava in calorie: 1 cal è il calore che scalda 1 g d’acqua di 1 °C. Joule mostrò che lo stesso effetto si ottiene con il lavoro meccanico, facendo girare delle palette nell’acqua, e misurò l’<b>equivalente meccanico della caloria</b>: <span class="eqline">1 cal = 4,186 J</span> Le «calorie» degli alimenti sono in realtà kilocalorie (1 kcal = 4186 J).</p>
+    <div class="box"><h4>Esempio svolto: il bollitore</h4>
+      <p>Un bollitore da 2000 W scalda 1,5 L d’acqua da 15 °C a 100 °C. Quanto tempo ci mette, se tutta l’energia va all’acqua?</p>
+      <ol class="steps">
+        <li>Calore necessario: <span class="eqline">Q = 1,5 · 4186 · 85 ≈ 534 000 J</span></li>
+        <li>Tempo: <span class="eqline">t = Q/P = 534 000 / 2000 ≈ 267 s</span></li>
+        <li>Circa 4 minuti e mezzo. In realtà un po’ di più, perché parte del calore scalda il bollitore e l’aria.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: chi si scalda prima?</h3>
+    <p class="hint">Due corpi da 1 kg ricevono la stessa potenza. Scegli le sostanze e premi Scalda.</p>
+    <canvas id="c2" aria-label="Due blocchi di sostanze diverse scaldati dalla stessa potenza, con le loro temperature"></canvas>
+    <div class="ctl">
+      <label>Sostanza A <output id="o2a"></output><input id="a2" type="range" min="0" max="5" step="1" value="0"></label>
+      <label>Sostanza B <output id="o2b"></output><input id="b2" type="range" min="0" max="5" step="1" value="3"></label>
+      <div class="btns"><button id="go2" class="pri">Scalda</button><button id="rs2">Ricomincia</button></div>
+    </div>
+    <div class="read"><div>Calore fornito a ciascuno<b id="r2q"></b></div><div>Temperatura A<b id="r2a"></b></div><div>Temperatura B<b id="r2b"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="equilibrio">
+  <h2><small>Il calorimetro</small>Equilibrio termico e mescolanze</h2>
+  <div class="txt">
+    <p>Se mettiamo a contatto un corpo caldo e uno freddo in un recipiente isolato (un <b>calorimetro</b>), il caldo cede calore al freddo finché le temperature diventano uguali. Nessuna energia esce, quindi <span class="eqline">Q<sub>ceduto</sub> = Q<sub>assorbito</sub></span> cioè m₁c₁(T<sub>e</sub> − T₁) = m₂c₂(T₂ − T<sub>e</sub>). Risolvendo si trova la <b>temperatura di equilibrio</b>, una media pesata con le capacità termiche:</p>
+    <div class="law"><p class="eq">T<sub>e</sub> = (m₁c₁T₁ + m₂c₂T₂) / (m₁c₁ + m₂c₂)</p></div>
+    <p>Se si mescolano masse uguali d’acqua, T<sub>e</sub> è esattamente la media. Se un pezzo di ferro bollente cade in tanta acqua fredda, T<sub>e</sub> resta vicina a quella dell’acqua, perché l’acqua ha una capacità termica molto più grande. Il recipiente stesso assorbe un po’ di calore: se ne tiene conto con l’<b>equivalente in acqua</b> m<sub>e</sub>, la massa d’acqua che assorbirebbe lo stesso calore. Misurando T<sub>e</sub> si ricava il calore specifico di una sostanza sconosciuta.</p>
+    <div class="box"><h4>Esempio svolto: il metallo misterioso</h4>
+      <p>Un blocco di 300 g a 100 °C viene immerso in 200 g d’acqua a 20 °C. L’equilibrio è a 23,2 °C. Di che metallo si tratta?</p>
+      <ol class="steps">
+        <li>Calore assorbito dall’acqua: <span class="eqline">0,2 · 4186 · 3,2 ≈ 2680 J</span></li>
+        <li>Lo stesso calore è ceduto dal metallo: <span class="eqline">c = 2680 / (0,3 · 76,8) ≈ 116 J/(kg·K)</span></li>
+        <li>È un valore vicino a quello dell’oro (129) o del piombo (128): con un calorimetro reale l’errore di qualche per cento è normale.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="stati">
+  <h2><small>Solido, liquido, gas</small>I cambiamenti di stato</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Scaldando il ghiaccio con potenza costante la temperatura sale fino a 0 °C, poi <b>resta ferma</b> finché tutto il ghiaccio non è fuso; poi sale di nuovo fino a 100 °C e resta ferma finché l’acqua bolle. Durante un cambiamento di stato il calore non aumenta l’agitazione delle molecole ma serve a rompere i legami tra di esse.</p>
+    <div class="law"><p>Il calore necessario per far cambiare stato a una massa m alla temperatura di transizione è</p><p class="eq">Q = m · L</p></div>
+    <p>L è il <b>calore latente</b>, in J/kg. Per l’acqua il calore latente di fusione è L<sub>f</sub> = 334 kJ/kg e quello di vaporizzazione L<sub>v</sub> = 2256 kJ/kg: far bollire tutta l’acqua di una pentola richiede più di cinque volte l’energia necessaria a portarla da 0 °C a 100 °C. Nei processi inversi (solidificazione, condensazione) lo stesso calore viene restituito: per questo una scottatura da vapore è più grave di una da acqua bollente.</p>
+    <p>La temperatura di ebollizione dipende dalla pressione: in montagna l’acqua bolle sotto i 100 °C, nella pentola a pressione sopra. L’<b>evaporazione</b> invece avviene a qualunque temperatura, dalla superficie del liquido, e raffredda ciò che resta: è il motivo per cui sudiamo.</p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: la curva di riscaldamento</h3>
+    <p class="hint">500 g di ghiaccio a −20 °C. Fornisci calore con il cursore: dove la curva è piatta, che cosa sta succedendo?</p>
+    <canvas id="c3" aria-label="Grafico della temperatura in funzione del calore fornito, con i pianerottoli di fusione ed ebollizione"></canvas>
+    <div class="ctl">
+      <label>Calore fornito <output id="o3"></output><input id="q3" type="range" min="0" max="1560" step="5" value="100"></label>
+    </div>
+    <div class="read"><div>Temperatura<b id="r3t"></b></div><div>Stato<b id="r3s"></b></div><div>Ghiaccio / acqua / vapore<b id="r3m"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="propagazione">
+  <h2><small>Conduzione, convezione, irraggiamento</small>Come si propaga il calore</h2>
+  <div class="txt">
+    <p><b>Conduzione.</b> Nei solidi l’agitazione passa da una particella alla vicina, senza spostamento di materia. A regime il flusso di calore (energia al secondo, in watt) attraverso una lastra o una barra è dato dalla <b>legge di Fourier</b>: <span class="eqline">Φ = k · A · ΔT / L</span> dove A è la sezione, L lo spessore e k la <b>conducibilità termica</b> del materiale: rame 400, acciaio 16, vetro 1, legno 0,15, polistirolo 0,035 W/(m·K). I metalli sono buoni conduttori, l’aria ferma è un ottimo isolante: per questo sono isolanti la lana, il piumino e il doppio vetro.</p>
+    <p><b>Convezione.</b> Nei fluidi la parte scaldata diventa meno densa e sale, quella fredda scende: si formano correnti che trasportano il calore. Così si scalda l’acqua nella pentola, l’aria in una stanza con il termosifone, e nascono le brezze di mare e di terra.</p>
+    <p><b>Irraggiamento.</b> Ogni corpo emette onde elettromagnetiche, tanto più quanto è caldo (la potenza cresce come T⁴, legge di Stefan-Boltzmann). È l’unico modo in cui il calore attraversa il vuoto: così ci arriva l’energia del Sole. Le superfici scure assorbono ed emettono di più, quelle chiare e lucide di meno.</p>
+    <p><b>Raffreddamento di Newton.</b> Un corpo caldo nell’aria perde calore tanto più in fretta quanto più è caldo rispetto all’ambiente. La differenza di temperatura con l’ambiente diminuisce in modo <b>esponenziale</b>: si dimezza sempre nello stesso tempo. <span class="eqline">T(t) = T<sub>a</sub> + (T₀ − T<sub>a</sub>) · e<sup>−t/τ</sup></span></p>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Il metallo è più freddo del legno nella stessa stanza.</p><p class="si">Hanno la stessa temperatura. Il metallo conduce meglio e porta via calore dalla mano più in fretta: per questo sembra più freddo.</p></div>
+    <div><p class="no">Calore e temperatura sono la stessa cosa.</p><p class="si">La temperatura misura l’agitazione delle particelle; il calore è energia che passa da un corpo all’altro. Una vasca tiepida contiene molta più energia interna di una scintilla rovente.</p></div>
+    <div><p class="no">Se continuo a scaldare, la temperatura sale sempre.</p><p class="si">Durante fusione ed ebollizione la temperatura resta costante: il calore serve a cambiare lo stato.</p></div>
+    <div><p class="no">Il maglione «scalda».</p><p class="si">Non produce calore: è un isolante che rallenta la perdita del calore prodotto dal corpo.</p></div>
+    <div><p class="no">Il freddo entra dalla finestra.</p><p class="si">Il calore esce. Il freddo non è una sostanza: è solo mancanza di energia interna.</p></div>
+    <div><p class="no">Mescolando acqua a 20 °C e a 80 °C si ottiene sempre acqua a 50 °C.</p><p class="si">Solo con masse uguali. In generale la temperatura finale è una media pesata con le masse (e con i calori specifici).</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo</h2>
+  <p class="lead">Le grandezze e le leggi di questa pagina. Per gas, macchine termiche ed entropia c’è la pagina <a href="teoria-termodinamica.html" target="_top">I principi della termodinamica</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead>
+    <tbody>
+      <tr><td>Temperatura assoluta</td><td>T(K) = T(°C) + 273,15</td><td>K</td><td>zero assoluto −273,15 °C</td></tr>
+      <tr><td>Scala Fahrenheit</td><td>T(°F) = 1,8·T(°C) + 32</td><td>°F</td><td>acqua: gela a 32 °F, bolle a 212 °F</td></tr>
+      <tr><td>Dilatazione lineare</td><td>ΔL = λL₀ΔT</td><td>m</td><td>acciaio λ ≈ 12·10⁻⁶ K⁻¹</td></tr>
+      <tr><td>Dilatazione volumica</td><td>ΔV = βV₀ΔT</td><td>m³</td><td>solidi β ≈ 3λ</td></tr>
+      <tr><td>Calorimetria</td><td>Q = mcΔT</td><td>J</td><td>acqua c = 4186 J/(kg·K)</td></tr>
+      <tr><td>Equivalente meccanico</td><td>1 cal = 4,186 J</td><td>—</td><td>esperimento di Joule</td></tr>
+      <tr><td>Temperatura di equilibrio</td><td>T<sub>e</sub> = Σ m c T / Σ m c</td><td>°C o K</td><td>media pesata con le capacità termiche</td></tr>
+      <tr><td>Calore latente</td><td>Q = mL</td><td>J</td><td>acqua: L<sub>f</sub> 334, L<sub>v</sub> 2256 kJ/kg</td></tr>
+      <tr><td>Legge di Fourier</td><td>Φ = kAΔT/L</td><td>W</td><td>rame 400, legno 0,15 W/(m·K)</td></tr>
+      <tr><td>Raffreddamento di Newton</td><td>T = T<sub>a</sub> + (T₀ − T<sub>a</sub>)e<sup>−t/τ</sup></td><td>°C</td><td>la differenza si dimezza in τ·ln 2</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[['Dilatazione termica','dilatazione.html','ΔL = λL₀ΔT'],['Termometri e zero assoluto','termometro.html','scale e −273,15 °C'],['Calore specifico','calore-specifico.html','Q = mcΔT'],['Calorimetro delle mescolanze','mescolanze.html','temperatura di equilibrio'],['Cambiamenti di stato','stati.html','Q = mL'],['Il mulinello di Joule','mulinello.html','1 cal = 4,186 J'],['Propagazione del calore','propagazione.html','Fourier e Newton']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const hcol=(T,a,b,al=1)=>{const u=Math.max(0,Math.min(1,(T-a)/(b-a)));return`hsla(${Math.round(225-225*u)},${70+15*u}%,${52-4*u}%,${al})`};
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+
+/* ---- 1: agitazione e scale ---- */
+{const c=$('c1'),T=()=>+$('t1').value;let t=0;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const Tk=T()+273.15,A=Math.sqrt(Tk/573)*11,nx=7,ny=5,gw=Math.min(w*.62,360),sx=gw/(nx+1),sy=(h-40)/(ny+1),x0=20;
+  x.fillStyle=hcol(T(),-273,300,.12);x.fillRect(x0,10,gw,h-20);
+  for(let i=1;i<=nx;i++)for(let j=1;j<=ny;j++){const k=i*13+j*7,px=x0+i*sx+A*Math.sin(t*(9+k%5)+k),py=10+j*sy+A*Math.cos(t*(8+k%7)+k*1.7);x.fillStyle=hcol(T(),-273,300);x.beginPath();x.arc(px,py,7,0,7);x.fill();x.strokeStyle=C.ink;x.lineWidth=1;x.stroke()}
+  // tre termometri affiancati
+  const bx=x0+gw+30,top=24,bot=h-24,Y=v=>bot-(v+273.15)/573.15*(bot-top);
+  [['°C',v=>v],['K',v=>v+273.15],['°F',v=>v*1.8+32]].forEach(([u,cv],i)=>{const lx=bx+i*Math.min(70,(w-bx-10)/3);x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(lx,top);x.lineTo(lx,bot);x.stroke();txt(x,u,lx,top-12,'center',C.ink,13,700);
+   for(const v of[-273.15,0,100,300]){x.beginPath();x.moveTo(lx-4,Y(v));x.lineTo(lx+4,Y(v));x.stroke();txt(x,f(cv(v),0),lx+7,Y(v),'left',C.mute,10,500)}});
+  x.strokeStyle=C.fp;x.lineWidth=2.5;x.beginPath();x.moveTo(bx-10,Y(T()));x.lineTo(w-6,Y(T()));x.stroke();
+  $('r1c').textContent=f(T(),0)+' °C';$('r1k').textContent=f(T()+273.15,2)+' K';$('r1f').textContent=f(T()*1.8+32,0)+' °F';$('o1').textContent=f(T(),0)+' °C'});
+ const L1=loop(dt=>{t+=dt;draw()});$('t1').oninput=draw;
+ new IntersectionObserver(e=>{e[0].isIntersecting&&!matchMedia('(prefers-reduced-motion: reduce)').matches?L1.start():L1.stop()}).observe(c)}
+
+/* ---- 2: chi si scalda prima ---- */
+{const c=$('c2'),SB=[['Acqua',4186],['Olio d’oliva',1970],['Alluminio',900],['Ferro',450],['Rame',385],['Piombo',128]],P=500;let tm=0;
+ const A=()=>SB[+$('a2').value],B=()=>SB[+$('b2').value],Tof=s=>Math.min(300,20+P*tm/s[1]);
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const yb=h-40;
+  [A(),B()].forEach((s,i)=>{const cx=w*(i?.68:.25),T=Tof(s),bw=Math.min(130,w*.26);x.fillStyle=C.mute;x.fillRect(cx-bw/2-10,yb,bw+20,16);x.fillStyle=`rgba(255,110,40,${tm>0?.8:.2})`;x.fillRect(cx-bw/2,yb+2,bw,5);
+   x.fillStyle=hcol(T,20,300,.85);x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.roundRect(cx-bw/2,yb-bw*.7,bw,bw*.7,8);x.fill();x.stroke();txt(x,s[0],cx,yb-bw*.7-14,'center',C.ink,14,700);txt(x,f(T,1)+' °C',cx,yb-bw*.35,'center','#10202c',18,700);
+   const tx=cx+bw/2+24,top=30,hh=yb-top;x.fillStyle='rgba(255,255,255,.85)';x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.roundRect(tx-5,top,10,hh,5);x.fill();x.stroke();x.fillStyle=C.fp;const u=(T-0)/300;x.fillRect(tx-2.5,yb-hh*u,5,hh*u)});
+  txt(x,`stessa potenza ${P} W · stessa massa 1 kg · tempo ${f(tm,0)} s`,w/2,h-12,'center',C.mute,12,500);
+  $('r2q').textContent=f(P*tm/1000,1)+' kJ';$('r2a').textContent=f(Tof(A()),1)+' °C';$('r2b').textContent=f(Tof(B()),1)+' °C';$('o2a').textContent=A()[0];$('o2b').textContent=B()[0]});
+ const L2=loop(dt=>{tm+=dt*20;draw();if(tm>=240||(Tof(A())>=300&&Tof(B())>=300))return false});
+ $('go2').onclick=()=>{L2.start()};$('rs2').onclick=()=>{L2.stop();tm=0;draw()};for(const i of['a2','b2'])$(i).oninput=()=>{L2.stop();tm=0;draw()}}
+
+/* ---- 3: curva di riscaldamento ---- */
+{const c=$('c3'),m=.5,cs=2100,cl=4186,cv=2010,Lf=334e3,Lv=2256e3;
+ const st=Q=>{let r=Q*1000;const a=m*cs*20;if(r<a)return[-20+r/(m*cs),1,0,0,'ghiaccio che si scalda'];r-=a;if(r<m*Lf)return[0,1-r/(m*Lf),r/(m*Lf),0,'fusione'];r-=m*Lf;if(r<m*cl*100)return[r/(m*cl),0,1,0,'acqua che si scalda'];r-=m*cl*100;if(r<m*Lv)return[100,0,1-r/(m*Lv),r/(m*Lv),'ebollizione'];r-=m*Lv;return[Math.min(120,100+r/(m*cv)),0,0,1,'vapore che si scalda']};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const Q=+$('q3').value,l=50,r=w-14,t=14,b=h-36,X=q=>l+q/1560*(r-l),Y=T=>b-(T+30)/150*(b-t);
+  x.strokeStyle=C.rule;x.lineWidth=1;for(const T of[-20,0,50,100]){x.beginPath();x.moveTo(l,Y(T));x.lineTo(r,Y(T));x.stroke();txt(x,T+' °C',l-6,Y(T),'right',C.mute,11,500)}
+  for(const q of[0,500,1000,1500])txt(x,q+' kJ',X(q),b+14,'center',C.mute,11,500);
+  const full=[],part=[];for(let q=0;q<=1560;q+=3){full.push([X(q),Y(st(q)[0])]);if(q<=Q)part.push([X(q),Y(st(q)[0])])}
+  x.strokeStyle=C.rule;x.lineWidth=3;x.beginPath();full.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();
+  x.strokeStyle=C.fp;x.lineWidth=3.5;x.beginPath();part.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();
+  const s=st(Q);x.fillStyle=C.acc;x.beginPath();x.arc(X(Q),Y(s[0]),7,0,7);x.fill();
+  txt(x,'fusione',X(85),Y(0)-14,'center',C.fn,12,700);txt(x,'ebollizione',X(700),Y(100)-14,'center',C.ff,12,700);
+  $('o3').textContent=f(Q,0)+' kJ';$('r3t').textContent=f(s[0],1)+' °C';$('r3s').textContent=s[4];$('r3m').textContent=[s[1],s[2],s[3]].map(v=>f(v*500,0)).join(' / ')+' g'});
+ $('q3').oninput=draw}
+
+const Q=[
+ ['Una differenza di temperatura di 10 °C è uguale a una differenza di 10 K.',1,'Kelvin e Celsius hanno gradi della stessa ampiezza; cambia solo lo zero.'],
+ ['Lo zero assoluto è a −100 °C.',0,'È a −273,15 °C, cioè 0 K: la temperatura alla quale la pressione di un gas ideale si annullerebbe.'],
+ ['Un’asta lunga il doppio, scaldata dello stesso ΔT, si allunga il doppio.',1,'ΔL = λL₀ΔT è proporzionale alla lunghezza iniziale.'],
+ ['Con la stessa energia, 1 kg di rame si scalda più di 1 kg d’acqua.',1,'Il rame ha un calore specifico circa 11 volte minore (385 contro 4186 J/(kg·K)).'],
+ ['Mescolando 100 g d’acqua a 80 °C con 300 g a 20 °C si ottengono 50 °C.',0,'La media è pesata con le masse: (100·80 + 300·20)/400 = 35 °C.'],
+ ['Mentre il ghiaccio fonde, la sua temperatura resta 0 °C anche se il fornello è acceso.',1,'Il calore serve a rompere i legami del reticolo cristallino, non ad aumentare l’agitazione.'],
+ ['Per far bollire 1 kg d’acqua a 100 °C serve meno calore che per portarla da 0 °C a 100 °C.',0,'Ne serve più di cinque volte tanto: 2256 kJ contro 419 kJ.'],
+ ['Il calore si propaga nel vuoto per conduzione.',0,'Nel vuoto non c’è materia: il calore lo attraversa solo per irraggiamento, come quello del Sole.'],
+ ['Raddoppiando lo spessore di una parete isolante si dimezza il calore che la attraversa.',1,'Per la legge di Fourier il flusso è inversamente proporzionale allo spessore L.'],
+ ['Una tazza di tè si raffredda sempre alla stessa velocità, minuto dopo minuto.',0,'Si raffredda più in fretta all’inizio, quando è molto più calda dell’ambiente: l’andamento è esponenziale.']];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

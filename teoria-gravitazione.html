@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La gravitazione universale</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sulla gravitazione: dalle leggi di Keplero alla legge di gravitazione universale di Newton, la costante G e l’esperimento di Cavendish, il campo gravitazionale dentro e fuori un pianeta, satelliti e orbite, energia potenziale gravitazionale e velocità di fuga. Tre animazioni interattive (forza tra due masse, campo di un pianeta, cannone di Newton), esempi svolti, errori comuni, tabella riassuntiva e un vero o falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>La gravitazione universale</h1>
+  <p>Teoria di Meccanica, gravitazione. La stessa forza che fa cadere una mela tiene la Luna in orbita e i pianeti attorno al Sole: la legge di Newton, il campo gravitazionale, le orbite e l’energia.</p>
+  <div class="laws">
+    <a href="#legge"><b>Legge di gravitazione universale</b><span>F = G·m₁m₂/r²</span></a>
+    <a href="#campo"><b>Campo gravitazionale</b><span>g = G·M/r²</span></a>
+    <a href="#orbite"><b>Terza legge di Keplero</b><span>T²/a³ = 4π²/(GM)</span></a>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sezioni della pagina">
+  <a href="#intro">Da Keplero a Newton</a><a href="#legge">La legge di Newton</a><a href="#cavendish">G e Cavendish</a><a href="#campo">Il campo gravitazionale</a><a href="#orbite">Satelliti e orbite</a><a href="#keplero">Le leggi di Keplero</a><a href="#energia">Energia e fuga</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a>
+</nav>
+
+<main>
+<section id="intro">
+  <h2>Da Keplero a Newton</h2>
+  <div class="cols">
+  <div class="txt">
+  <p>Per quasi duemila anni si pensò che i corpi celesti seguissero leggi diverse da quelle della Terra: in cielo moti circolari perfetti ed eterni, sulla Terra corpi che cadono e si fermano. All’inizio del Seicento <b>Johannes Kepler</b> (Keplero), analizzando le precisissime osservazioni di Marte raccolte da Tycho Brahe, trovò che i pianeti seguono tre regole semplici:</p>
+  <ol>
+    <li>ogni pianeta percorre un’<b>ellisse</b> e il Sole occupa uno dei due fuochi;</li>
+    <li>la congiungente Sole–pianeta spazza <b>aree uguali in tempi uguali</b>: il pianeta è più veloce quando è vicino al Sole;</li>
+    <li>il quadrato del periodo è proporzionale al cubo del semiasse maggiore: <span class="eqline">T²/a³ = costante</span> uguale per tutti i pianeti.</li>
+  </ol>
+  <p>Keplero aveva descritto <b>come</b> si muovono i pianeti, ma non <b>perché</b>. La risposta arrivò nel 1687 con i <i>Principia</i> di <b>Isaac Newton</b>. L’idea decisiva: la forza che fa cadere una mela è la stessa che curva l’orbita della Luna. La Luna «cade» continuamente verso la Terra, ma si muove di lato così in fretta che non la raggiunge mai.</p>
+  <p>Newton verificò l’idea con un calcolo. La Luna dista dal centro della Terra circa 60 raggi terrestri e la sua accelerazione centripeta vale <span class="eqline">a = 4π²r/T² ≈ 0,0027 m/s²</span> cioè circa 9,8/3600 = 9,8/60². La gravità a quella distanza è 60² volte più debole che sulla superficie: diminuisce con il <b>quadrato della distanza</b>.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 360 300" role="img" aria-label="La Terra con la mela che cade e la Luna in orbita: la stessa forza è diretta verso il centro della Terra">
+      <circle cx="180" cy="150" r="118" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 6"/>
+      <circle cx="180" cy="150" r="46" fill="#3b7dd8"/>
+      <path d="M180 104l-10-20h20z" fill="var(--wood2)"/><circle cx="180" cy="72" r="8" fill="var(--fp)"/>
+      <path d="M180 80v14" stroke="var(--fp)" stroke-width="3"/><path d="M175 90l5 9 5-9z" fill="var(--fp)"/>
+      <circle cx="263" cy="67" r="14" fill="#9c9c9c"/>
+      <path d="M254 76L222 108" stroke="var(--fp)" stroke-width="4"/><path d="M216 114l4-15 11 11z" fill="var(--fp)"/>
+      <path d="M273 76l28 30" stroke="var(--fn)" stroke-width="4"/><path d="M306 112l-14-4 10-10z" fill="var(--fn)"/>
+      <g font-family="Lexend,sans-serif" font-size="15"><text x="196" y="70" fill="var(--ink)">mela</text><text x="282" y="58" fill="var(--ink)">Luna</text><text x="208" y="122" fill="var(--fp)">F</text><text x="304" y="98" fill="var(--fn)">v</text><text x="180" y="156" text-anchor="middle" fill="#fff">Terra</text></g>
+    </svg>
+    <figcaption>La mela e la Luna sono attirate dalla stessa forza, diretta verso il centro della Terra. La Luna non cade sulla Terra perché ha una grande velocità laterale.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<section id="legge">
+  <h2><small>Una legge per tutto l’universo</small>La legge di gravitazione universale</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Due corpi qualsiasi si attraggono con una forza diretta lungo la retta che li unisce, proporzionale al prodotto delle masse e inversamente proporzionale al quadrato della distanza.</p><p class="eq">F = G · m₁·m₂ / r²</p></div>
+    <ul>
+      <li>m₁ e m₂ sono le masse dei due corpi, in kg; r è la distanza tra i loro centri, in m;</li>
+      <li>G è la <b>costante di gravitazione universale</b>: <span class="eqline">G = 6,674 · 10⁻¹¹ N·m²/kg²</span></li>
+      <li>la forza è sempre <b>attrattiva</b>: non esistono masse negative.</li>
+    </ul>
+    <p>La legge vale per corpi puntiformi. Newton dimostrò che vale anche per <b>sfere</b> (omogenee o fatte a strati), misurando r dal centro: una sfera attira i corpi esterni come se tutta la sua massa fosse concentrata nel centro.</p>
+    <h3>Terzo principio: forze uguali, effetti diversi</h3>
+    <p>La Terra attira una mela con la stessa forza con cui la mela attira la Terra. Ma per il secondo principio la stessa forza divisa per masse diverse dà accelerazioni diverse: la mela accelera di 9,8 m/s², la Terra di circa 10⁻²⁴ m/s², del tutto impercettibile.</p>
+    <h3>Perché non sentiamo l’attrazione tra gli oggetti</h3>
+    <p>G è piccolissima. Due persone di 70 kg a 1 m di distanza si attraggono con F = 6,674·10⁻¹¹ · 70 · 70 / 1² ≈ 3·10⁻⁷ N: circa il peso di un granello di polvere. La gravità diventa importante solo quando almeno una delle masse è enorme, come un pianeta o una stella.</p>
+    <h3>Il principio di sovrapposizione</h3>
+    <p>Se un corpo è attirato da più masse, ogni massa esercita la sua forza come se fosse da sola. La forza totale è la <b>somma vettoriale</b> delle singole forze.</p>
+  </div>
+  <div class="demo" aria-labelledby="d1t">
+    <h3 id="d1t">Prova: la forza tra due masse</h3>
+    <p class="hint">Cambia le masse e la distanza. Le due frecce sono sempre lunghe uguali? Cosa succede alla forza se raddoppi la distanza?</p>
+    <canvas id="c1" aria-label="Due sfere che si attraggono con forze uguali e opposte"></canvas>
+    <div class="ctl">
+      <label>Massa m₁ <output id="o1a"></output><input id="m1" type="range" min="1" max="10" step="1" value="4"></label>
+      <label>Massa m₂ <output id="o1b"></output><input id="m2" type="range" min="1" max="10" step="1" value="1"></label>
+      <label>Distanza r <output id="o1r"></output><input id="r1" type="range" min="1" max="4" step="0.25" value="2"></label>
+    </div>
+    <div class="read"><div>Forza (in unità di G·kg²/m²)<b id="r1F"></b></div><div>Rispetto a r = 1 m, stesse masse<b id="r1q"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="cavendish">
+  <h2><small>Misurare G</small>L’esperimento di Cavendish</h2>
+  <div class="txt">
+  <p>Newton non conosceva il valore di G: per misurarlo serve la forza tra due masse note, e tra oggetti di laboratorio è minuscola. Ci riuscì <b>Henry Cavendish</b> nel 1798 con una <b>bilancia di torsione</b>: un’asta leggera con due sferette di piombo alle estremità, appesa al centro a un filo sottile. Avvicinando due grandi sfere di piombo, le sferette vengono attirate e l’asta ruota di un angolo piccolissimo, finché il filo torto la bilancia.</p>
+  <p>L’angolo, circa un millesimo di radiante, si misura con una <b>leva ottica</b>: uno specchio sull’asta riflette un raggio di luce su una scala lontana. Dal periodo delle oscillazioni dell’asta si ricava la rigidità del filo, e da qui la forza e G.</p>
+  <div class="box">
+    <h4>Esempio: pesare la Terra</h4>
+    <p>Su un corpo di massa m sulla superficie terrestre la forza di gravità è il suo peso: <span class="eqline">m·g = G·M<sub>T</sub>·m / R<sub>T</sub>²</span> La massa m si semplifica e, con g = 9,81 m/s² e R<sub>T</sub> = 6,371·10⁶ m, si trova <span class="eqline">M<sub>T</sub> = g·R<sub>T</sub>²/G = 9,81 · (6,371·10⁶)² / 6,674·10⁻¹¹ ≈ 5,97·10²⁴ kg</span> Per questo si dice che Cavendish «pesò la Terra». Dividendo per il volume si ottiene la densità media della Terra, 5,5 g/cm³: il doppio delle rocce in superficie, quindi l’interno deve essere molto più denso.</p>
+  </div>
+  </div>
+</section>
+
+<section id="campo">
+  <h2><small>Un’azione a distanza</small>Il campo gravitazionale</h2>
+  <div class="cols">
+  <div class="txt">
+    <div class="law"><p>Una massa M modifica lo spazio intorno a sé creando un campo gravitazionale. Una massa m posta in un punto del campo subisce la forza m·g.</p><p class="eq">g = F/m = G·M / r²</p></div>
+    <p>Il campo gravitazionale è un vettore: in ogni punto è diretto verso la massa che lo crea e si misura in N/kg, che è la stessa cosa di m/s². È proprio l’accelerazione di caduta libera in quel punto: non dipende dalla massa di chi cade.</p>
+    <h3>Fuori da un pianeta</h3>
+    <p>Sulla superficie g<sub>0</sub> = G·M/R². Salendo di una quota h il campo diminuisce: <span class="eqline">g(h) = g<sub>0</sub> · R²/(R + h)²</span> Alla quota della Stazione spaziale (400 km) g vale ancora circa 8,7 m/s², il 90% del valore al suolo; a due raggi dal centro è un quarto, a tre raggi un nono.</p>
+    <h3>Dentro un pianeta</h3>
+    <p>Un <b>guscio sferico</b> uniforme non esercita alcuna forza sui corpi al suo interno: le attrazioni delle parti vicine e di quelle lontane (più grandi) si compensano esattamente. Scendendo in un pozzo conta quindi solo la massa che sta più vicina al centro. Se la densità è uniforme questa massa cresce come r³ e il campo è <span class="eqline">g(r) = G·M·r / R³</span> proporzionale alla distanza dal centro, e nullo al centro. La Terra ha un nucleo di ferro molto denso: scendendo nel mantello g addirittura aumenta un po’, fino a circa 10,7 m/s² al confine del nucleo, poi scende a zero.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Corpo</th><th>Massa (kg)</th><th>Raggio (km)</th><th>g in superficie</th></tr></thead>
+      <tbody>
+        <tr><td>Terra</td><td>5,97·10²⁴</td><td>6371</td><td>9,81 m/s²</td></tr>
+        <tr><td>Luna</td><td>7,34·10²²</td><td>1737</td><td>1,62 m/s²</td></tr>
+        <tr><td>Marte</td><td>6,42·10²³</td><td>3390</td><td>3,73 m/s²</td></tr>
+        <tr><td>Giove</td><td>1,90·10²⁷</td><td>69 911</td><td>24,8 m/s²</td></tr>
+        <tr><td>Sole</td><td>1,99·10³⁰</td><td>695 700</td><td>274 m/s²</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="demo" aria-labelledby="d2t">
+    <h3 id="d2t">Prova: g dentro e fuori la Terra</h3>
+    <p class="hint">Sposta la sonda dal centro della Terra verso lo spazio. Dove è massimo g?</p>
+    <canvas id="c2" aria-label="Grafico del campo gravitazionale in funzione della distanza dal centro della Terra"></canvas>
+    <div class="ctl">
+      <label>Distanza dal centro r/R <output id="o2r"></output><input id="r2" type="range" min="0" max="4" step="0.02" value="1"></label>
+      <label>Interno <select id="i2"><option value="0">Densità uniforme</option><option value="1">Nucleo denso (più realistico)</option></select></label>
+    </div>
+    <div class="read"><div>g<b id="r2g"></b></div><div>Peso di 70 kg<b id="r2p"></b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="orbite">
+  <h2><small>Cadere senza mai toccare terra</small>Satelliti e orbite</h2>
+  <div class="cols">
+  <div class="txt">
+    <p>Newton immaginò un cannone sulla cima di una montagna altissima. Sparando orizzontalmente la palla cade lontano; più veloce la spari, più lontano cade. Ma la Terra è curva: a una certa velocità, mentre la palla cade, il suolo si «abbassa» sotto di lei altrettanto in fretta, e la palla non tocca più terra. È diventata un <b>satellite</b>.</p>
+    <h3>La velocità per un’orbita circolare</h3>
+    <p>In un’orbita circolare di raggio r la gravità fa da forza centripeta: <span class="eqline">m·v²/r = G·M·m/r²</span> quindi <span class="eqline">v = √(G·M/r)</span> La massa del satellite si semplifica: alla stessa quota una navicella e un cacciavite perso da un astronauta vanno alla stessa velocità. Rasente la superficie terrestre servono 7,9 km/s (prima velocità cosmica), alla quota della Stazione spaziale 7,7 km/s.</p>
+    <h3>Il periodo e la terza legge di Keplero</h3>
+    <p>Un giro è lungo 2πr, quindi <span class="eqline">T = 2πr/v = 2π√(r³/(G·M))</span> Elevando al quadrato: <span class="eqline">T²/r³ = 4π²/(G·M)</span> È la terza legge di Keplero, e la costante dipende solo dalla massa del corpo centrale. Misurando periodo e raggio dell’orbita di un satellite (o di una luna) si ricava la massa del pianeta: è così che conosciamo la massa di Giove, del Sole e delle stelle doppie.</p>
+    <div class="box">
+      <h4>Esempio: il satellite geostazionario</h4>
+      <p>Un satellite sopra l’equatore con periodo uguale alla rotazione terrestre, T = 23 h 56 min = 86 164 s, resta sempre sopra lo stesso punto: le antenne della TV satellitare non devono inseguirlo. Dalla terza legge <span class="eqline">r = ∛(G·M·T²/4π²) = ∛(3,986·10¹⁴ · 86 164² / 39,48) ≈ 4,22·10⁷ m</span> cioè 42 164 km dal centro, a una quota di circa <b>35 800 km</b>, dove viaggia a 3,07 km/s.</p>
+    </div>
+    <h3>Perché gli astronauti galleggiano</h3>
+    <p>Non perché lassù non ci sia gravità: a 400 km g è ancora 8,7 m/s². La stazione e gli astronauti <b>cadono insieme</b> con la stessa accelerazione, quindi nessuno preme sul pavimento: il peso apparente è zero. È la stessa sensazione di un ascensore in caduta libera.</p>
+  </div>
+  <div class="demo" aria-labelledby="d3t">
+    <h3 id="d3t">Prova: il cannone di Newton</h3>
+    <p class="hint">Scegli la velocità di lancio dalla montagna (alta 600 km, senza aria) e spara. Quale velocità serve perché la palla non ricada?</p>
+    <canvas id="c3" aria-label="La Terra con una montagna e la traiettoria della palla di cannone" style="height:300px"></canvas>
+    <div class="ctl"><label>Velocità di lancio v₀ <output id="o3v"></output><input id="v3" type="range" min="2" max="11" step="0.1" value="6"></label></div>
+    <div class="btns"><button class="pri" id="go3">Spara</button><button id="clr3">Cancella le traiettorie</button></div>
+    <div class="read"><div>Velocità circolare a 600 km<b>7,56 km/s</b></div><div>Esito<b id="r3e">—</b></div></div>
+  </div>
+  </div>
+</section>
+
+<section id="keplero">
+  <h2><small>Dimostrate da Newton</small>Le leggi di Keplero</h2>
+  <div class="txt">
+  <p>Con la gravitazione universale e i principi della dinamica Newton dimostrò tutte e tre le leggi di Keplero.</p>
+  <ul>
+    <li><b>Prima legge.</b> Una forza attrattiva proporzionale a 1/r² produce orbite a forma di <b>conica</b>: ellisse (o circonferenza) se il corpo è legato, parabola o iperbole se ha energia sufficiente per allontanarsi per sempre. Il centro di attrazione sta in un fuoco.</li>
+    <li><b>Seconda legge.</b> La gravità è una <b>forza centrale</b>, sempre diretta verso il Sole: il suo momento rispetto al Sole è nullo e il <b>momento angolare</b> del pianeta si conserva. In un tempo Δt il raggio spazza un triangolino di area ½·r·v<sub>⊥</sub>·Δt, e poiché r·v<sub>⊥</sub> è costante le aree spazzate in tempi uguali sono uguali. Al perielio e all’afelio: <span class="eqline">r<sub>p</sub>·v<sub>p</sub> = r<sub>a</sub>·v<sub>a</sub></span></li>
+    <li><b>Terza legge.</b> Per un’ellisse vale la relazione trovata per le orbite circolari, con il semiasse maggiore a al posto del raggio: <span class="eqline">T² = 4π²·a³/(G·M)</span> Misurando a in unità astronomiche (1 UA = 1,496·10¹¹ m, la distanza media Terra–Sole) e T in anni, per il Sistema solare diventa semplicemente T² = a³.</li>
+  </ul>
+  <div class="box">
+    <h4>Esempio: quanto dura l’anno di Marte</h4>
+    <p>Marte ha un semiasse maggiore di 1,524 UA. Con T² = a³: <span class="eqline">T = √(1,524³) = √3,540 ≈ 1,88 anni</span> cioè circa 687 giorni. La sua orbita ha eccentricità 0,093: al perielio dista 1,38 UA dal Sole, all’afelio 1,67 UA, e il rapporto tra le velocità è 1,67/1,38 ≈ 1,2.</p>
+  </div>
+  <p>In realtà anche il Sole si muove: Sole e pianeta girano attorno al <b>centro di massa</b> comune e nella terza legge compare la massa totale, G·(M + m). Per i pianeti la correzione è minima, ma per le stelle doppie è essenziale. Il piccolo «dondolio» di una stella dovuto a un pianeta invisibile è uno dei metodi con cui si scoprono i pianeti extrasolari.</p>
+  </div>
+</section>
+
+<section id="energia">
+  <h2><small>Lontano dalla superficie</small>Energia potenziale e velocità di fuga</h2>
+  <div class="txt">
+  <div class="law"><p>L’energia potenziale gravitazionale di una massa m a distanza r dal centro di una massa M, con lo zero all’infinito, è negativa e cresce allontanandosi.</p><p class="eq">U = −G·M·m / r</p></div>
+  <p>La formula U = m·g·h vale solo vicino alla superficie, dove g è quasi costante. Lontano da un pianeta g diminuisce e serve l’espressione completa. Il segno meno non deve spaventare: conta solo la <b>differenza</b> di energia potenziale tra due punti, e per piccole quote si ritrova U(R + h) − U(R) ≈ m·g·h.</p>
+  <p>Il grafico di U in funzione di r è una <b>buca di potenziale</b>: profonda vicino al pianeta, piatta all’infinito. Un corpo con energia meccanica totale <span class="eqline">E = ½·m·v² − G·M·m/r</span> negativa è <b>legato</b>: non può allontanarsi oltre la distanza in cui l’energia cinetica si annulla, e ricade o resta in orbita. Con energia totale positiva o nulla sfugge per sempre.</p>
+  <h3>La velocità di fuga</h3>
+  <p>È la velocità minima che serve, partendo dalla superficie, per allontanarsi per sempre: si ottiene ponendo E = 0. <span class="eqline">v<sub>f</sub> = √(2·G·M/R)</span> Non dipende dalla massa dell’oggetto né dalla direzione del lancio (in assenza di aria). È √2 volte la velocità circolare alla stessa distanza.</p>
+  <div class="box">
+    <h4>Esempio: fuggire dalla Luna</h4>
+    <p>Per la Luna G·M = 6,674·10⁻¹¹ · 7,34·10²² ≈ 4,90·10¹² m³/s² e R = 1,737·10⁶ m: <span class="eqline">v<sub>f</sub> = √(2 · 4,90·10¹² / 1,737·10⁶) ≈ 2,38 km/s</span> Sulla Terra servono 11,2 km/s. È uno dei motivi per cui la Luna non ha atmosfera: le molecole di gas, scaldate dal Sole, raggiungono abbastanza facilmente la velocità di fuga e si disperdono.</p>
+  </div>
+  <p>Per un satellite in orbita circolare l’energia cinetica è metà del valore assoluto dell’energia potenziale: E = −G·M·m/(2r). Per salire su un’orbita più alta bisogna dare energia, eppure sull’orbita più alta il satellite va più piano.</p>
+  </div>
+</section>
+
+<section>
+  <h3>Errori comuni</h3>
+  <div class="myth">
+    <div><p class="no">Nello spazio non c’è gravità: per questo gli astronauti galleggiano.</p><p class="si">A 400 km g è ancora il 90% di quella al suolo. Astronauti e stazione cadono insieme, quindi il peso apparente è zero.</p></div>
+    <div><p class="no">La Terra attira la mela più di quanto la mela attiri la Terra.</p><p class="si">Le due forze sono uguali (terzo principio). È l’accelerazione a essere diversa, perché le masse sono diverse.</p></div>
+    <div><p class="no">Un satellite resta su perché va abbastanza veloce da “vincere” la gravità.</p><p class="si">La gravità non è vinta: è proprio lei che curva la traiettoria e fa da forza centripeta. Senza gravità il satellite andrebbe dritto.</p></div>
+    <div><p class="no">Un satellite più pesante deve andare più veloce per restare in orbita.</p><p class="si">La massa del satellite si semplifica: v = √(GM/r) dipende solo dal pianeta e dal raggio dell’orbita.</p></div>
+    <div><p class="no">Al centro della Terra la gravità è fortissima.</p><p class="si">Al centro g è zero: la massa attira da tutte le parti allo stesso modo e le forze si annullano.</p></div>
+    <div><p class="no">L’energia potenziale gravitazionale è sempre m·g·h.</p><p class="si">Solo vicino alla superficie. In generale U = −GMm/r, e mgh ne è l’approssimazione per piccole quote.</p></div>
+  </div>
+  <h3>Lo ritrovi nel laboratorio</h3>
+  <ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+  <h2>Riepilogo: le formule della gravitazione</h2>
+  <p class="lead">M è la massa del corpo che attira (pianeta o stella), m quella del corpo attirato, r la distanza dal centro, R il raggio del pianeta. Per ripassare le leggi del moto ci sono le pagine <a href="teoria-dinamica.html" target="_top">I tre principi della dinamica</a> e <a href="teoria-rotazioni.html" target="_top">La dinamica delle rotazioni</a>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Grandezza</th><th>Formula</th><th>Sulla Terra</th></tr></thead>
+    <tbody>
+      <tr><td>Forza di gravità</td><td>F = G·m₁m₂/r²</td><td>G = 6,674·10⁻¹¹ N·m²/kg²</td></tr>
+      <tr><td>Campo in superficie</td><td>g₀ = G·M/R²</td><td>9,81 m/s²</td></tr>
+      <tr><td>Campo a quota h</td><td>g = g₀·R²/(R + h)²</td><td>8,7 m/s² a 400 km</td></tr>
+      <tr><td>Campo dentro (densità uniforme)</td><td>g = G·M·r/R³</td><td>0 al centro</td></tr>
+      <tr><td>Velocità orbitale circolare</td><td>v = √(G·M/r)</td><td>7,9 km/s rasente</td></tr>
+      <tr><td>Periodo orbitale</td><td>T = 2π√(r³/(G·M))</td><td>84 min rasente, 23 h 56 min geostazionario</td></tr>
+      <tr><td>Terza legge di Keplero</td><td>T²/a³ = 4π²/(G·M)</td><td>T² = a³ in anni e UA (Sole)</td></tr>
+      <tr><td>Energia potenziale</td><td>U = −G·M·m/r</td><td>−62,6 MJ/kg in superficie</td></tr>
+      <tr><td>Velocità di fuga</td><td>v<sub>f</sub> = √(2G·M/R)</td><td>11,2 km/s</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const LAB=[['Gravitazione universale','newton.html','F = Gm₁m₂/r²'],['Bilancia di Cavendish','cavendish.html','misurare G'],['Campo di un pianeta','campo.html','g dentro e fuori'],['Galleria attraverso la Terra','tunnel.html','moto armonico'],['Cannone di Newton','cannone.html','dalla caduta all’orbita'],['Satelliti','satelliti.html','T² contro r³'],['Leggi di Keplero','keplero.html','aree uguali'],['Velocità di fuga','fuga.html','U = −GMm/r'],['Stelle doppie','binarie.html','centro di massa']];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','wood2','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const ball=(x,cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();const g=x.createRadialGradient(cx-r*.4,cy-r*.4,0,cx-r*.4,cy-r*.4,r*1.2);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fill()};
+
+/* ---- 1: forza tra due masse ---- */
+{const c=$('c1'),M1=()=>+$('m1').value,M2=()=>+$('m2').value,R=()=>+$('r1').value;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const sc=(w-80)/4.4,cy=h/2+10,x1=w/2-R()*sc/2,x2=w/2+R()*sc/2,F=M1()*M2()/R()**2,L=Math.min(R()*sc/2-24,8+F*6);
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.setLineDash([5,5]);x.beginPath();x.moveTo(x1,cy+44);x.lineTo(x2,cy+44);x.stroke();x.setLineDash([]);
+  x.fillStyle=C.ink;x.font='14px Lexend,sans-serif';x.textAlign='center';x.fillText(`r = ${f(R())} m`,w/2,cy+62);
+  const r1=10+M1()*2.2,r2=10+M2()*2.2;ball(x,x1,cy,r1,'#7d8790');ball(x,x2,cy,r2,'#7d8790');
+  x.fillStyle=C.ink;x.font='600 14px Lexend,sans-serif';x.fillText(`m₁ = ${M1()}`,x1,cy-r1-30);x.fillText(`m₂ = ${M2()}`,x2,cy-r2-30);
+  arrow(x,x1,cy-r1-12,x1+L,cy-r1-12,C.fp,4);arrow(x,x2,cy-r2-12,x2-L,cy-r2-12,C.fp,4);
+  x.font='600 14px Lexend,sans-serif';x.fillStyle=C.fp;x.textAlign='center';x.fillText('F',x1+L/2,cy-r1-20);x.fillText('F',x2-L/2,cy-r2-20);
+  $('r1F').textContent=f(F,2);$('r1q').textContent=f(1/R()**2,3)+' volte'});
+ const lbl=()=>{$('o1a').textContent=M1()+' kg';$('o1b').textContent=M2()+' kg';$('o1r').textContent=f(R())+' m';draw()};
+ for(const i of['m1','m2','r1'])$(i).oninput=lbl;lbl()}
+
+/* ---- 2: g(r) ---- */
+{const c=$('c2'),RC=.55,QC=2.5,NC=QC*RC**3+1-RC**3,R=()=>+$('r2').value,I=()=>+$('i2').value;
+ const fM=x=>I()?(x<RC?QC*x**3/NC:(QC*RC**3+x**3-RC**3)/NC):Math.min(1,x**3),g=x=>x<=0?0:9.81*(x>=1?1/(x*x):fM(x)/(x*x));
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const l=46,b=h-30,t=16,gw=w-l-14,GX=v=>l+v/4*gw,GY=v=>b-v/11*(b-t);
+  x.fillStyle=C.wood;x.globalAlpha=.25;x.fillRect(GX(0),t,GX(1)-GX(0),b-t);x.globalAlpha=1;
+  x.fillStyle=C.mute;x.font='13px Lexend,sans-serif';x.textAlign='center';x.fillText('dentro la Terra',GX(.5),t+12);x.fillText('fuori',GX(2.5),t+12);
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,b);x.lineTo(l+gw,b);x.stroke();
+  for(let v=0;v<=4;v++){x.fillText(v+'R',GX(v),b+16)}x.textAlign='right';for(const v of[0,5,10]){x.fillText(v,l-6,GY(v)+4)}
+  x.save();x.translate(14,(t+b)/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('g (m/s²)',0,0);x.restore();
+  x.strokeStyle=C.fn;x.lineWidth=3;x.beginPath();for(let i=0;i<=400;i++){const v=i/100;i?x.lineTo(GX(v),GY(g(v))):x.moveTo(GX(v),GY(g(v)))}x.stroke();
+  const v=R();x.strokeStyle=C.acc;x.setLineDash([4,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(GX(v),b);x.lineTo(GX(v),GY(g(v)));x.stroke();x.setLineDash([]);
+  x.fillStyle=C.acc;x.beginPath();x.arc(GX(v),GY(g(v)),7,0,7);x.fill();
+  $('r2g').textContent=f(g(v))+' m/s²';$('r2p').textContent=f(70*g(v),0)+' N'});
+ const lbl=()=>{$('o2r').textContent=f(R());draw()};$('r2').oninput=lbl;$('i2').onchange=lbl;lbl()}
+
+/* ---- 3: cannone di Newton ---- */
+{const c=$('c3'),GM=3.986e14,RT=6.371e6,H=6e5,r0=RT+H,V=()=>+$('v3').value;let tr=[],cur=null;const cols=['fn','ff','fk','fp','acc'];
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const sc=Math.min(w,h)/2/(r0*2.1),cx=w/2,cy=h/2+20,X=v=>cx+v*sc,Y=v=>cy-v*sc;
+  x.strokeStyle=C.mute;x.setLineDash([4,6]);x.lineWidth=1.2;x.beginPath();x.arc(cx,cy,r0*sc,0,7);x.stroke();x.setLineDash([]);
+  ball(x,cx,cy,RT*sc,'#3b7dd8');x.fillStyle=C.wood2;x.beginPath();x.moveTo(cx-14,cy-RT*sc+2);x.lineTo(cx,cy-r0*sc);x.lineTo(cx+14,cy-RT*sc+2);x.closePath();x.fill();
+  for(const q of(cur?[...tr,cur]:tr)){x.strokeStyle=C[q.c];x.lineWidth=2.5;x.beginPath();q.p.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke()}
+  if(cur){const p=cur.s;x.fillStyle=C.ink;x.beginPath();x.arc(X(p.x),Y(p.y),5,0,7);x.fill()}});
+ const res=s=>s.hit?`ricade dopo ${f(s.ang*180/Math.PI,0)}° di giro`:s.out?'sfugge':'torna al punto di partenza: è in orbita';
+ const L3=loop(dt=>{const s=cur.s,K=5800/6,steps=40,h=dt*K/steps;for(let i=0;i<steps;i++){const r=Math.hypot(s.x,s.y),a=-GM/r**3,a0=Math.atan2(s.y,s.x);s.vx+=a*s.x*h;s.vy+=a*s.y*h;s.x+=s.vx*h;s.y+=s.vy*h;let d=a0-Math.atan2(s.y,s.x);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;s.ang+=d;
+   const rr=Math.hypot(s.x,s.y);if(rr<=RT)s.hit=true;if(rr>2.2*r0)s.out=true;if(s.ang>=2*Math.PI)s.full=true;if(s.hit||s.out||s.full)break}
+  cur.p.push([s.x,s.y]);if(s.hit||s.out||s.full){$('r3e').textContent=res(s);tr.push(cur);if(tr.length>5)tr.shift();cur=null;draw();$('go3').disabled=false;return false}draw()});
+ $('go3').onclick=()=>{cur={c:cols[tr.length%5],p:[[0,r0]],s:{x:0,y:r0,vx:V()*1e3,vy:0,ang:0}};$('go3').disabled=true;$('r3e').textContent='in volo…';L3.start()};
+ $('clr3').onclick=()=>{L3.stop();tr=[];cur=null;$('go3').disabled=false;$('r3e').textContent='—';draw()};
+ $('v3').oninput=()=>{$('o3v').textContent=f(V(),1)+' km/s'};$('o3v').textContent=f(V(),1)+' km/s';draw()}
+
+/* ---- vero o falso ---- */
+const Q=[
+ ['La Terra attira la Luna con una forza più grande di quella con cui la Luna attira la Terra.',0,'Per il terzo principio le due forze hanno la stessa intensità; è diversa l’accelerazione, perché le masse sono diverse.'],
+ ['Se la distanza tra due corpi raddoppia, la forza di gravità tra loro si dimezza.',0,'Diventa un quarto, perché la forza è inversamente proporzionale al quadrato della distanza.'],
+ ['Cavendish misurò la costante G e così poté calcolare la massa della Terra.',1,'Da m·g = G·M·m/R² si ricava M = g·R²/G: conoscendo G, la Terra si può “pesare”.'],
+ ['Sulla Stazione spaziale, a 400 km di quota, la gravità è quasi zero.',0,'È circa il 90% di quella al suolo. Gli astronauti galleggiano perché cadono insieme alla stazione.'],
+ ['Due satelliti alla stessa quota, uno di 100 kg e uno di 1000 kg, hanno la stessa velocità.',1,'v = √(GM/r): la massa del satellite si semplifica.'],
+ ['Più un satellite è alto, più è lungo il suo periodo.',1,'T = 2π√(r³/GM): il periodo cresce con il raggio dell’orbita (terza legge di Keplero).'],
+ ['Un pianeta va più veloce quando è all’afelio, il punto più lontano dal Sole.',0,'Va più veloce al perielio, il punto più vicino: r·v è lo stesso agli estremi dell’orbita (seconda legge di Keplero).'],
+ ['Al centro della Terra il campo gravitazionale è nullo.',1,'Al centro la massa circostante attira in tutte le direzioni allo stesso modo e le forze si annullano.'],
+ ['La velocità di fuga dalla Terra dipende dalla massa del razzo.',0,'v<sub>f</sub> = √(2GM/R) non dipende dalla massa dell’oggetto, che si semplifica nel bilancio dell’energia.'.replace(/<\/?sub>/g,'')],
+ ['Un corpo con energia meccanica totale negativa non può allontanarsi all’infinito dal pianeta.',1,'All’infinito U = 0, quindi servirebbe un’energia cinetica negativa: impossibile. Il corpo è legato.']];
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+}
+</script>
+</body>
+</html>
