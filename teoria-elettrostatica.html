@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’elettrostatica</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sull’elettrostatica: carica, legge di Coulomb, campo elettrico, teorema di Gauss, potenziale, conduttori e condensatori, con spiegazioni, tre animazioni interattive, esempi, errori comuni, riepilogo e un vero o falso finale. Parte del laboratorio virtuale di fisica, sezione Elettromagnetismo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:230px}#c2{height:330px}#c3{height:260px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>L’elettrostatica</h1>
+  <p>Teoria di Elettromagnetismo, prima parte. Le cariche ferme: come si attraggono e si respingono, il campo e il potenziale che creano intorno a sé, che cosa succede nei conduttori e come si immagazzina energia in un condensatore.</p>
+  <div class="laws"><a href="#coulomb"><b>Legge di Coulomb</b><span>F = k·q₁q₂/r²</span></a><a href="#gauss"><b>Teorema di Gauss</b><span>Φ = Q<sub>int</sub>/ε₀</span></a><a href="#condensatore"><b>Capacità</b><span>C = Q/ΔV</span></a></div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina"><a href="#carica">Carica elettrica</a><a href="#coulomb">Legge di Coulomb</a><a href="#campo">Campo elettrico</a><a href="#gauss">Teorema di Gauss</a><a href="#potenziale">Potenziale</a><a href="#conduttori">Conduttori</a><a href="#condensatore">Condensatori</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a></nav>
+<main>
+<section id="carica">
+  <h2><small>Due segni, una sola unità</small>La carica elettrica</h2>
+  <div class="txt"><p>Strofinando una bacchetta di plastica con un panno di lana, la bacchetta attira pezzetti di carta. Alla base di questi fenomeni c’è una proprietà della materia, la <b>carica elettrica</b> q, che si misura in <b>coulomb</b> (C). Esiste di due segni: cariche dello stesso segno si respingono, cariche di segno opposto si attraggono.</p>
+<ul>
+<li><b>È a pacchetti.</b> Ogni carica osservata è un multiplo intero della <b>carica elementare</b> e = 1,602 · 10⁻¹⁹ C: +e per il protone, −e per l’elettrone. Lo mostrò Millikan misurando la carica di goccioline d’olio sospese tra due piastre.</li>
+<li><b>Si conserva.</b> In un sistema isolato la somma algebrica delle cariche non cambia. Elettrizzare un corpo non significa creare carica, ma spostare elettroni.</li>
+</ul>
+<h3>Tre modi per elettrizzare</h3>
+<ul>
+<li><b>Strofinio:</b> gli elettroni passano da un corpo all’altro; i due corpi restano con cariche opposte.</li>
+<li><b>Contatto:</b> un conduttore carico ne tocca uno neutro e gli cede parte della sua carica; alla fine hanno cariche dello stesso segno.</li>
+<li><b>Induzione:</b> un corpo carico avvicinato a un conduttore sposta le sue cariche mobili senza toccarlo. Se in quel momento si collega il conduttore a terra e poi si stacca il collegamento, il conduttore resta con carica opposta a quella del corpo avvicinato.</li>
+</ul>
+<p>Nei <b>conduttori</b> (metalli, soluzioni saline) alcune cariche sono libere di muoversi; negli <b>isolanti</b> (plastica, vetro) no. In un isolante le molecole possono però deformarsi o orientarsi (<b>polarizzazione</b>): per questo una bacchetta carica attira anche la carta, che è neutra.</p></div>
+</section>
+
+<section id="coulomb">
+  <h2><small>La forza tra due cariche</small>La legge di Coulomb</h2>
+  <div class="cols">
+<div class="txt"><div class="law"><p>La forza tra due cariche puntiformi ferme nel vuoto è diretta lungo la retta che le unisce; il suo modulo è proporzionale al prodotto delle cariche e inversamente proporzionale al quadrato della distanza.</p><p class="eq">F = k · |q₁| · |q₂| / r²</p></div>
+<p>La costante vale k = 8,99 · 10⁹ N·m²/C². Si scrive anche k = 1/(4πε₀), dove ε₀ = 8,85 · 10⁻¹² C²/(N·m²) è la <b>costante dielettrica del vuoto</b>.</p>
+<p>La forma è la stessa della legge di gravitazione universale: raddoppiando la distanza la forza diventa un quarto. Ci sono però due differenze. La forza elettrica può essere attrattiva o repulsiva, ed è enormemente più intensa: tra il protone e l’elettrone dell’atomo di idrogeno è circa 2 · 10³⁹ volte quella gravitazionale.</p>
+<p>Per il terzo principio le due forze sono sempre uguali e opposte, anche se una carica è molto più grande dell’altra. Se le cariche sono più di due, la forza su ognuna è la <b>somma vettoriale</b> delle forze esercitate da tutte le altre (principio di sovrapposizione).</p>
+<p>In un materiale isolante la forza si riduce di un fattore ε<sub>r</sub>, la costante dielettrica relativa: circa 80 nell’acqua, che per questo scioglie bene i sali.</p>
+<div class="box"><h4>Esempio svolto</h4><p>Due cariche da 2,0 μC e 3,0 μC distano 30 cm.</p><p>F = 8,99·10⁹ · (2,0·10⁻⁶ · 3,0·10⁻⁶) / 0,30² = 0,0539 / 0,090 ≈ <b>0,60 N</b>, repulsiva. A 60 cm la forza sarebbe un quarto: 0,15 N.</p></div></div>
+<div class="demo" aria-labelledby="d1t"><h3 id="d1t">Prova: due cariche</h3><p class="hint">Cambia le cariche e la distanza. Le due frecce sono sempre uguali: cambia solo l’intensità comune.</p>
+<canvas id="c1" role="img" aria-label="Due cariche con le forze che si esercitano"></canvas><div class="ctl"><label>Carica q₁ <output id="o1a"></output><input id="a1" type="range" min="-5" max="5" step="0.5" value="3"></label>
+<label>Carica q₂ <output id="o1b"></output><input id="b1" type="range" min="-5" max="5" step="0.5" value="-2"></label>
+<label>Distanza r <output id="o1d"></output><input id="d1" type="range" min="10" max="60" step="1" value="30"></label>
+</div><div class="read"><div>Forza su ciascuna<b id="r1f"></b></div><div>La forza è<b id="r1k"></b></div><div>Se la distanza raddoppia<b id="r1m"></b></div></div></div>
+</div>
+</section>
+
+<section id="campo">
+  <h2><small>Lo spazio attorno a una carica</small>Il campo elettrico</h2>
+  <div class="cols">
+<div class="txt"><p>Una carica modifica lo spazio intorno a sé: in ogni punto crea un <b>campo elettrico</b>. Per misurarlo si mette nel punto una piccola carica di prova positiva q₀ e si divide la forza che subisce per q₀:</p>
+<div class="law"><p>Il campo elettrico è la forza per unità di carica. Si misura in N/C, o in V/m, che è la stessa cosa.</p><p class="eq"><span class="v">E</span> = <span class="v">F</span> / q₀</p></div>
+<p>Il campo di una carica puntiforme Q ha modulo <span class="eqline">E = k · |Q| / r²</span> Esce dalle cariche positive ed entra in quelle negative. Se nel punto si mette una carica q, la forza è <span class="v">F</span> = q·<span class="v">E</span>: nello stesso verso del campo se q è positiva, nel verso opposto se è negativa.</p>
+<p>Con più cariche il campo totale è la somma vettoriale dei singoli campi. Si rappresenta con le <b>linee di campo</b>:</p>
+<ul><li>in ogni punto il campo è tangente alla linea;</li><li>partono dalle cariche positive e arrivano a quelle negative (o all’infinito);</li><li>non si incrociano mai, perché in un punto il campo ha una sola direzione;</li><li>dove sono più fitte il campo è più intenso.</li></ul>
+<h3>Una carica in un campo uniforme</h3>
+<p>Tra due piastre parallele con cariche opposte il campo è uniforme. Una particella che vi entra perpendicolarmente alle linee subisce un’accelerazione costante a = qE/m: il moto è quello di un proiettile e la traiettoria è una parabola. Così si deviavano gli elettroni nei tubi catodici.</p></div>
+<div class="demo" aria-labelledby="d2t"><h3 id="d2t">Prova: il campo di due cariche</h3><p class="hint">Trascina la sonda gialla o tocca un punto: la freccia arancio è il campo in quel punto. I colori indicano il potenziale: rosso positivo, blu negativo.</p>
+<canvas id="c2" role="img" aria-label="Mappa di campo e potenziale di due cariche con una sonda mobile"></canvas><div class="ctl"><label>Carica a sinistra <output id="o2a"></output><input id="a2" type="range" min="-5" max="5" step="1" value="4"></label>
+<label>Carica a destra <output id="o2b"></output><input id="b2" type="range" min="-5" max="5" step="1" value="-4"></label>
+</div><div class="read"><div>Campo E nella sonda<b id="r2e"></b></div><div>Potenziale V nella sonda<b id="r2v"></b></div></div></div>
+</div>
+</section>
+
+<section id="gauss">
+  <h2><small>Contare le linee</small>Flusso e teorema di Gauss</h2>
+  <div class="txt"><p>Il <b>flusso</b> del campo elettrico attraverso una superficie piana di area S misura quante linee la attraversano: <span class="eqline">Φ = E · S · cos α</span> dove α è l’angolo tra il campo e la perpendicolare alla superficie. In una superficie chiusa il flusso è positivo dove le linee escono, negativo dove entrano.</p>
+<div class="law"><p>Il flusso del campo elettrico attraverso una superficie chiusa qualsiasi è uguale alla carica totale contenuta al suo interno divisa per ε₀.</p><p class="eq">Φ = Q<sub>int</sub> / ε₀</p></div>
+<p>Non contano la forma della superficie né la posizione delle cariche al suo interno. Le cariche esterne modificano il campo sulla superficie, ma il loro flusso totale è zero: ogni linea che entra poi esce.</p>
+<h3>Verifica con una carica al centro di una sfera</h3>
+<p>Sulla sfera di raggio r il campo è radiale e ha ovunque lo stesso modulo, quindi Φ = kQ/r² · 4πr² = 4πkQ = Q/ε₀. Il raggio si semplifica, proprio perché la legge di Coulomb va come 1/r².</p>
+<h3>Che cosa permette di calcolare</h3>
+<ul><li>Piano infinito con densità di carica σ (carica per unità di area): <span class="eqline">E = σ / (2ε₀)</span></li><li>Tra due piani paralleli con cariche opposte: <span class="eqline">E = σ / ε₀</span></li><li>Filo infinito con carica λ per unità di lunghezza: <span class="eqline">E = λ / (2πε₀ r)</span></li><li>All’esterno di una sfera carica in modo simmetrico: come se tutta la carica fosse nel centro.</li></ul></div>
+</section>
+
+<section id="potenziale">
+  <h2><small>L’energia delle cariche</small>Energia potenziale e potenziale elettrico</h2>
+  <div class="txt"><p>La forza elettrica è <b>conservativa</b>: il lavoro che compie spostando una carica da A a B dipende solo dai due punti, non dal percorso. Si può quindi definire un’energia potenziale, con L<sub>AB</sub> = U<sub>A</sub> − U<sub>B</sub>. Per due cariche puntiformi, con lo zero a distanza infinita: <span class="eqline">U = k · q₁ · q₂ / r</span> Qui i segni delle cariche vanno tenuti: U è positiva se si respingono, negativa se si attraggono.</p>
+<div class="law"><p>Il potenziale elettrico in un punto è l’energia potenziale per unità di carica. Si misura in volt: 1 V = 1 J/C.</p><p class="eq">V = U / q &nbsp;&nbsp; L<sub>AB</sub> = q · (V<sub>A</sub> − V<sub>B</sub>)</p></div>
+<p>Il potenziale di una carica puntiforme è V = kQ/r. È uno <b>scalare</b>: con più cariche i potenziali si sommano come numeri con segno, senza vettori.</p>
+<h3>Campo e potenziale</h3>
+<p>In un campo uniforme, tra due punti distanti d lungo una linea di campo, la differenza di potenziale è <span class="eqline">ΔV = E · d</span> Il campo punta sempre verso i potenziali più bassi. Le <b>superfici equipotenziali</b> sono perpendicolari alle linee di campo: muovendosi su di esse il lavoro è nullo.</p>
+<p>Lasciate libere, le cariche positive vanno verso i potenziali minori, quelle negative verso i maggiori. Un elettrone accelerato da 1 V guadagna 1,6 · 10⁻¹⁹ J, cioè 1 <b>elettronvolt</b> (eV).</p>
+<div class="box"><h4>Esempio svolto</h4><p>Un elettrone parte da fermo ed è accelerato da ΔV = 100 V. L’energia cinetica è ½mv² = eΔV = 1,6·10⁻¹⁷ J, quindi v = √(2 · 1,6·10⁻¹⁷ / 9,11·10⁻³¹) ≈ <b>5,9 · 10⁶ m/s</b>, circa il 2 % della velocità della luce.</p></div></div>
+</section>
+
+<section id="conduttori">
+  <h2><small>Cariche libere ma ferme</small>I conduttori in equilibrio elettrostatico</h2>
+  <div class="txt"><p>In un conduttore le cariche libere si spostano finché su di esse non agisce più alcuna forza. All’equilibrio:</p>
+<ul><li>il campo elettrico <b>all’interno è zero</b>, altrimenti le cariche si muoverebbero ancora;</li><li>la carica in eccesso sta tutta <b>sulla superficie</b> (lo si vede applicando Gauss a una superficie interna, dove il flusso è nullo);</li><li>il conduttore è tutto <b>allo stesso potenziale</b>;</li><li>il campo appena fuori è perpendicolare alla superficie e vale <span class="eqline">E = σ / ε₀</span> (teorema di Coulomb).</li></ul>
+<p><b>Gabbia di Faraday.</b> Anche se il conduttore è cavo, nella cavità vuota il campo è nullo: le cariche indotte sulla superficie compensano il campo esterno. Per questo in automobile si è protetti dai fulmini.</p>
+<p><b>Potere delle punte.</b> La carica si addensa dove la superficie è più curva. Vicino a una punta il campo può superare circa 3 · 10⁶ V/m, il valore a cui l’aria diventa conduttrice, e scocca una scintilla. È il principio del parafulmine.</p></div>
+</section>
+
+<section id="condensatore">
+  <h2><small>Immagazzinare carica ed energia</small>Capacità e condensatori</h2>
+  <div class="cols">
+<div class="txt"><p>Un <b>condensatore</b> è formato da due conduttori vicini, le armature, con cariche +Q e −Q. La carica è proporzionale alla differenza di potenziale:</p>
+<div class="law"><p>La capacità è il rapporto tra carica e tensione. Si misura in farad: 1 F = 1 C/V.</p><p class="eq">C = Q / ΔV</p></div>
+<p>Per un condensatore piano con armature di area S a distanza d, il teorema di Gauss dà E = Q/(ε₀S); da ΔV = Ed segue <span class="eqline">C = ε₀ · ε<sub>r</sub> · S / d</span> La capacità dipende solo dalla geometria e dal materiale interposto, non da Q o ΔV. Un <b>dielettrico</b> la aumenta di un fattore ε<sub>r</sub>.</p>
+<p>Caricare il condensatore costa lavoro, che resta immagazzinato nel campo: <span class="eqline">U = ½ · C · ΔV² = Q² / (2C)</span></p>
+<h3>Più condensatori insieme</h3>
+<ul><li><b>In parallelo</b> hanno la stessa tensione e le cariche si sommano: C = C₁ + C₂ + …</li><li><b>In serie</b> hanno la stessa carica e le tensioni si sommano: 1/C = 1/C₁ + 1/C₂ + … La capacità totale è minore della più piccola.</li></ul>
+<h3>Allontanare le armature: due casi diversi</h3>
+<p>Con la <b>batteria collegata</b> ΔV resta costante: C diminuisce, quindi diminuiscono anche Q, E e U. Con la <b>batteria scollegata</b> Q resta costante: E non cambia, ma ΔV e U aumentano, perché si compie lavoro contro l’attrazione delle armature.</p></div>
+<div class="demo" aria-labelledby="d3t"><h3 id="d3t">Prova: il condensatore piano</h3><p class="hint">La batteria resta collegata. Guarda come cambiano le linee di campo e la carica sulle armature.</p>
+<canvas id="c3" role="img" aria-label="Condensatore piano con cariche e linee di campo"></canvas><div class="ctl"><label>Area S <output id="o3s"></output><input id="s3" type="range" min="50" max="400" step="10" value="200"></label>
+<label>Distanza d <output id="o3d"></output><input id="d3" type="range" min="1" max="6" step="0.5" value="3"></label>
+<label>Tensione ΔV <output id="o3v"></output><input id="v3" type="range" min="10" max="200" step="10" value="100"></label>
+<label>Costante dielettrica εᵣ <output id="o3e"></output><input id="e3" type="range" min="1" max="6" step="0.5" value="1"></label>
+</div><div class="read"><div>Capacità<b id="r3c"></b></div><div>Carica<b id="r3q"></b></div><div>Campo E<b id="r3f"></b></div><div>Energia<b id="r3u"></b></div></div></div>
+</div>
+</section>
+
+<section>
+<h3>Errori comuni</h3>
+<div class="myth">
+<div><p class="no">Un corpo neutro non contiene cariche.</p><p class="si">Ne contiene moltissime, ma quelle positive e negative si compensano.</p></div>
+<div><p class="no">La carica più grande esercita una forza più grande sull’altra.</p><p class="si">Le due forze sono uguali e opposte: nella formula compare il prodotto delle cariche.</p></div>
+<div><p class="no">Dove il campo è nullo è nullo anche il potenziale.</p><p class="si">A metà tra due cariche positive uguali E = 0, ma V è positivo. Tra due cariche opposte uguali è il contrario: V = 0 ed E non è nullo.</p></div>
+<div><p class="no">Le linee di campo sono le traiettorie delle cariche.</p><p class="si">La linea dà la direzione della forza, quindi dell’accelerazione. Coincide con la traiettoria solo se è dritta e la carica parte da ferma.</p></div>
+<div><p class="no">Le cariche esterne a una superficie non contano nulla nel teorema di Gauss.</p><p class="si">Non contano per il flusso totale, ma contribuiscono al campo in ogni punto della superficie.</p></div>
+<div><p class="no">Aumentando la tensione aumenta la capacità del condensatore.</p><p class="si">Aumenta la carica; il rapporto C = Q/ΔV resta lo stesso.</p></div>
+</div>
+<h3>Lo ritrovi nel laboratorio</h3>
+<ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+<h2>Riepilogo</h2>
+<p class="lead">Le grandezze e le leggi di questa pagina. Quando le cariche si mettono in moto si passa ai circuiti elettrici.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead><tbody>
+<tr><td data-l="Grandezza o legge">Carica elementare</td><td data-l="Formula">e = 1,602·10⁻¹⁹ C</td><td data-l="Unità">C</td><td data-l="Da ricordare">ogni carica è un suo multiplo intero</td></tr>
+<tr><td data-l="Grandezza o legge">Legge di Coulomb</td><td data-l="Formula">F = k|q₁||q₂|/r²</td><td data-l="Unità">N</td><td data-l="Da ricordare">k = 8,99·10⁹ N·m²/C²</td></tr>
+<tr><td data-l="Grandezza o legge">Campo elettrico</td><td data-l="Formula">E = F/q; &nbsp;puntiforme: k|Q|/r²</td><td data-l="Unità">N/C = V/m</td><td data-l="Da ricordare">vettore, esce dalle cariche +</td></tr>
+<tr><td data-l="Grandezza o legge">Flusso</td><td data-l="Formula">Φ = E·S·cos α</td><td data-l="Unità">N·m²/C</td><td data-l="Da ricordare">α rispetto alla perpendicolare</td></tr>
+<tr><td data-l="Grandezza o legge">Teorema di Gauss</td><td data-l="Formula">Φ = Q<sub>int</sub>/ε₀</td><td data-l="Unità">N·m²/C</td><td data-l="Da ricordare">superficie chiusa</td></tr>
+<tr><td data-l="Grandezza o legge">Energia potenziale</td><td data-l="Formula">U = kq₁q₂/r</td><td data-l="Unità">J</td><td data-l="Da ricordare">con i segni delle cariche</td></tr>
+<tr><td data-l="Grandezza o legge">Potenziale</td><td data-l="Formula">V = U/q; &nbsp;puntiforme: kQ/r</td><td data-l="Unità">V</td><td data-l="Da ricordare">scalare</td></tr>
+<tr><td data-l="Grandezza o legge">Campo uniforme</td><td data-l="Formula">ΔV = E·d</td><td data-l="Unità">V</td><td data-l="Da ricordare">E punta verso V minore</td></tr>
+<tr><td data-l="Grandezza o legge">Capacità</td><td data-l="Formula">C = Q/ΔV = ε₀ε<sub>r</sub>S/d</td><td data-l="Unità">F</td><td data-l="Da ricordare">parallelo: si sommano le C</td></tr>
+<tr><td data-l="Grandezza o legge">Energia del condensatore</td><td data-l="Formula">U = ½CΔV²</td><td data-l="Unità">J</td><td data-l="Da ricordare">sta nel campo elettrico</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[["Elettrizzazione ed elettroscopio", "elettroscopio.html", "strofinio, contatto, induzione"], ["Cariche puntiformi", "cariche.html", "campo e potenziale"], ["Carica in un campo elettrico uniforme", "deflessione.html", "traiettoria parabolica"], ["Esperimento di Millikan", "millikan.html", "la carica elementare"], ["Flusso e teorema di Gauss", "gauss.html", "Φ = Q/ε₀"], ["Lavoro ed energia potenziale", "lavoro-potenziale.html", "il percorso non conta"], ["Conduttori e gabbia di Faraday", "conduttori.html", "E = 0 all’interno"], ["Condensatore piano", "condensatore.html", "C = ε₀εᵣS/d"], ["Condensatori in serie e in parallelo", "serie-parallelo.html", "capacità equivalente"]];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const V=i=>+$(i).value,on=(a,g)=>a.forEach(i=>$(i).oninput=g),put=o=>{for(const k in o)$(k).textContent=o[k]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vis=(c,L)=>new IntersectionObserver(e=>{e[0].isIntersecting&&!calm?L.start():L.stop()}).observe(c);
+/* ---- 1: Coulomb ---- */
+{const c=$('c1');const ch=(x,px,py,q,l)=>{const r=16+Math.abs(q)*2.2;x.fillStyle=q>0?C.fp:q<0?C.fn:C.mute;x.beginPath();x.arc(px,py,r,0,7);x.fill();txt(x,q>0?'+':q<0?'−':'0',px,py,'center','#fff',22,700);txt(x,l,px,py+r+16)};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const a=V('a1'),b=V('b1'),d=V('d1'),F=8.99e9*Math.abs(a*b)*1e-12/(d/100)**2,s=Math.sign(a*b),y=h*.55,half=(w-150)*d/60/2+22,x1=w/2-half,x2=w/2+half;
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.setLineDash([5,5]);x.beginPath();x.moveTo(x1,y);x.lineTo(x2,y);x.stroke();x.setLineDash([]);
+  if(s){const l=Math.min(s<0?half-4:70,14+16*Math.log2(1+F*4)),yy=y-46;arrow(x,x1,yy,x1-s*l,yy,C.fk,5);arrow(x,x2,yy,x2+s*l,yy,C.fk,5)}
+  ch(x,x1,y,a,'q₁');ch(x,x2,y,b,'q₂');txt(x,'r = '+f(d,0)+' cm',w/2,y+62,'center',C.mute);
+  put({o1a:f(a,1)+' μC',o1b:f(b,1)+' μC',o1d:f(d,0)+' cm',r1f:f(F,F<1?3:2)+' N',r1k:s>0?'repulsiva':s<0?'attrattiva':'nulla',r1m:f(F/4,F<4?3:2)+' N'})});
+ on(['a1','b1','d1'],draw)}
+
+/* ---- 2: campo e potenziale ---- */
+{const c=$('c2');let P=[.5,.3],bg=null,key='';const R=.6; // larghezza del disegno in metri
+ const fld=(X,Y,W)=>{const asp=W.h/W.w,q=[V('a2'),V('b2')];let ex=0,ey=0,v=0;[[.3,q[0]],[.7,q[1]]].forEach(([p,k])=>{const dx=(X-p)*R,dy=(Y-.5)*asp*R,r=Math.max(.012,Math.hypot(dx,dy)),K=8.99e9*k*1e-9;ex+=K*dx/r**3;ey+=K*dy/r**3;v+=K/r});return[ex,ey,v]};
+ const draw=live(c,G=>{const{x,w,h}=G,k=[w,h,V('a2'),V('b2')].join();if(k!==key){key=k;bg=document.createElement('canvas');const n=Math.round(w/5),m=Math.round(h/5);bg.width=n;bg.height=m;const g=bg.getContext('2d'),I=g.createImageData(n,m);for(let j=0;j<m;j++)for(let i=0;i<n;i++){const v=fld((i+.5)/n,(j+.5)/m,G)[2],a=Math.min(1,Math.abs(v)/900),o=4*(j*n+i);I.data.set(v>0?[215,38,61,a*190]:[23,105,194,a*190],o)}g.putImageData(I,0,0)}
+  x.clearRect(0,0,w,h);x.imageSmoothingEnabled=true;x.drawImage(bg,0,0,w,h);
+  x.strokeStyle=C.ink;x.fillStyle=C.ink;x.globalAlpha=.6;x.lineWidth=1.4;const st=Math.max(26,w/18);for(let Y=st/2;Y<h;Y+=st)for(let X=st/2;X<w;X+=st){const[e,g]=fld(X/w,Y/h,G),m=Math.hypot(e,g);if(m<20)continue;const l=st*.32*Math.min(1,.45+Math.log10(1+m/300)*.6),a=e/m,b=g/m,tx=X+a*l,ty=Y+b*l;x.beginPath();x.moveTo(X-a*l,Y-b*l);x.lineTo(tx,ty);x.moveTo(tx-a*5-b*3,ty-b*5+a*3);x.lineTo(tx,ty);x.lineTo(tx-a*5+b*3,ty-b*5-a*3);x.stroke()}x.globalAlpha=1;
+  [[.3,V('a2')],[.7,V('b2')]].forEach(([p,q])=>{x.fillStyle=q>0?C.fp:q<0?C.fn:C.mute;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(p*w,h/2,15,0,7);x.fill();x.stroke();txt(x,q>0?'+':q<0?'−':'0',p*w,h/2,'center','#fff',18,700)});
+  const[e,g,v]=fld(P[0],P[1],G),m=Math.hypot(e,g),px=P[0]*w,py=P[1]*h;if(m>1){const l=Math.min(90,18+30*Math.log10(1+m/150));arrow(x,px,py,px+e/m*l,py+g/m*l,C.acc,4)}
+  x.fillStyle='#ffd23f';x.strokeStyle='#13212d';x.lineWidth=2;x.beginPath();x.arc(px,py,8,0,7);x.fill();x.stroke();
+  put({o2a:f(V('a2'),0)+' nC',o2b:f(V('b2'),0)+' nC',r2e:f(m,0)+' N/C',r2v:f(Math.round(v)||0,0)+' V'})});
+ const mv=e=>{const r=c.getBoundingClientRect();P=[Math.max(.02,Math.min(.98,(e.clientX-r.left)/r.width)),Math.max(.03,Math.min(.97,(e.clientY-r.top)/r.height))];draw()};let dn=false;
+ c.style.touchAction='none';c.addEventListener('pointerdown',e=>{dn=true;c.setPointerCapture(e.pointerId);mv(e)});c.addEventListener('pointermove',e=>dn&&mv(e));for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>dn=false);
+ on(['a2','b2'],draw)}
+
+/* ---- 3: condensatore piano ---- */
+{const c=$('c3');const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const S=V('s3'),d=V('d3'),v=V('v3'),er=V('e3'),Ca=8.854e-12*er*S*1e-4/(d*1e-3),Qc=Ca*v,E=v/(d*1e-3),U=.5*Ca*v*v,W=(w-90)*(.3+.7*S/400),g=26+d*22,x0=w/2-W/2,y1=h/2-g/2,y2=h/2+g/2;
+  if(er>1){x.fillStyle=C.wood;x.globalAlpha=.15+er*.08;x.fillRect(x0,y1,W,g);x.globalAlpha=1}
+  const n=Math.max(2,Math.min(26,Math.round(E/200000*26*W/(w-90)+1)));for(let i=0;i<n;i++){const X=x0+W*(i+.5)/n;arrow(x,X,y1+6,X,y2-6,C.acc,1.6)}
+  x.fillStyle=C.fp;x.fillRect(x0,y1-10,W,10);x.fillStyle=C.fn;x.fillRect(x0,y2,W,10);
+  const m=Math.max(1,Math.min(24,Math.round(Qc*1e9*1.6)));for(let i=0;i<m;i++){const X=x0+W*(i+.5)/m;txt(x,'+',X,y1-20,'center',C.fp,16,700);txt(x,'−',X,y2+20,'center',C.fn,16,700)}
+  txt(x,'d = '+f(d,1)+' mm',w/2,h-16,'center',C.mute);
+  put({o3s:f(S,0)+' cm²',o3d:f(d,1)+' mm',o3v:f(v,0)+' V',o3e:f(er,1),r3c:f(Ca*1e12,1)+' pF',r3q:f(Qc*1e9,2)+' nC',r3f:f(E/1000,1)+' kV/m',r3u:f(U*1e6,3)+' μJ'})});
+ on(['s3','d3','v3','e3'],draw)}
+
+const Q=[
+ [
+  "Se la distanza tra due cariche si dimezza, la forza raddoppia.",
+  0,
+  "Va come 1/r²: dimezzando la distanza la forza diventa quattro volte più grande."
+ ],
+ [
+  "Un corpo può avere una carica di 2,4·10⁻¹⁹ C.",
+  0,
+  "Sarebbe 1,5 volte la carica elementare: le cariche osservate sono solo multipli interi di e."
+ ],
+ [
+  "Un elettrone in un campo elettrico subisce una forza opposta al campo.",
+  1,
+  "F = qE, con q negativa."
+ ],
+ [
+  "Due linee di campo possono incrociarsi.",
+  0,
+  "Nel punto di incrocio il campo avrebbe due direzioni diverse."
+ ],
+ [
+  "Il lavoro per spostare una carica lungo una superficie equipotenziale è nullo.",
+  1,
+  "Il lavoro è q·ΔV, e su una superficie equipotenziale ΔV = 0."
+ ],
+ [
+  "Allargando una sfera centrata su una carica, il flusso attraverso di essa diminuisce.",
+  0,
+  "Il campo cala come 1/r², ma l’area cresce come r²: il flusso resta Q/ε₀."
+ ],
+ [
+  "La carica in eccesso di un conduttore in equilibrio sta sulla superficie.",
+  1,
+  "All’interno il campo è nullo e, per Gauss, anche la carica netta."
+ ],
+ [
+  "Il potenziale è un vettore.",
+  0,
+  "È uno scalare: i potenziali di più cariche si sommano con il loro segno."
+ ],
+ [
+  "Due condensatori da 10 μF in serie equivalgono a uno da 5 μF.",
+  1,
+  "1/C = 1/10 + 1/10 = 2/10, quindi C = 5 μF."
+ ],
+ [
+  "Allontanando le armature di un condensatore carico e isolato, la tensione aumenta.",
+  1,
+  "Q è costante e C diminuisce, quindi ΔV = Q/C aumenta."
+ ]
+];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

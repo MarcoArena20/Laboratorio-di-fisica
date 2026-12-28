@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I circuiti elettrici</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sui circuiti elettrici: corrente, leggi di Ohm, serie e parallelo, leggi di Kirchhoff, generatore reale, effetto Joule e circuito RC, con spiegazioni, tre animazioni interattive, esempi, errori comuni, riepilogo e un vero o falso finale. Parte del laboratorio virtuale di fisica, sezione Elettromagnetismo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:220px}#c2{height:270px}#c3{height:270px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>I circuiti elettrici</h1>
+  <p>Teoria di Elettromagnetismo, seconda parte. Che cos’è la corrente, le leggi di Ohm e di Kirchhoff, i generatori reali, l’energia che diventa calore e la carica di un condensatore.</p>
+  <div class="laws"><a href="#ohm"><b>Prima legge di Ohm</b><span>V = R·I</span></a><a href="#kirchhoff"><b>Leggi di Kirchhoff</b><span>ΣI = 0 · ΣV = 0</span></a><a href="#joule"><b>Effetto Joule</b><span>P = R·I²</span></a></div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina"><a href="#corrente">Corrente</a><a href="#ohm">Leggi di Ohm</a><a href="#collegamenti">Serie e parallelo</a><a href="#kirchhoff">Kirchhoff</a><a href="#generatore">Generatore reale</a><a href="#joule">Effetto Joule</a><a href="#rc">Circuito RC</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a></nav>
+<main>
+<section id="corrente">
+  <h2><small>Cariche in moto ordinato</small>La corrente elettrica</h2>
+  <div class="txt"><p>In un metallo gli elettroni liberi si muovono a caso in tutte le direzioni. Se agli estremi del filo si applica una differenza di potenziale, al moto disordinato si aggiunge un lento spostamento d’insieme: la <b>corrente elettrica</b>.</p>
+<div class="law"><p>L’intensità di corrente è la carica che attraversa una sezione del filo nell’unità di tempo. Si misura in ampere: 1 A = 1 C/s.</p><p class="eq">I = ΔQ / Δt</p></div>
+<p>Per convenzione il verso della corrente è quello delle cariche positive, dal polo + al polo − nel circuito esterno. Nei metalli si muovono gli elettroni, in verso opposto.</p>
+<p>La loro <b>velocità di deriva</b> è piccolissima, spesso meno di un millimetro al secondo. La lampadina si accende subito perché il campo elettrico si stabilisce in tutto il filo quasi alla velocità della luce, e tutti gli elettroni si mettono in moto insieme.</p>
+<h3>Il generatore</h3>
+<p>Per mantenere la corrente serve un <b>generatore</b> (pila, batteria, dinamo) che riporti le cariche da un polo all’altro. La sua <b>forza elettromotrice</b> E, o fem, è il lavoro compiuto per unità di carica e si misura in volt. Nonostante il nome non è una forza.</p>
+<p>In un circuito l’<b>amperometro</b> si inserisce in serie e deve avere resistenza piccolissima; il <b>voltmetro</b> si collega in parallelo e deve avere resistenza grandissima.</p></div>
+</section>
+
+<section id="ohm">
+  <h2><small>Tensione, corrente, resistenza</small>Le leggi di Ohm</h2>
+  <div class="cols">
+<div class="txt"><div class="law"><p><b>Prima legge.</b> In un conduttore ohmico, a temperatura costante, la tensione ai capi è proporzionale alla corrente.</p><p class="eq">V = R · I</p></div>
+<p>La costante R è la <b>resistenza</b>, in ohm: 1 Ω = 1 V/A. Nel grafico I–V un conduttore ohmico dà una retta per l’origine. Lampadine a filamento, diodi e LED non sono ohmici: la loro curva non è una retta.</p>
+<div class="law"><p><b>Seconda legge.</b> La resistenza di un filo è proporzionale alla lunghezza e inversamente proporzionale alla sezione.</p><p class="eq">R = ρ · ℓ / S</p></div>
+<p>La <b>resistività</b> ρ dipende dal materiale: circa 1,7 · 10⁻⁸ Ω·m per il rame, 10⁻⁶ Ω·m per il nichel-cromo delle stufe, oltre 10¹⁰ Ω·m per il vetro. Nei metalli cresce con la temperatura, ρ = ρ₀(1 + αΔT), perché gli ioni del reticolo vibrano di più e ostacolano gli elettroni. Nei <b>superconduttori</b>, sotto una temperatura critica, la resistenza si annulla.</p>
+<div class="box"><h4>Esempio svolto</h4><p>Un filo di rame lungo 10 m con sezione 1,5 mm²: R = 1,7·10⁻⁸ · 10 / 1,5·10⁻⁶ ≈ <b>0,11 Ω</b>. Con una corrente di 10 A la caduta di tensione è 1,1 V.</p></div></div>
+<div class="demo" aria-labelledby="d1t"><h3 id="d1t">Prova: gli elettroni nel filo</h3><p class="hint">Cambia tensione, lunghezza e sezione del filo (di nichel-cromo). La velocità degli elettroni è ingrandita per vederla.</p>
+<canvas id="c1" role="img" aria-label="Filo con elettroni in moto e ioni del reticolo"></canvas><div class="ctl"><label>Tensione V <output id="o1v"></output><input id="v1" type="range" min="0" max="12" step="0.5" value="6"></label>
+<label>Lunghezza ℓ <output id="o1l"></output><input id="l1" type="range" min="0.5" max="3" step="0.1" value="1"></label>
+<label>Sezione S <output id="o1s"></output><input id="s1" type="range" min="0.1" max="1" step="0.05" value="0.3"></label>
+</div><div class="read"><div>Resistenza R<b id="r1r"></b></div><div>Corrente I<b id="r1i"></b></div><div>Potenza dissipata<b id="r1p"></b></div></div></div>
+</div>
+</section>
+
+<section id="collegamenti">
+  <h2><small>Più resistenze insieme</small>Resistenze in serie e in parallelo</h2>
+  <div class="cols">
+<div class="txt"><ul>
+<li><b>In serie</b> la corrente è la stessa in tutte e le tensioni si sommano: <span class="eqline">R = R₁ + R₂ + …</span> La resistenza totale è maggiore di ognuna. Se una si interrompe, si ferma tutto.</li>
+<li><b>In parallelo</b> la tensione è la stessa e le correnti si sommano: <span class="eqline">1/R = 1/R₁ + 1/R₂ + …</span> La resistenza totale è minore della più piccola. Per due resistenze R = R₁R₂/(R₁ + R₂).</li>
+</ul>
+<p>In serie la tensione si ripartisce in proporzione alle resistenze (<b>partitore di tensione</b>); in parallelo la corrente maggiore passa nella resistenza minore. Gli apparecchi di casa sono tutti in parallelo: ognuno riceve 230 V e funziona anche se gli altri sono spenti.</p>
+<p>Un circuito complicato spesso si riduce un passo alla volta, sostituendo ogni gruppo in serie o in parallelo con la sua resistenza equivalente.</p></div>
+<div class="demo" aria-labelledby="d2t"><h3 id="d2t">Prova: serie o parallelo?</h3><p class="hint">La batteria è da 12 V. Lo spessore dei fili animati indica la corrente.</p>
+<canvas id="c2" role="img" aria-label="Circuito con due resistenze in serie o in parallelo"></canvas><div class="ctl"><label>Collegamento <output id="o2m"></output><input id="m2" type="range" min="0" max="1" step="1" value="0"></label>
+<label>R₁ <output id="o2a"></output><input id="a2" type="range" min="1" max="20" step="1" value="6"></label>
+<label>R₂ <output id="o2b"></output><input id="b2" type="range" min="1" max="20" step="1" value="12"></label>
+</div><div class="read"><div>R equivalente<b id="r2r"></b></div><div>Corrente totale<b id="r2i"></b></div><div>Su R₁<b id="r2a"></b></div><div>Su R₂<b id="r2b"></b></div></div></div>
+</div>
+</section>
+
+<section id="kirchhoff">
+  <h2><small>Le due regole di ogni circuito</small>Le leggi di Kirchhoff</h2>
+  <div class="txt"><div class="law"><p><b>Legge dei nodi.</b> La somma delle correnti che entrano in un nodo è uguale alla somma di quelle che ne escono.<br><b>Legge delle maglie.</b> Percorrendo una maglia chiusa, la somma algebrica delle variazioni di potenziale è zero.</p><p class="eq">ΣI = 0 &nbsp;&nbsp;&nbsp; ΣV = 0</p></div>
+<p>La prima esprime la conservazione della carica: in un nodo non se ne accumula. La seconda esprime la conservazione dell’energia: una carica che torna al punto di partenza ritrova lo stesso potenziale.</p>
+<h3>Come si usano</h3>
+<ol class="steps"><li>Assegna a ogni ramo una corrente con un <b>verso a piacere</b>. Se il risultato è negativo, il verso reale è l’opposto.</li><li>Scrivi la legge dei nodi per tutti i nodi <b>tranne uno</b>.</li><li>Scegli tante maglie indipendenti quante equazioni mancano, con un verso di percorrenza.</li><li>Per ogni maglia: attraversando una resistenza nel verso della corrente il potenziale cala di RI; attraversando un generatore dal − al + sale di E.</li><li>Risolvi il sistema e controlla che la potenza erogata sia uguale a quella dissipata.</li></ol>
+<div class="box"><h4>Esempio svolto</h4><p>Una batteria da 12 V e una da 6 V hanno i poli negativi in comune. I poli positivi sono collegati a un nodo A tramite 2 Ω e 2 Ω; da A parte una resistenza di 5 Ω verso i negativi.</p><p>Detto V il potenziale di A, la legge dei nodi dà (12 − V)/2 + (6 − V)/2 = V/5. Quindi 9 − V = V/5 e V = <b>7,5 V</b>.</p><p>Le correnti sono 2,25 A, −0,75 A e 1,5 A. Il segno meno dice che la seconda batteria viene attraversata al contrario: si sta ricaricando.</p></div></div>
+</section>
+
+<section id="generatore">
+  <h2><small>Una pila non è perfetta</small>Il generatore reale</h2>
+  <div class="txt"><p>Un generatore reale ha una <b>resistenza interna</b> r, come se fosse una fem ideale E in serie con un resistore. Collegato a una resistenza esterna R: <span class="eqline">I = E / (R + r)</span> <span class="eqline">V = E − r · I</span></p>
+<p>La tensione ai morsetti è uguale alla fem solo a circuito aperto (I = 0) e cala quando la corrente cresce. Per questo i fari dell’auto si abbassano mentre si accende il motore. In <b>cortocircuito</b> (R = 0) la corrente vale E/r e tutta l’energia scalda la batteria, con rischio di incendio.</p>
+<p>La potenza ceduta al carico, P = R·E²/(R + r)², è nulla per R = 0 e tende a zero per R molto grande. È <b>massima quando R = r</b>, e vale E²/(4r). In quel caso però il rendimento è solo del 50 %: per sprecare poca energia serve R molto maggiore di r.</p></div>
+</section>
+
+<section id="joule">
+  <h2><small>Dove va l’energia</small>Potenza ed effetto Joule</h2>
+  <div class="txt"><p>Una carica ΔQ che scende di una tensione V perde l’energia VΔQ. La potenza elettrica assorbita da un componente è quindi <span class="eqline">P = V · I</span> In un resistore tutta questa energia diventa calore, perché gli elettroni la cedono al reticolo negli urti:</p>
+<div class="law"><p>Effetto Joule: potenza dissipata e calore prodotto nel tempo t da una resistenza R.</p><p class="eq">P = R · I² = V² / R &nbsp;&nbsp; Q = R · I² · t</p></div>
+<p>Quale formula conviene? Se due resistenze sono <b>in serie</b> hanno la stessa I, e scalda di più quella grande (P = RI²). Se sono <b>in parallelo</b> hanno la stessa V, e scalda di più quella piccola (P = V²/R).</p>
+<p>L’energia elettrica in casa si misura in <b>kilowattora</b>: 1 kWh = 3,6 · 10⁶ J. Un asciugacapelli da 2000 W acceso per 15 minuti consuma 0,5 kWh; a 230 V assorbe circa 8,7 A.</p>
+<p><b>Sicurezza.</b> Fusibili e interruttori magnetotermici aprono il circuito se la corrente è troppa; il salvavita (differenziale) scatta se una parte della corrente si disperde verso terra. Il pericolo per il corpo dipende dalla corrente che lo attraversa: già poche decine di milliampere possono essere mortali.</p></div>
+</section>
+
+<section id="rc">
+  <h2><small>Un transitorio</small>Carica e scarica di un condensatore</h2>
+  <div class="cols">
+<div class="txt"><p>Un condensatore C si carica attraverso una resistenza R. All’inizio è scarico e la corrente è massima, E/R. Man mano che si carica, la sua tensione si oppone a quella della batteria e la corrente diminuisce, fino ad annullarsi. Dalla legge delle maglie, E = R·I + Q/C, si ricava:</p>
+<div class="law"><p class="eq">V<sub>C</sub> = E · (1 − e<sup>−t/RC</sup>) &nbsp;&nbsp; I = (E/R) · e<sup>−t/RC</sup></p></div>
+<p>Nella scarica tensione e corrente calano entrambe come e<sup>−t/RC</sup>. Il prodotto <span class="eqline">τ = R · C</span> è la <b>costante di tempo</b>, in secondi (Ω·F = s). Dopo un τ il condensatore è carico al 63 %, dopo 3τ al 95 %, dopo 5τ oltre il 99 %.</p>
+<p>A regime un condensatore blocca la corrente continua, come un interruttore aperto; appena collegato si comporta invece come un filo. I circuiti RC si trovano nei flash, nei temporizzatori e nei pacemaker.</p>
+<p>Durante la carica la batteria fornisce CE²: metà resta nel condensatore (½CE²), l’altra metà si dissipa sempre nella resistenza, qualunque sia R.</p></div>
+<div class="demo" aria-labelledby="d3t"><h3 id="d3t">Prova: la costante di tempo</h3><p class="hint">Batteria da 10 V. Premi Carica o Scarica e osserva quanto tempo serve. La linea tratteggiata è a t = τ.</p>
+<canvas id="c3" role="img" aria-label="Grafico della tensione del condensatore nel tempo"></canvas><div class="ctl"><label>Resistenza R <output id="o3r"></output><input id="r3" type="range" min="1" max="20" step="1" value="10"></label>
+<label>Capacità C <output id="o3c"></output><input id="c3c" type="range" min="20" max="200" step="10" value="100"></label>
+</div><div class="btns"><button id="ch3" class=pri>Carica</button><button id="sc3">Scarica</button></div><div class="read"><div>Costante di tempo τ<b id="r3t"></b></div><div>Tensione sul condensatore<b id="r3v"></b></div><div>Corrente<b id="r3i"></b></div></div></div>
+</div>
+</section>
+
+<section>
+<h3>Errori comuni</h3>
+<div class="myth">
+<div><p class="no">La corrente si consuma attraversando la lampadina.</p><p class="si">La corrente che entra è uguale a quella che esce. Quella che cala è l’energia delle cariche.</p></div>
+<div><p class="no">Gli elettroni partono dalla pila e corrono fino alla lampadina.</p><p class="si">Sono già in tutto il filo e si spostano lentissimi: è il campo elettrico a propagarsi in fretta.</p></div>
+<div><p class="no">Una pila fornisce sempre la stessa corrente.</p><p class="si">Fornisce (quasi) la stessa tensione. La corrente dipende dal circuito che le colleghi.</p></div>
+<div><p class="no">Aggiungendo una resistenza, la resistenza totale aumenta sempre.</p><p class="si">In serie sì. In parallelo diminuisce, perché si apre una nuova strada alla corrente.</p></div>
+<div><p class="no">Più grande è la resistenza, più calore produce.</p><p class="si">A parità di corrente sì; a parità di tensione è il contrario: P = V²/R.</p></div>
+<div><p class="no">Un condensatore si carica subito.</p><p class="si">Serve un tempo dell’ordine di RC: dopo un τ è al 63 %.</p></div>
+</div>
+<h3>Lo ritrovi nel laboratorio</h3>
+<ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+<h2>Riepilogo</h2>
+<p class="lead">Le grandezze e le leggi di questa pagina. Per il condensatore e il potenziale c’è la pagina <a href="teoria-elettrostatica.html" target="_top">L’elettrostatica</a>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead><tbody>
+<tr><td data-l="Grandezza o legge">Corrente</td><td data-l="Formula">I = ΔQ/Δt</td><td data-l="Unità">A</td><td data-l="Da ricordare">verso delle cariche positive</td></tr>
+<tr><td data-l="Grandezza o legge">Prima legge di Ohm</td><td data-l="Formula">V = RI</td><td data-l="Unità">V</td><td data-l="Da ricordare">solo conduttori ohmici</td></tr>
+<tr><td data-l="Grandezza o legge">Seconda legge di Ohm</td><td data-l="Formula">R = ρℓ/S</td><td data-l="Unità">Ω</td><td data-l="Da ricordare">ρ dipende da materiale e temperatura</td></tr>
+<tr><td data-l="Grandezza o legge">Resistenze in serie</td><td data-l="Formula">R = R₁ + R₂</td><td data-l="Unità">Ω</td><td data-l="Da ricordare">stessa corrente</td></tr>
+<tr><td data-l="Grandezza o legge">Resistenze in parallelo</td><td data-l="Formula">1/R = 1/R₁ + 1/R₂</td><td data-l="Unità">Ω⁻¹</td><td data-l="Da ricordare">stessa tensione</td></tr>
+<tr><td data-l="Grandezza o legge">Leggi di Kirchhoff</td><td data-l="Formula">ΣI = 0, &nbsp;ΣV = 0</td><td data-l="Unità">A, V</td><td data-l="Da ricordare">conservazione di carica ed energia</td></tr>
+<tr><td data-l="Grandezza o legge">Generatore reale</td><td data-l="Formula">V = E − rI</td><td data-l="Unità">V</td><td data-l="Da ricordare">potenza massima se R = r</td></tr>
+<tr><td data-l="Grandezza o legge">Potenza</td><td data-l="Formula">P = VI = RI² = V²/R</td><td data-l="Unità">W</td><td data-l="Da ricordare">1 kWh = 3,6·10⁶ J</td></tr>
+<tr><td data-l="Grandezza o legge">Costante di tempo RC</td><td data-l="Formula">τ = RC</td><td data-l="Unità">s</td><td data-l="Da ricordare">63 % dopo un τ</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[["Leggi di Ohm", "ohm.html", "curva I–V, resistività"], ["Resistenze in serie e in parallelo", "resistenze.html", "R equivalente"], ["Leggi di Kirchhoff", "kirchhoff.html", "nodi e maglie"], ["Generatore reale e potenza massima", "generatore.html", "V = E − rI"], ["Effetto Joule", "joule.html", "calore e corrente"], ["Carica e scarica di un condensatore", "rc.html", "τ = RC"], ["Costruttore di circuiti", "circuiti.html", "prova i tuoi circuiti"]];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const V=i=>+$(i).value,on=(a,g)=>a.forEach(i=>$(i).oninput=g),put=o=>{for(const k in o)$(k).textContent=o[k]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vis=(c,L)=>new IntersectionObserver(e=>{e[0].isIntersecting&&!calm?L.start():L.stop()}).observe(c);
+/* ---- 1: elettroni nel filo ---- */
+{const c=$('c1'),el=[];for(let i=0;i<70;i++)el.push([Math.random(),Math.random(),Math.random()*6.28]);
+ const val=()=>{const R=1.1e-6*V('l1')/(V('s1')*1e-6),I=V('v1')/R;return{R,I}};
+ const geo=(w,h)=>{const L=(w-60)*(.25+.75*V('l1')/3),T=30+110*V('s1');return{L,T,x0:w/2-L/2,y0:h/2-T/2-6}};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const g=geo(w,h),{R,I}=val();x.fillStyle=C.wood;x.globalAlpha=.55;x.fillRect(g.x0,g.y0,g.L,g.T);x.globalAlpha=1;x.strokeStyle=C.ink;x.lineWidth=2;x.strokeRect(g.x0,g.y0,g.L,g.T);
+  for(let X=g.x0+16;X<g.x0+g.L-6;X+=34)for(let Y=g.y0+14;Y<g.y0+g.T-5;Y+=28)txt(x,'+',X,Y,'center',C.fp,15,700);
+  x.fillStyle=C.fn;const n=Math.max(8,Math.round(70*g.L*g.T/((w-60)*140)));for(let i=0;i<n;i++){x.beginPath();x.arc(g.x0+5+el[i][0]*(g.L-10),g.y0+5+el[i][1]*(g.T-10),4,0,7);x.fill()}
+  txt(x,'+',g.x0-14,h/2-6,'center',C.fp,22,700);txt(x,'−',g.x0+g.L+14,h/2-6,'center',C.fn,22,700);
+  if(I>0){arrow(x,w/2-40,h-18,w/2+40,h-18,C.acc,4);txt(x,'I',w/2+54,h-18,'center',C.acc,16,700)}
+  put({o1v:f(V('v1'),1)+' V',o1l:f(V('l1'),1)+' m',o1s:f(V('s1'),2)+' mm²',r1r:f(R,2)+' Ω',r1i:f(I,2)+' A',r1p:f(V('v1')*I,1)+' W'})});
+ const L=loop(dt=>{const g=geo(c.clientWidth,c.clientHeight),vd=V('v1')/V('l1')*5;for(const e of el){if(Math.random()<dt*5)e[2]=Math.random()*6.28;e[0]+=(Math.cos(e[2])*45-vd)*dt/g.L;e[1]+=Math.sin(e[2])*45*dt/g.T;e[0]=(e[0]+2)%1;if(e[1]<0||e[1]>1){e[1]=Math.max(0,Math.min(1,e[1]));e[2]=-e[2]}}draw()});
+ on(['v1','l1','s1'],draw);vis(c,L)}
+
+/* ---- 2: serie e parallelo ---- */
+{const c=$('c2');let ph=0;
+ const sol=()=>{const a=V('a2'),b=V('b2'),p=V('m2')===1,R=p?a*b/(a+b):a+b,I=12/R;return{a,b,p,R,I,Ia:p?12/a:I,Ib:p?12/b:I}};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const s=sol(),l=50,r=w-46,t=44,b=h-34,m=(l+r)/2,W=(r-l);
+  const run=(pts,I)=>{x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.strokeStyle=C.acc;x.lineWidth=5+Math.min(6,I*.6);x.lineCap='round';x.setLineDash([.1,20]);x.lineDashOffset=-ph*(10+I*7);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.setLineDash([])};
+  const res=(X,Y,n,R,I)=>{x.fillStyle=C.panel;x.strokeStyle=C.ink;x.lineWidth=2.5;x.fillRect(X-36,Y-13,72,26);x.strokeRect(X-36,Y-13,72,26);txt(x,n+' '+R+' Ω',X,Y,'center',C.ink,13);txt(x,f(R*I,1)+' V · '+f(I,2)+' A',X,Y-25,'center',C.mute,13)};
+  const bat=()=>{const y=(t+b)/2;x.fillStyle=C.stage;x.fillRect(l-20,y-7,40,14);x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.moveTo(l-20,y-7);x.lineTo(l+20,y-7);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(l-10,y+7);x.lineTo(l+10,y+7);x.stroke();txt(x,'+',l-28,y-14,'center',C.fp,16,700);txt(x,'12 V',l+26,y+2,'left',C.ink,14)};
+  if(!s.p){run([[l,(t+b)/2],[l,t+8],[r,t+8],[r,b],[l,b],[l,(t+b)/2]],s.I);res(l+W*.3,t+8,'R₁',s.a,s.Ia);res(l+W*.75,t+8,'R₂',s.b,s.Ib)}
+  else{const y2=t+8,y3=y2+80,n1=l+W*.38,n2=r-10;run([[l,(t+b)/2],[l,y2],[n1,y2]],s.I);run([[n1,y2],[n2,y2],[n2,y3]],s.Ia);run([[n1,y2],[n1,y3],[n2,y3]],s.Ib);run([[n2,y3],[n2,b],[l,b],[l,(t+b)/2]],s.I);res((n1+n2)/2,y2,'R₁',s.a,s.Ia);res((n1+n2)/2,y3,'R₂',s.b,s.Ib);x.fillStyle=C.ink;for(const p of[[n1,y2],[n2,y3]]){x.beginPath();x.arc(...p,5,0,7);x.fill()}}
+  bat();put({o2m:s.p?'in parallelo':'in serie',o2a:s.a+' Ω',o2b:s.b+' Ω',r2r:f(s.R,2)+' Ω',r2i:f(s.I,2)+' A',r2a:f(s.Ia*s.Ia*s.a,1)+' W',r2b:f(s.Ib*s.Ib*s.b,1)+' W'})});
+ const L=loop(dt=>{ph+=dt;draw()});on(['m2','a2','b2'],draw);vis(c,L)}
+
+/* ---- 3: RC ---- */
+{const c=$('c3');let t=0,v0=0,tg=10,pts=[[0,0]];const TM=10,tau=()=>V('r3')*1e3*V('c3c')*1e-6,vc=s=>tg+(v0-tg)*Math.exp(-s/tau());
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const l=44,r=w-14,tp=16,b=h-34,X=s=>l+s/TM*(r-l),Y=v=>b-v/10*(b-tp),T=tau();x.strokeStyle=C.rule;x.lineWidth=1;for(let i=0;i<=10;i+=2){x.beginPath();x.moveTo(X(i),tp);x.lineTo(X(i),b);x.moveTo(l,Y(i));x.lineTo(r,Y(i));x.stroke();txt(x,i+' s',X(i),b+16,'center',C.mute,12,500);txt(x,i+'',l-8,Y(i),'right',C.mute,12,500)}txt(x,'V (volt)',l+6,tp-7,'left',C.mute,12);
+  if(T<TM){x.strokeStyle=C.acc;x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(X(T),tp);x.lineTo(X(T),b);x.stroke();x.setLineDash([]);txt(x,'τ',X(T)+10,tp+10,'left',C.acc,16,700)}
+  x.strokeStyle=C.fn;x.lineWidth=3.5;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();const v=vc(t);x.fillStyle=C.fn;x.beginPath();x.arc(X(t),Y(v),6,0,7);x.fill();
+  put({o3r:V('r3')+' kΩ',o3c:V('c3c')+' μF',r3t:f(T,2)+' s',r3v:f(v,2)+' V',r3i:f((tg-v)/V('r3'),3)+' mA'})});
+ const L=loop(dt=>{t=Math.min(TM,t+dt);pts.push([t,vc(t)]);draw();return t<TM});
+ const go=g=>{L.stop();v0=g?0:10;tg=g?10:0;t=0;pts=[[0,v0]];if(calm){for(let s=0;s<=TM;s+=.1)pts.push([s,vc(s)]);t=TM;draw()}else L.start()};
+ $('ch3').onclick=()=>go(1);$('sc3').onclick=()=>go(0);on(['r3','c3c'],()=>{L.stop();t=0;pts=[[0,v0]];draw()})}
+
+const Q=[
+ [
+  "In un circuito in serie la corrente è minore dopo la lampadina che prima.",
+  0,
+  "Per la conservazione della carica è la stessa in ogni punto."
+ ],
+ [
+  "Raddoppiando la lunghezza di un filo, la sua resistenza raddoppia.",
+  1,
+  "R = ρℓ/S."
+ ],
+ [
+  "Due resistenze da 10 Ω in parallelo equivalgono a 20 Ω.",
+  0,
+  "Equivalgono a 5 Ω; 20 Ω è il valore in serie."
+ ],
+ [
+  "Il voltmetro va collegato in parallelo.",
+  1,
+  "Deve misurare la differenza di potenziale tra due punti senza interrompere il circuito."
+ ],
+ [
+  "La legge delle maglie esprime la conservazione dell’energia.",
+  1,
+  "Una carica che percorre un giro completo torna allo stesso potenziale."
+ ],
+ [
+  "La tensione ai morsetti di una pila è sempre uguale alla sua fem.",
+  0,
+  "Solo a circuito aperto; altrimenti V = E − rI."
+ ],
+ [
+  "Tra due lampadine in serie, è più luminosa quella con resistenza maggiore.",
+  1,
+  "La corrente è la stessa e P = RI²."
+ ],
+ [
+  "La massima potenza sul carico si ha con il massimo rendimento.",
+  0,
+  "La potenza è massima per R = r, dove il rendimento è solo del 50 %."
+ ],
+ [
+  "Una corrente negativa trovata con Kirchhoff indica un errore di calcolo.",
+  0,
+  "Indica che il verso reale è opposto a quello scelto."
+ ],
+ [
+  "Dopo un tempo RC il condensatore è carico al 100 %.",
+  0,
+  "È al 63 %; per superare il 99 % servono circa 5 RC."
+ ]
+];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

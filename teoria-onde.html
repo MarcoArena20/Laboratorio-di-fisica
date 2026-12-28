@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le onde meccaniche</title>
+<meta name="claude:search" content="Teoria delle onde meccaniche per il liceo: lunghezza d’onda, frequenza, velocità, equazione dell’onda, sovrapposizione, onde stazionarie, interferenza, rifrazione e diffrazione, con animazioni interattive. Con esempi svolti, errori comuni, riepilogo e quiz vero o falso, per la classe e la LIM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:260px}#c2{height:290px}#c3{height:300px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Le onde meccaniche</h1>
+  <p>Teoria di Onde e suono, prima parte. Come una perturbazione viaggia in un mezzo, da che cosa dipende la sua velocità e che cosa succede quando le onde si incontrano, rimbalzano o passano da un mezzo all’altro.</p>
+  <div class="laws"><a href="#grandezze"><b>Onda periodica</b><span>v = λ·f</span></a><a href="#stazionarie"><b>Onde stazionarie</b><span>L = n·λ/2</span></a><a href="#interferenza"><b>Interferenza</b><span>Δr = n·λ</span></a></div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina"><a href="#cosa">Che cos’è un’onda</a><a href="#grandezze">λ, f, T, v</a><a href="#velocita">Velocità</a><a href="#sovrapposizione">Sovrapposizione e riflessione</a><a href="#stazionarie">Onde stazionarie</a><a href="#interferenza">Interferenza</a><a href="#rifrazione">Rifrazione e diffrazione</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a></nav>
+<main>
+<section id="cosa">
+  <h2><small>Energia che viaggia</small>Che cos’è un’onda</h2>
+  <div class="txt"><p>Un’onda è una perturbazione che si propaga trasportando <b>energia</b> e quantità di moto, ma non materia. Un turacciolo sull’acqua sale e scende al passaggio dell’onda e poi resta dov’era.</p>
+<p>Le <b>onde meccaniche</b> hanno bisogno di un mezzo elastico: una corda, l’acqua, l’aria, il terreno. Ogni pezzetto del mezzo tira o spinge il vicino e gli passa il movimento con un po’ di ritardo.</p>
+<ul><li><b>Trasversali</b>: il mezzo si muove perpendicolarmente alla direzione di propagazione (corda, onde sismiche S).</li><li><b>Longitudinali</b>: il mezzo si muove avanti e indietro lungo la direzione di propagazione (suono, onde sismiche P).</li></ul>
+<p>Sulla superficie dell’acqua i due moti si combinano: le particelle descrivono piccole orbite quasi circolari.</p>
+<p>Un <b>fronte d’onda</b> è l’insieme dei punti che oscillano in fase, per esempio una cresta. I <b>raggi</b> sono perpendicolari ai fronti e indicano dove va l’onda.</p></div>
+</section>
+
+<section id="grandezze">
+  <h2><small>Le parole per descriverla</small>Lunghezza d’onda, frequenza, velocità</h2>
+  <div class="cols">
+<div class="txt"><p>In un’<b>onda periodica</b> la sorgente ripete lo stesso movimento.</p>
+<ul><li><b>Ampiezza</b> A: massimo spostamento dall’equilibrio (m).</li><li><b>Periodo</b> T: durata di un’oscillazione completa (s).</li><li><b>Frequenza</b> f = 1/T: oscillazioni al secondo (Hz).</li><li><b>Lunghezza d’onda</b> λ: distanza tra due creste successive (m).</li></ul>
+<p>Mentre la sorgente compie un’oscillazione, l’onda avanza proprio di una lunghezza d’onda:</p>
+<div class="law"><p class="eq">v = λ / T = λ · f</p></div>
+<p>La frequenza è decisa dalla sorgente, la velocità dal mezzo. La lunghezza d’onda si adegua: se f raddoppia, λ si dimezza.</p>
+<h3>L’equazione dell’onda armonica</h3>
+<p>Se la sorgente oscilla di moto armonico, un punto a distanza x fa lo stesso movimento con un ritardo x/v:</p>
+<div class="law"><p class="eq">y(x, t) = A · cos[2π(x/λ − t/T)]</p></div>
+<p>Fissando t si ottiene una fotografia della corda; fissando x si ottiene il moto di un solo punto nel tempo. Sono due grafici diversi: nel primo si legge λ, nel secondo T.</p></div>
+<div class="demo" aria-labelledby="d1t"><h3 id="d1t">Prova: segui un punto della corda</h3><p class="hint">Il punto arancio oscilla su e giù, la cresta corre verso destra. Cambia la frequenza: la velocità resta la stessa.</p>
+<canvas id="c1" role="img" aria-label="Onda sinusoidale che si propaga lungo una corda con un punto evidenziato"></canvas><div class="ctl"><label>Frequenza f <output id="o1f"></output><input id="f1" type="range" min="0.2" max="1.5" step="0.1" value="0.5"></label>
+<label>Velocità dell’onda v <output id="o1v"></output><input id="v1" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+<label>Ampiezza A <output id="o1a"></output><input id="a1" type="range" min="2" max="10" step="1" value="7"></label>
+</div><div class="read"><div>Lunghezza d’onda λ<b id="r1l"></b></div><div>Periodo T<b id="r1t"></b></div><div>Velocità massima del punto<b id="r1m"></b></div></div></div>
+</div>
+</section>
+
+<section id="velocita">
+  <h2><small>Decide il mezzo</small>Da che cosa dipende la velocità</h2>
+  <div class="txt"><p>La velocità di un’onda meccanica cresce con la rigidità del mezzo, cioè con la forza che lo riporta in equilibrio, e diminuisce con la sua inerzia. Per una corda di densità lineare μ (massa per unità di lunghezza) tesa con una forza T:</p>
+<div class="law"><p class="eq">v = √(T / μ)</p></div>
+<p>Non dipende dall’ampiezza né dalla frequenza. Attenzione al simbolo: qui T è la tensione, non il periodo.</p>
+<p>Un’onda armonica su una corda trasporta una potenza proporzionale al quadrato dell’ampiezza e al quadrato della frequenza: raddoppiando l’ampiezza l’energia quadruplica.</p>
+<div class="box"><h4>Esempio svolto</h4><p>Una corda lunga 5,0 m ha massa 0,20 kg ed è tesa con 36 N.</p><p>μ = 0,20/5,0 = 0,040 kg/m; v = √(36/0,040) = <b>30 m/s</b>. Se la mano oscilla a 10 Hz, λ = 30/10 = <b>3,0 m</b>.</p></div></div>
+</section>
+
+<section id="sovrapposizione">
+  <h2><small>Quando le onde si incontrano</small>Sovrapposizione e riflessione</h2>
+  <div class="txt"><p>Due palline che si scontrano rimbalzano. Due onde no: si attraversano. Dove si incontrano gli spostamenti si sommano.</p>
+<div class="law"><p>Principio di sovrapposizione: lo spostamento di ogni punto è la somma degli spostamenti che le onde produrrebbero da sole.</p><p class="eq">y = y₁ + y₂</p></div>
+<p>Se due impulsi opposti si incontrano, per un istante la corda può essere tutta dritta: l’energia però non è sparita, è tutta cinetica, e un attimo dopo gli impulsi ricompaiono.</p>
+<h3>Che cosa succede in fondo alla corda</h3>
+<ul><li><b>Estremo fisso</b>: l’impulso torna <b>capovolto</b>. La corda tira il muro verso l’alto e il muro, per il terzo principio, tira la corda verso il basso.</li><li><b>Estremo libero</b>: l’impulso torna <b>dritto</b>.</li><li><b>Un’altra corda</b>: una parte passa e una parte torna. Se la seconda è più pesante la parte riflessa è capovolta, se è più leggera è dritta.</li></ul></div>
+</section>
+
+<section id="stazionarie">
+  <h2><small>Un’onda che non viaggia</small>Onde stazionarie e armoniche</h2>
+  <div class="cols">
+<div class="txt"><p>Se due onde uguali viaggiano in versi opposti, per esempio quella inviata e quella riflessa, la somma non si sposta: ogni punto oscilla sul posto con la propria ampiezza.</p>
+<p>I <b>nodi</b> restano fermi, i <b>ventri</b> oscillano al massimo. Tra due nodi vicini c’è mezza lunghezza d’onda.</p>
+<p>In una corda fissata ai due estremi, gli estremi sono nodi: nella lunghezza L deve entrare un numero intero di mezze lunghezze d’onda.</p>
+<div class="law"><p class="eq">L = n · λ/2 &nbsp;&nbsp; f<sub>n</sub> = n · v / (2L)</p></div>
+<p>Per n = 1 si ha la <b>frequenza fondamentale</b>, le altre sono le <b>armoniche</b>. Solo a queste frequenze una piccola spinta periodica produce oscillazioni ampie: è la <b>risonanza</b>. Così funzionano gli strumenti a corda: accorciando la corda con il dito la nota sale, tendendola sale, usando una corda più grossa scende.</p></div>
+<div class="demo" aria-labelledby="d2t"><h3 id="d2t">Prova: due onde che fanno un’onda ferma</h3><p class="hint">Blu e verde viaggiano in versi opposti, l’arancio è la loro somma. Cambia il numero dell’armonica.</p>
+<canvas id="c2" role="img" aria-label="Somma di due onde che viaggiano in versi opposti"></canvas><div class="ctl"><label>Armonica n <output id="o2n"></output><input id="n2" type="range" min="1" max="6" step="1" value="3"></label>
+<label>Lunghezza della corda L <output id="o2l"></output><input id="l2" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+<label>Velocità sulla corda v <output id="o2v"></output><input id="v2" type="range" min="50" max="400" step="10" value="200"></label>
+</div><div class="read"><div>Lunghezza d’onda λ<b id="r2l"></b></div><div>Frequenza fₙ<b id="r2f"></b></div><div>Nodi (estremi compresi)<b id="r2n"></b></div></div></div>
+</div>
+</section>
+
+<section id="interferenza">
+  <h2><small>Due sorgenti</small>Interferenza</h2>
+  <div class="cols">
+<div class="txt"><p>Due sorgenti che oscillano insieme mandano onde in tutto lo spazio. In un punto P le due onde arrivano dopo aver percorso distanze diverse, r₁ e r₂. Conta solo la <b>differenza di cammino</b> Δr = |r₁ − r₂|. Se le sorgenti sono in fase:</p>
+<div class="law"><p><b>Interferenza costruttiva</b> (cresta su cresta): Δr = n · λ</p><p><b>Interferenza distruttiva</b> (cresta su valle): Δr = (n + ½) · λ</p><p>con n = 0, 1, 2…</p></div>
+<p>I punti sempre fermi formano le <b>linee nodali</b>, che sono iperboli. Se le sorgenti sono in opposizione di fase le due condizioni si scambiano.</p>
+<p>L’interferenza è il segno distintivo delle onde. Con essa Young, nel 1801, mostrò che la luce si comporta come un’onda.</p>
+<div class="box"><h4>Esempio svolto</h4><p>Due altoparlanti in fase emettono una nota di 850 Hz (v = 340 m/s). Un ascoltatore è a 3,0 m dal primo e a 3,6 m dal secondo.</p><p>λ = 340/850 = 0,40 m; Δr = 0,6 m = 1,5 λ. È un numero semintero: interferenza <b>distruttiva</b>, il suono è debole.</p></div></div>
+<div class="demo" aria-labelledby="d3t"><h3 id="d3t">Prova: la differenza di cammino</h3><p class="hint">Le due onde che arrivano in P e la loro somma. Cerca i valori di Δr per cui P resta fermo.</p>
+<canvas id="c3" role="img" aria-label="Due onde sfasate e la loro somma"></canvas><div class="ctl"><label>Differenza di cammino Δr / λ <output id="o3d"></output><input id="d3" type="range" min="0" max="3" step="0.05" value="0.3"></label>
+<label>Ampiezza della seconda onda <output id="o3a"></output><input id="a3" type="range" min="0" max="1" step="0.1" value="1"></label>
+</div><div class="read"><div>Sfasamento<b id="r3p"></b></div><div>Ampiezza in P (prima onda = 1)<b id="r3s"></b></div><div>Tipo di interferenza<b id="r3t"></b></div></div></div>
+</div>
+</section>
+
+<section id="rifrazione">
+  <h2><small>Ostacoli e confini</small>Riflessione, rifrazione, diffrazione</h2>
+  <div class="txt"><p><b>Principio di Huygens.</b> Ogni punto di un fronte d’onda si comporta come una sorgente di piccole onde circolari; il nuovo fronte è la linea che le tocca tutte. Da questa idea si ricavano le tre leggi che seguono.</p>
+<p><b>Riflessione.</b> L’onda rimbalza con un angolo uguale a quello di incidenza. Gli angoli si misurano dalla <b>normale</b>, cioè dalla perpendicolare alla superficie.</p>
+<p><b>Rifrazione.</b> Passando in un mezzo dove la velocità è diversa l’onda cambia direzione, perché un lato del fronte rallenta prima dell’altro:</p>
+<div class="law"><p class="eq">sin i / sin r = v₁ / v₂</p></div>
+<p>La frequenza non cambia, la lunghezza d’onda sì: λ₁/λ₂ = v₁/v₂. Se la seconda velocità è maggiore, oltre l’<b>angolo limite</b>, con sin i = v₁/v₂, l’onda non passa più: è la <b>riflessione totale</b>.</p>
+<p><b>Diffrazione.</b> Oltre un’apertura o dietro un ostacolo le onde si allargano. Per una fenditura larga a il ventaglio principale è delimitato dalle direzioni <span class="eqline">sin θ = λ / a</span> Se a è molto maggiore di λ l’onda prosegue quasi dritta; se a è minore o uguale a λ si diffonde ovunque. Per questo dietro un angolo si sente una voce (λ di circa un metro) ma non si vede chi parla (la luce ha λ di mezzo micrometro).</p></div>
+</section>
+
+<section>
+<h3>Errori comuni</h3>
+<div class="myth">
+<div><p class="no">L’onda trasporta la materia del mezzo.</p><p class="si">Trasporta energia. Ogni punto oscilla attorno alla propria posizione e, passata l’onda, torna dov’era.</p></div>
+<div><p class="no">Se agito la mano più in fretta l’onda corre più veloce.</p><p class="si">La velocità dipende dal mezzo. Aumentando la frequenza si accorcia la lunghezza d’onda.</p></div>
+<div><p class="no">La velocità dell’onda e la velocità dei punti della corda sono la stessa cosa.</p><p class="si">Quella dell’onda è costante e lungo la corda; quella dei punti è perpendicolare e cambia di continuo.</p></div>
+<div><p class="no">Due onde che si scontrano rimbalzano.</p><p class="si">Si attraversano e proseguono invariate. Si sommano solo mentre sono sovrapposte.</p></div>
+<div><p class="no">Dove c’è interferenza distruttiva l’energia si perde.</p><p class="si">L’energia si ridistribuisce: quella che manca lì si trova nei punti di interferenza costruttiva.</p></div>
+<div><p class="no">Nella rifrazione cambia la frequenza.</p><p class="si">La frequenza resta quella della sorgente. Cambiano velocità, lunghezza d’onda e direzione.</p></div>
+</div>
+<h3>Lo ritrovi nel laboratorio</h3>
+<ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+<h2>Riepilogo</h2>
+<p class="lead">Le grandezze e le leggi di questa pagina. Si continua con <a href="teoria-suono.html" target="_top">Il suono</a>; per le onde che viaggiano anche nel vuoto c’è <a href="teoria-campi-variabili.html" target="_top">Campi variabili e onde</a>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead><tbody>
+<tr><td data-l="Grandezza o legge">Relazione fondamentale</td><td data-l="Formula">v = λ·f</td><td data-l="Unità">m/s</td><td data-l="Da ricordare">f dalla sorgente, v dal mezzo</td></tr>
+<tr><td data-l="Grandezza o legge">Frequenza</td><td data-l="Formula">f = 1/T</td><td data-l="Unità">Hz</td><td data-l="Da ricordare">T è il periodo</td></tr>
+<tr><td data-l="Grandezza o legge">Onda armonica</td><td data-l="Formula">y = A·cos[2π(x/λ − t/T)]</td><td data-l="Unità">m</td><td data-l="Da ricordare">verso destra; con + verso sinistra</td></tr>
+<tr><td data-l="Grandezza o legge">Velocità su una corda</td><td data-l="Formula">v = √(T/μ)</td><td data-l="Unità">m/s</td><td data-l="Da ricordare">T è la tensione, μ in kg/m</td></tr>
+<tr><td data-l="Grandezza o legge">Sovrapposizione</td><td data-l="Formula">y = y₁ + y₂</td><td data-l="Unità">m</td><td data-l="Da ricordare">vale per ampiezze piccole</td></tr>
+<tr><td data-l="Grandezza o legge">Onde stazionarie</td><td data-l="Formula">f<sub>n</sub> = n·v/(2L)</td><td data-l="Unità">Hz</td><td data-l="Da ricordare">corda fissata ai due estremi</td></tr>
+<tr><td data-l="Grandezza o legge">Interferenza costruttiva</td><td data-l="Formula">Δr = n·λ</td><td data-l="Unità">m</td><td data-l="Da ricordare">sorgenti in fase</td></tr>
+<tr><td data-l="Grandezza o legge">Interferenza distruttiva</td><td data-l="Formula">Δr = (n + ½)·λ</td><td data-l="Unità">m</td><td data-l="Da ricordare">sorgenti in fase</td></tr>
+<tr><td data-l="Grandezza o legge">Rifrazione</td><td data-l="Formula">sin i / sin r = v₁/v₂</td><td data-l="Unità">—</td><td data-l="Da ricordare">angoli dalla normale</td></tr>
+<tr><td data-l="Grandezza o legge">Angolo limite</td><td data-l="Formula">sin i = v₁/v₂</td><td data-l="Unità">—</td><td data-l="Da ricordare">solo se v₂ > v₁</td></tr>
+<tr><td data-l="Grandezza o legge">Diffrazione</td><td data-l="Formula">sin θ = λ/a</td><td data-l="Unità">—</td><td data-l="Da ricordare">primo minimo, se a > λ</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[["Onda su una corda", "corda.html", "v = √(T/μ)"], ["Riflessione di un impulso", "riflessione-impulso.html", "estremo fisso e libero"], ["Principio di sovrapposizione", "sovrapposizione.html", "y = y₁ + y₂"], ["Onde stazionarie su una corda", "stazionarie.html", "armoniche"], ["Interferenza nell’ondoscopio", "interferenza.html", "differenza di cammino"], ["Riflessione e rifrazione delle onde", "rifrazione-onde.html", "angolo limite"], ["Diffrazione da una fenditura", "diffrazione.html", "sin θ = λ/a"]];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const V=i=>+$(i).value,on=(a,g)=>a.forEach(i=>$(i).oninput=g),put=o=>{for(const k in o)$(k).textContent=o[k]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vis=(c,L)=>new IntersectionObserver(e=>{e[0].isIntersecting&&!calm?L.start():L.stop()}).observe(c);
+/* ---- 1: onda che viaggia ---- */
+{const c=$('c1');let ph=0;const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const F=V('f1'),v=V('v1'),A=V('a1'),l=v/F,s=(w-40)/4,x0=20,y=h*.46,k=h*.36/10,Y=X=>y-A*k*Math.cos(2*Math.PI*(X-x0)/s/l-ph);
+  x.strokeStyle=C.rule;x.lineWidth=1.5;x.beginPath();x.moveTo(x0,y);x.lineTo(w-20,y);x.stroke();
+  x.strokeStyle=C.fn;x.lineWidth=4;x.beginPath();for(let X=x0;X<=w-20;X+=2)X>x0?x.lineTo(X,Y(X)):x.moveTo(X,Y(X));x.stroke();
+  const p=x0+1.3*s;x.strokeStyle=C.acc;x.lineWidth=1.5;x.setLineDash([4,4]);x.beginPath();x.moveTo(p,y-A*k);x.lineTo(p,y+A*k);x.stroke();x.setLineDash([]);x.fillStyle=C.acc;x.beginPath();x.arc(p,Y(p),9,0,7);x.fill();
+  const lp=l*s;if(lp<w-60){let q=x0+((ph/2/Math.PI)%1+1)%1*lp;if(q+lp>w-20&&q>lp)q-=lp;if(q+lp<=w-20){const yy=y-A*k-12;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(q,yy-5);x.lineTo(q,yy+5);x.moveTo(q,yy);x.lineTo(q+lp,yy);x.moveTo(q+lp,yy-5);x.lineTo(q+lp,yy+5);x.stroke();txt(x,'λ',q+lp/2,yy-10,'center',C.ink,16,700)}}
+  x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.moveTo(x0,h-26);x.lineTo(x0+4*s,h-26);for(let i=0;i<=4;i++){x.moveTo(x0+i*s,h-31);x.lineTo(x0+i*s,h-21)}x.stroke();for(let i=0;i<=4;i++)txt(x,i+(i?'':' m'),x0+i*s,h-10,'center',C.mute,12,500);
+  put({o1f:f(F,1)+' Hz',o1v:f(v,1)+' m/s',o1a:A+' cm',r1l:f(l,2)+' m',r1t:f(1/F,2)+' s',r1m:f(2*Math.PI*F*A/100,2)+' m/s'})});
+ const L=loop(dt=>{ph+=2*Math.PI*V('f1')*dt;draw()});on(['f1','v1','a1'],draw);vis(c,L)}
+
+/* ---- 2: stazionarie ---- */
+{const c=$('c2');let ph=.7;const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const n=V('n2'),L=V('l2'),v=V('v2'),x0=24,x1=w-24,k=n*Math.PI/(x1-x0);
+  const cu=(y,a,g,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(let X=x0;X<=x1;X+=2){const q=y-a*g(k*(X-x0));X>x0?x.lineTo(X,q):x.moveTo(X,q)}x.stroke()};
+  const a=h*.11,y1=h*.22,y2=h*.66;x.strokeStyle=C.rule;x.lineWidth=1.5;for(const y of[y1,y2]){x.beginPath();x.moveTo(x0,y);x.lineTo(x1,y);x.stroke()}
+  cu(y1,a,u=>Math.sin(u-ph),C.fn,3);cu(y1,a,u=>Math.sin(u+ph),C.fk||C.wood,3);txt(x,'le due onde',x0,12,'left',C.mute,13);
+  x.globalAlpha=.3;cu(y2,2*a,Math.sin,C.acc,2);cu(y2,-2*a,Math.sin,C.acc,2);x.globalAlpha=1;cu(y2,2*a,u=>Math.sin(u)*Math.cos(ph),C.acc,5);txt(x,'la somma',x0,y2-2*a-12,'left',C.mute,13);
+  for(let i=0;i<=n;i++){x.fillStyle=C.fp;x.beginPath();x.arc(x0+i*(x1-x0)/n,y2,6,0,7);x.fill()}
+  put({o2n:n,o2l:f(L,1)+' m',o2v:v+' m/s',r2l:f(2*L/n,2)+' m',r2f:f(n*v/2/L,0)+' Hz',r2n:n+1})});
+ const L=loop(dt=>{ph+=dt*2.6;draw()});on(['n2','l2','v2'],draw);vis(c,L)}
+
+/* ---- 3: interferenza ---- */
+{const c=$('c3');let ph=0;const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const d=V('d3'),a2=V('a3'),x0=20,x1=w-20,k=2*Math.PI*2.5/(x1-x0),A=h*.095,fi=2*Math.PI*d;
+  const cu=(y,g,col,lw,t,ty)=>{x.strokeStyle=C.rule;x.lineWidth=1.5;x.beginPath();x.moveTo(x0,y);x.lineTo(x1,y);x.stroke();x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(let X=x0;X<=x1;X+=2){const q=y-A*g(k*(X-x0)-ph);X>x0?x.lineTo(X,q):x.moveTo(X,q)}x.stroke();txt(x,t,x0,ty,'left',col,13,700)};
+  cu(h*.14,Math.cos,C.fn,3,'prima onda',9);cu(h*.42,u=>a2*Math.cos(u+fi),C.fp,3,'seconda onda',h*.42-A-7);cu(h*.77,u=>Math.cos(u)+a2*Math.cos(u+fi),C.acc,5,'somma in P',h*.77-2*A-10);
+  const S=Math.sqrt(Math.max(0,1+a2*a2+2*a2*Math.cos(fi))),m=Math.abs(d-Math.round(d)),p=((d%1)*360+360)%360;put({o3d:f(d,2),o3a:f(a2,1),r3p:f(p,0)+'°',r3s:f(S,2),r3t:a2===0?'una sola onda':m<.01?'costruttiva':Math.abs(m-.5)<.01?'distruttiva':'intermedia'})});
+ const L=loop(dt=>{ph+=dt*2.5;draw()});on(['d3','a3'],draw);vis(c,L)}
+
+const Q=[
+ [
+  "Un’onda trasporta energia senza trasportare materia.",
+  1,
+  "I punti del mezzo oscillano sul posto e passano l’energia ai vicini."
+ ],
+ [
+  "Raddoppiando la frequenza della mano, l’onda sulla corda va due volte più veloce.",
+  0,
+  "La velocità dipende da tensione e densità. Si dimezza la lunghezza d’onda."
+ ],
+ [
+  "Per raddoppiare la velocità su una corda bisogna quadruplicare la tensione.",
+  1,
+  "v è proporzionale alla radice quadrata di T."
+ ],
+ [
+  "Un impulso riflesso da un estremo fisso torna capovolto.",
+  1,
+  "Il muro reagisce con una forza opposta a quella della corda."
+ ],
+ [
+  "Quando due impulsi opposti si annullano, l’energia della corda è zero.",
+  0,
+  "In quell’istante la corda è dritta ma in movimento: l’energia è cinetica."
+ ],
+ [
+  "La distanza tra due nodi vicini è una lunghezza d’onda.",
+  0,
+  "È mezza lunghezza d’onda."
+ ],
+ [
+  "Una corda di 1 m può avere onde stazionarie con λ = 0,5 m.",
+  1,
+  "n = 2L/λ = 4, un numero intero."
+ ],
+ [
+  "Se due sorgenti sono in fase e Δr = 2,5 λ, l’interferenza è distruttiva.",
+  1,
+  "2,5 è un numero semintero: cresta su valle."
+ ],
+ [
+  "Passando dall’acqua profonda all’acqua bassa la lunghezza d’onda diminuisce.",
+  1,
+  "La velocità diminuisce e la frequenza resta uguale."
+ ],
+ [
+  "Più la fenditura è larga, più l’onda si allarga.",
+  0,
+  "È il contrario: sin θ = λ/a diminuisce quando a cresce."
+ ]
+];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

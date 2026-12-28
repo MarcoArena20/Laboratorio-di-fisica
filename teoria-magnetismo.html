@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il magnetismo</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo sul magnetismo: magneti, campo di fili, spire e solenoidi, teorema di Ampère, forza di Lorentz, spettrometro e motore elettrico, con spiegazioni, tre animazioni interattive, esempi, errori comuni, riepilogo e un vero o falso finale. Parte del laboratorio virtuale di fisica, sezione Magnetismo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:300px}#c2{height:300px}#c3{height:260px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Il magnetismo</h1>
+  <p>Teoria di Magnetismo. I magneti e le correnti creano campi magnetici, e i campi magnetici spingono le cariche in moto: dalla bussola di Ørsted allo spettrometro di massa e al motore elettrico.</p>
+  <div class="laws"><a href="#filo"><b>Legge di Biot-Savart</b><span>B = μ₀I/(2πd)</span></a><a href="#ampere"><b>Teorema di Ampère</b><span>Σ<span class="v">B</span>·Δ<span class="v">ℓ</span> = μ₀I</span></a><a href="#lorentz"><b>Forza di Lorentz</b><span>F = qvB sin α</span></a></div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina"><a href="#magneti">Magneti</a><a href="#filo">Filo percorso da corrente</a><a href="#spira">Spira e solenoide</a><a href="#ampere">Teorema di Ampère</a><a href="#lorentz">Forza di Lorentz</a><a href="#motore">Forza sui fili e motore</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a></nav>
+<main>
+<section id="magneti">
+  <h2><small>Poli e linee di campo</small>I magneti e il campo magnetico</h2>
+  <div class="txt"><p>Un magnete ha sempre due <b>poli</b>, nord e sud. Poli uguali si respingono, poli diversi si attraggono. Spezzando un magnete non si isola un polo: si ottengono due magneti più piccoli, ognuno con i suoi due poli.</p>
+<p>Lo spazio attorno a un magnete è sede di un <b>campo magnetico</b> <span class="v">B</span>. La sua direzione è quella in cui si dispone l’ago di una bussola, il verso è quello indicato dal polo nord dell’ago. Si misura in <b>tesla</b> (T).</p>
+<ul><li>Campo terrestre: circa 5 · 10⁻⁵ T (50 μT)</li><li>Calamita da frigorifero: qualche millitesla</li><li>Risonanza magnetica: 1,5–3 T</li></ul>
+<p>Fuori dal magnete le linee di campo vanno dal nord al sud, dentro tornano dal sud al nord. Sono quindi <b>sempre chiuse</b>: è la differenza più importante rispetto al campo elettrico, le cui linee partono e arrivano sulle cariche. In formula, il flusso di <span class="v">B</span> attraverso ogni superficie chiusa è nullo (teorema di Gauss per il magnetismo).</p>
+<p>La Terra si comporta come un grande magnete. Il nord della bussola punta verso il nord geografico, quindi lì vicino si trova un polo <b>sud</b> magnetico. Se vicino alla bussola c’è un altro campo perpendicolare a quello terrestre, l’ago devia di un angolo θ con tan θ = B / B<sub>Terra</sub>: è il metodo delle tangenti per misurare un campo.</p></div>
+</section>
+
+<section id="filo">
+  <h2><small>L’esperimento di Ørsted</small>Il campo di un filo rettilineo</h2>
+  <div class="cols">
+<div class="txt"><p>Nel 1820 Ørsted notò che una corrente fa deviare un ago magnetico: elettricità e magnetismo sono legati. Le correnti, cioè le cariche in moto, creano campi magnetici.</p>
+<div class="law"><p>Legge di Biot-Savart: il campo di un filo rettilineo molto lungo è proporzionale alla corrente e inversamente proporzionale alla distanza dal filo.</p><p class="eq">B = μ₀ · I / (2π · d)</p></div>
+<p>La costante μ₀ ≈ 4π · 10⁻⁷ T·m/A è la <b>permeabilità magnetica del vuoto</b>. Le linee di campo sono circonferenze centrate sul filo. Il verso si trova con la <b>regola della mano destra</b>: pollice nel verso della corrente, le dita si chiudono nel verso di <span class="v">B</span>.</p>
+<p>Il campo di più fili si ottiene sommando i singoli campi come vettori. Nei disegni ⊙ indica una corrente (o un campo) che esce dal foglio, ⊗ una che entra.</p>
+<h3>Forza tra due fili paralleli</h3>
+<p>Ogni filo si trova nel campo dell’altro e subisce una forza (Ampère): <span class="eqline">F = μ₀ · I₁ · I₂ · ℓ / (2π · d)</span> I fili si <b>attraggono</b> se le correnti hanno lo stesso verso, si <b>respingono</b> se hanno verso opposto. Due fili a 1 m con 1 A ciascuno si scambiano 2 · 10⁻⁷ N per ogni metro: fino al 2019 era la definizione dell’ampere.</p></div>
+<div class="demo" aria-labelledby="d1t"><h3 id="d1t">Prova: le bussole attorno al filo</h3><p class="hint">Il filo è visto di punta. Cambia corrente e distanza, inverti il verso e guarda le bussole. È incluso solo il campo del filo.</p>
+<canvas id="c1" role="img" aria-label="Filo visto di punta con linee di campo circolari e bussole"></canvas><div class="ctl"><label>Corrente I (− entra, + esce) <output id="o1i"></output><input id="i1" type="range" min="-20" max="20" step="1" value="10"></label>
+<label>Distanza della sonda <output id="o1d"></output><input id="d1" type="range" min="1" max="10" step="0.5" value="4"></label>
+</div><div class="read"><div>Campo B nella sonda<b id="r1b"></b></div><div>Rispetto al campo terrestre<b id="r1t"></b></div><div>Verso delle linee<b id="r1v"></b></div></div></div>
+</div>
+</section>
+
+<section id="spira">
+  <h2><small>Avvolgere il filo</small>Il campo di una spira e di un solenoide</h2>
+  <div class="txt"><ul>
+<li>Al centro di una <b>spira</b> circolare di raggio R: <span class="eqline">B = μ₀ · I / (2R)</span> e, per N spire vicine, N volte tanto.</li>
+<li>All’interno di un <b>solenoide</b> lungo ℓ con N spire: <span class="eqline">B = μ₀ · N · I / ℓ</span></li>
+</ul>
+<p>Dentro un solenoide molto lungo il campo è <b>uniforme</b> e parallelo all’asse; fuori è quasi nullo. Alle estremità dell’asse vale la metà. Conta il numero di spire <b>per unità di lunghezza</b>, non il raggio.</p>
+<p>Da lontano una spira e un solenoide si comportano come un magnete con un polo nord e un polo sud. Il nord è la faccia da cui la corrente si vede circolare in senso antiorario.</p>
+<div class="box"><h4>Esempio svolto</h4><p>Un solenoide lungo 20 cm con 400 spire è percorso da 2,0 A: B = 4π·10⁻⁷ · 400 · 2,0 / 0,20 ≈ <b>5,0 mT</b>, cento volte il campo terrestre.</p></div>
+<h3>Nella materia</h3>
+<p>Riempiendo il solenoide con un materiale il campo diventa B = μ<sub>r</sub>B₀. Nei materiali <b>diamagnetici</b> (acqua, rame) μ<sub>r</sub> è appena minore di 1, nei <b>paramagnetici</b> (alluminio) appena maggiore. Nei <b>ferromagnetici</b> (ferro, nichel, cobalto) può valere migliaia: per questo un’elettrocalamita ha il nucleo di ferro. Sopra la <b>temperatura di Curie</b> (770 °C per il ferro) questa proprietà scompare.</p></div>
+</section>
+
+<section id="ampere">
+  <h2><small>Girare attorno alle correnti</small>La circuitazione e il teorema di Ampère</h2>
+  <div class="txt"><p>Percorriamo una linea chiusa e, per ogni piccolo tratto Δ<span class="v">ℓ</span>, moltiplichiamo Δℓ per la componente di <span class="v">B</span> lungo il tratto. La somma si chiama <b>circuitazione</b> di <span class="v">B</span>.</p>
+<div class="law"><p>La circuitazione del campo magnetico lungo una linea chiusa è uguale a μ₀ per la somma algebrica delle correnti concatenate, cioè che attraversano la superficie delimitata dalla linea.</p><p class="eq">Σ <span class="v">B</span>·Δ<span class="v">ℓ</span> = μ₀ · I<sub>conc</sub></p></div>
+<p>Una corrente è positiva se il pollice della mano destra ne segue il verso quando le dita seguono il percorso. Le correnti esterne cambiano <span class="v">B</span> punto per punto, ma non la circuitazione.</p>
+<p><b>Verifica con un filo.</b> Lungo una circonferenza di raggio d il campo è tangente e costante: B · 2πd = μ₀I, cioè la legge di Biot-Savart.</p>
+<p><b>Solenoide.</b> Con un rettangolo che ha un lato lungo ℓ all’interno e quello opposto all’esterno, contribuisce solo il lato interno: B·ℓ = μ₀NI.</p>
+<p>Poiché la circuitazione non è sempre nulla, il campo magnetico <b>non è conservativo</b>, al contrario di quello elettrostatico.</p></div>
+</section>
+
+<section id="lorentz">
+  <h2><small>Una carica in moto</small>La forza di Lorentz</h2>
+  <div class="cols">
+<div class="txt"><div class="law"><p>Una carica q che si muove con velocità <span class="v">v</span> in un campo magnetico subisce una forza perpendicolare sia a <span class="v">v</span> sia a <span class="v">B</span>.</p><p class="eq">F = |q| · v · B · sin α</p></div>
+<p>α è l’angolo tra <span class="v">v</span> e <span class="v">B</span>. La forza è nulla se la carica è ferma o si muove lungo le linee di campo. Per una carica positiva il verso è quello di <span class="v">v</span> × <span class="v">B</span>: mano destra con le dita da <span class="v">v</span> a <span class="v">B</span>, il pollice indica <span class="v">F</span>. Per una carica negativa il verso è opposto.</p>
+<p>Essendo sempre perpendicolare alla velocità, la forza di Lorentz <b>non compie lavoro</b>: cambia la direzione, non il modulo di <span class="v">v</span>.</p>
+<h3>Moto in un campo uniforme</h3>
+<p>Se <span class="v">v</span> è perpendicolare a <span class="v">B</span> la forza fa da forza centripeta, qvB = mv²/r, e la carica percorre una circonferenza:</p>
+<p><span class="eqline">r = m·v / (|q|·B)</span> <span class="eqline">T = 2π·m / (|q|·B)</span></p>
+<p>Il periodo <b>non dipende dalla velocità</b>: le particelle più veloci fanno cerchi più grandi nello stesso tempo. È l’idea del ciclotrone. Se <span class="v">v</span> ha anche una componente parallela a <span class="v">B</span>, la traiettoria è un’<b>elica</b>: così le particelle del vento solare seguono le linee del campo terrestre e producono le aurore ai poli.</p>
+<h3>Selettore di velocità e spettrometro di massa</h3>
+<p>Con un campo elettrico e uno magnetico perpendicolari tra loro, passano senza deviare solo le particelle per cui qE = qvB, cioè <span class="eqline">v = E / B</span> Fatti poi entrare in un secondo campo B₂, gli ioni descrivono semicerchi di raggio proporzionale a m/q: misurando il raggio si ricava la massa e si distinguono gli isotopi.</p></div>
+<div class="demo" aria-labelledby="d2t"><h3 id="d2t">Prova: una carica nel campo magnetico</h3><p class="hint">Il campo entra nel foglio (⊗). Cambia segno della carica, velocità e campo; confronta raggio e periodo. Particella con la massa di un protone.</p>
+<canvas id="c2" role="img" aria-label="Particella carica che percorre una circonferenza in un campo magnetico"></canvas><div class="ctl"><label>Carica q <output id="o2q"></output><input id="q2" type="range" min="-2" max="2" step="1" value="1"></label>
+<label>Velocità v <output id="o2v"></output><input id="v2" type="range" min="1" max="10" step="0.5" value="5"></label>
+<label>Campo B <output id="o2b"></output><input id="b2" type="range" min="10" max="100" step="5" value="40"></label>
+</div><div class="read"><div>Raggio r<b id="r2r"></b></div><div>Periodo T<b id="r2t"></b></div><div>Forza<b id="r2f"></b></div></div></div>
+</div>
+</section>
+
+<section id="motore">
+  <h2><small>Dalla forza alla rotazione</small>Forza su un filo e motore elettrico</h2>
+  <div class="cols">
+<div class="txt"><p>In un filo percorso da corrente le cariche si muovono, quindi il campo magnetico spinge il filo intero:</p>
+<div class="law"><p>Forza su un tratto di filo rettilineo lungo ℓ in un campo uniforme; α è l’angolo tra il filo e <span class="v">B</span>.</p><p class="eq">F = B · I · ℓ · sin α</p></div>
+<h3>Una spira nel campo</h3>
+<p>Sui due lati opposti di una spira rettangolare le forze sono uguali e opposte: la risultante è nulla, ma formano una <b>coppia</b> che la fa ruotare. Per N spire di area S: <span class="eqline">M = N · B · I · S · sin θ</span> dove θ è l’angolo tra <span class="v">B</span> e la perpendicolare alla spira. Il momento è massimo quando il piano della spira è parallelo a <span class="v">B</span> e nullo quando è perpendicolare.</p>
+<p>La grandezza m = NIS è il <b>momento magnetico</b> della spira, che tende ad allinearsi al campo, proprio come l’ago di una bussola.</p>
+<h3>Il motore in corrente continua</h3>
+<p>Lasciata libera, la spira oscilla attorno alla posizione di equilibrio e si ferma. Per farla girare sempre nello stesso verso, il <b>commutatore</b> (un anello diviso in due con spazzole striscianti) inverte la corrente ogni mezzo giro, proprio quando il momento si annulla. L’energia elettrica diventa così energia meccanica. Lo stesso principio fa muovere gli altoparlanti e gli strumenti ad ago.</p></div>
+<div class="demo" aria-labelledby="d3t"><h3 id="d3t">Prova: il momento sulla spira</h3><p class="hint">La spira è vista di taglio. Ruotala: le forze sui due lati non cambiano, ma il momento sì. N = 50, area 20 cm².</p>
+<canvas id="c3" role="img" aria-label="Spira vista di taglio in un campo orizzontale con le forze sui lati e il grafico del momento"></canvas><div class="ctl"><label>Angolo θ <output id="o3a"></output><input id="a3" type="range" min="0" max="360" step="5" value="60"></label>
+<label>Corrente I <output id="o3i"></output><input id="i3" type="range" min="0.5" max="5" step="0.5" value="2"></label>
+<label>Campo B <output id="o3b"></output><input id="b3" type="range" min="20" max="300" step="10" value="100"></label>
+</div><div class="read"><div>Momento M<b id="r3m"></b></div><div>Momento massimo<b id="r3x"></b></div></div></div>
+</div>
+</section>
+
+<section>
+<h3>Errori comuni</h3>
+<div class="myth">
+<div><p class="no">Un magnete attira tutti i metalli.</p><p class="si">Attira solo i materiali ferromagnetici: ferro, nichel, cobalto e alcune leghe. Rame, alluminio e oro no.</p></div>
+<div><p class="no">Tagliando un magnete si separano il polo nord e il polo sud.</p><p class="si">Si ottengono due magneti completi: poli magnetici isolati non sono mai stati osservati.</p></div>
+<div><p class="no">Una carica ferma in un campo magnetico viene spinta.</p><p class="si">La forza di Lorentz è proporzionale a v: se la carica è ferma la forza è zero.</p></div>
+<div><p class="no">Il campo magnetico accelera le particelle, aumentandone l’energia.</p><p class="si">La forza è perpendicolare alla velocità e non compie lavoro: l’energia cinetica non cambia.</p></div>
+<div><p class="no">Una particella più veloce fa il giro in meno tempo.</p><p class="si">Fa un cerchio più grande, ma il periodo 2πm/(qB) è lo stesso.</p></div>
+<div><p class="no">Un solenoide più largo ha un campo più intenso.</p><p class="si">Se è molto lungo, il campo dipende solo da N/ℓ e dalla corrente.</p></div>
+</div>
+<h3>Lo ritrovi nel laboratorio</h3>
+<ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+<h2>Riepilogo</h2>
+<p class="lead">Le grandezze e le leggi di questa pagina. Per i campi che cambiano nel tempo c’è la pagina <a href="teoria-campi-variabili.html" target="_top">Campi variabili e onde</a>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead><tbody>
+<tr><td data-l="Grandezza o legge">Filo rettilineo</td><td data-l="Formula">B = μ₀I/(2πd)</td><td data-l="Unità">T</td><td data-l="Da ricordare">μ₀ ≈ 4π·10⁻⁷ T·m/A</td></tr>
+<tr><td data-l="Grandezza o legge">Forza tra fili</td><td data-l="Formula">F = μ₀I₁I₂ℓ/(2πd)</td><td data-l="Unità">N</td><td data-l="Da ricordare">correnti concordi si attraggono</td></tr>
+<tr><td data-l="Grandezza o legge">Centro di una spira</td><td data-l="Formula">B = μ₀I/(2R)</td><td data-l="Unità">T</td><td data-l="Da ricordare">N spire: per N</td></tr>
+<tr><td data-l="Grandezza o legge">Solenoide</td><td data-l="Formula">B = μ₀NI/ℓ</td><td data-l="Unità">T</td><td data-l="Da ricordare">uniforme all’interno</td></tr>
+<tr><td data-l="Grandezza o legge">Teorema di Ampère</td><td data-l="Formula">Σ<span class="v">B</span>·Δ<span class="v">ℓ</span> = μ₀I<sub>conc</sub></td><td data-l="Unità">T·m</td><td data-l="Da ricordare">solo correnti concatenate</td></tr>
+<tr><td data-l="Grandezza o legge">Gauss per <span class="v">B</span></td><td data-l="Formula">Φ(superficie chiusa) = 0</td><td data-l="Unità">Wb</td><td data-l="Da ricordare">non esistono poli isolati</td></tr>
+<tr><td data-l="Grandezza o legge">Forza di Lorentz</td><td data-l="Formula">F = |q|vB sin α</td><td data-l="Unità">N</td><td data-l="Da ricordare">non compie lavoro</td></tr>
+<tr><td data-l="Grandezza o legge">Raggio e periodo</td><td data-l="Formula">r = mv/(|q|B), &nbsp;T = 2πm/(|q|B)</td><td data-l="Unità">m, s</td><td data-l="Da ricordare">T non dipende da v</td></tr>
+<tr><td data-l="Grandezza o legge">Forza su un filo</td><td data-l="Formula">F = BIℓ sin α</td><td data-l="Unità">N</td><td data-l="Da ricordare">perpendicolare a filo e campo</td></tr>
+<tr><td data-l="Grandezza o legge">Momento su una spira</td><td data-l="Formula">M = NBIS sin θ</td><td data-l="Unità">N·m</td><td data-l="Da ricordare">θ tra <span class="v">B</span> e la normale</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[["Magneti e bussole", "magneti.html", "metodo delle tangenti"], ["Fili percorsi da corrente", "fili.html", "B = μ₀I/(2πd)"], ["Spira e solenoide", "solenoide.html", "campo sull’asse"], ["Teorema di Ampère", "ampere.html", "circuitazione"], ["Forza di Lorentz", "lorentz.html", "circonferenze ed eliche"], ["Spettrometro di massa", "spettrometro.html", "selettore e isotopi"], ["Spira in un campo magnetico", "motore.html", "momento e motore"]];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const V=i=>+$(i).value,on=(a,g)=>a.forEach(i=>$(i).oninput=g),put=o=>{for(const k in o)$(k).textContent=o[k]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vis=(c,L)=>new IntersectionObserver(e=>{e[0].isIntersecting&&!calm?L.start():L.stop()}).observe(c);
+/* ---- 1: filo e bussole ---- */
+{const c=$('c1');const comp=(x,X,Y,a,r,dim)=>{x.save();x.translate(X,Y);x.globalAlpha=dim?.35:1;x.fillStyle=C.bg;x.strokeStyle=C.mute;x.lineWidth=1.5;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.stroke();x.rotate(a);x.fillStyle=C.fp;x.beginPath();x.moveTo(r-3,0);x.lineTo(0,4);x.lineTo(0,-4);x.fill();x.fillStyle=C.fn;x.beginPath();x.moveTo(3-r,0);x.lineTo(0,4);x.lineTo(0,-4);x.fill();x.restore()};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const I=V('i1'),d=V('d1'),cx=w/2,cy=h/2,s=(h/2-22)/10,B=2e-7*Math.abs(I)/(d/100);
+  for(const R of[2,4,6.5,9.5]){const b=Math.abs(I)/R;x.strokeStyle=C.acc;x.globalAlpha=Math.min(1,.15+b*.09);x.lineWidth=1+Math.min(3,b*.3);x.beginPath();x.arc(cx,cy,R*s,0,7);x.stroke()}x.globalAlpha=1;
+  const at=(R,a,r)=>comp(x,cx+Math.cos(a)*R*s,cy-Math.sin(a)*R*s,I?-(a+Math.sign(I)*Math.PI/2):-Math.PI/2,r,!I);
+  for(let i=0;i<8;i++)at(9.5,i*Math.PI/4+.39,13);
+  x.fillStyle=C.panel;x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,12,0,7);x.fill();x.stroke();if(I>0){x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,4,0,7);x.fill()}else if(I<0){x.beginPath();x.moveTo(cx-6,cy-6);x.lineTo(cx+6,cy+6);x.moveTo(cx+6,cy-6);x.lineTo(cx-6,cy+6);x.stroke()}
+  const px=cx+d*s;if(I)arrow(x,px,cy,px,cy-Math.sign(I)*Math.min(h/2-14,16+B*1e6*.55),C.fk,4,'B');x.fillStyle='#ffd23f';x.strokeStyle='#13212d';x.lineWidth=2;x.beginPath();x.arc(px,cy,7,0,7);x.fill();x.stroke();
+  put({o1i:f(I,0)+' A',o1d:f(d,1)+' cm',r1b:f(B*1e6,1)+' μT',r1t:f(B/5e-5,2)+' ×',r1v:I>0?'antiorario':I<0?'orario':'—'})});on(['i1','d1'],draw)}
+
+/* ---- 2: carica in B ---- */
+{const c=$('c2');let ph=0;const M=1.673e-27,e=1.602e-19,sol=()=>{const q=V('q2')*e,v=V('v2')*1e5,B=V('b2')*1e-3;return{q,v,B,r:q?M*v/Math.abs(q)/B:Infinity,T:q?2*Math.PI*M/Math.abs(q)/B:Infinity,F:Math.abs(q)*v*B}};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const s=sol(),k=(h/2-18)/.55;x.strokeStyle=C.mute;x.globalAlpha=.25+.6*V('b2')/100;x.lineWidth=1.4;for(let X=20;X<w;X+=40)for(let Y=20;Y<h;Y+=40){x.beginPath();x.arc(X,Y,6,0,7);x.moveTo(X-3,Y-3);x.lineTo(X+3,Y+3);x.moveTo(X+3,Y-3);x.lineTo(X-3,Y+3);x.stroke()}x.globalAlpha=1;
+  const cx=w/2,cy=h/2,sg=Math.sign(s.q);let X,Y,vx,vy;
+  if(sg){const R=s.r*k;x.save();x.beginPath();x.rect(0,0,w,h);x.clip();x.strokeStyle=C.acc;x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.restore();const a=sg*ph;X=cx+R*Math.cos(a);Y=cy-R*Math.sin(a);vx=-sg*Math.sin(a);vy=-sg*Math.cos(a);
+   if(R>Math.min(w,h)/2-4)txt(x,'raggio più grande del disegno',w/2,h-14,'center',C.mute,13);
+   const l=Math.min(R*.8,20+s.F*1.6e15*5);arrow(x,X,Y,X-Math.cos(a)*l,Y+Math.sin(a)*l,C.fk,4)}
+  else{X=(ph*60)%w;Y=cy;vx=1;vy=0;x.strokeStyle=C.acc;x.lineWidth=2.5;x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.stroke()}
+  const L=20+V('v2')*4;arrow(x,X,Y,X+vx*L,Y+vy*L,C.ff,4);txt(x,'v',X+vx*(L+12),Y+vy*(L+12),'center',C.ff,15,700);x.fillStyle=sg>0?C.fp:sg<0?C.fn:C.mute;x.beginPath();x.arc(X,Y,11,0,7);x.fill();txt(x,sg>0?'+':sg<0?'−':'0',X,Y,'center','#fff',16,700);
+  put({o2q:(V('q2')>0?'+':'')+V('q2')+' e',o2v:f(V('v2'),1)+' · 10⁵ m/s',o2b:V('b2')+' mT',r2r:sg?f(s.r*100,1)+' cm':'∞ (va dritta)',r2t:sg?f(s.T*1e6,2)+' μs':'—',r2f:f(s.F*1e15,2)+' · 10⁻¹⁵ N'})});
+ const L=loop(dt=>{const s=sol();ph+=s.q?dt*2.2*(1.64e-6/s.T):dt*V('v2')/3;draw()});on(['q2','v2','b2'],draw);vis(c,L)}
+
+/* ---- 3: momento sulla spira ---- */
+{const c=$('c3');const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const th=V('a3')*Math.PI/180,I=V('i3'),B=V('b3')/1000,Mx=50*B*I*20e-4,Mo=Mx*Math.sin(th),W=w*.52,cx=W/2+6,cy=h/2,R=Math.min(h*.3,W*.34);
+  x.globalAlpha=.35;for(let i=0;i<6;i++){const Y=24+i*(h-48)/5;arrow(x,12,Y,W,Y,C.acc,1.6)}x.globalAlpha=1;txt(x,'B',W-4,12,'center',C.acc,15,700);
+  // normale n a angolo th da B (asse x); la spira è perpendicolare a n
+  const nx=Math.cos(th),ny=-Math.sin(th),ax=-ny,ay=nx,p=[cx+ax*R,cy+ay*R],q=[cx-ax*R,cy-ay*R];x.strokeStyle=C.wood;x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();
+  arrow(x,cx,cy,cx+nx*46,cy+ny*46,C.ff,3);txt(x,'n',cx+nx*58,cy+ny*58,'center',C.ff,14,700);
+  // la coppia riporta n verso B: F su p (lato in basso quando th=90 e' a destra)
+  const l=18+Math.min(60,I*B*70);arrow(x,...p,p[0],p[1]+l,C.fk,4);arrow(x,...q,q[0],q[1]-l,C.fk,4);
+  [[p,0],[q,1]].forEach(([k,o])=>{x.fillStyle=C.panel;x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.arc(...k,9,0,7);x.fill();x.stroke();if(o){x.beginPath();x.arc(...k,3,0,7);x.fillStyle=C.ink;x.fill()}else{x.beginPath();x.moveTo(k[0]-4,k[1]-4);x.lineTo(k[0]+4,k[1]+4);x.moveTo(k[0]+4,k[1]-4);x.lineTo(k[0]-4,k[1]+4);x.stroke()}});
+  const gl=w*.58,gr=w-12,gy=h/2,A=h*.34,X=a=>gl+a/360*(gr-gl);x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(gl,gy);x.lineTo(gr,gy);x.moveTo(gl,gy-A-10);x.lineTo(gl,gy+A+10);x.stroke();x.strokeStyle=C.fk;x.lineWidth=3;x.beginPath();const am=A*Math.min(1,.25+.75*Mx/.05);for(let a=0;a<=360;a+=4){const Y=gy-am*Math.sin(a*Math.PI/180);a?x.lineTo(X(a),Y):x.moveTo(X(a),Y)}x.stroke();x.fillStyle=C.acc;x.beginPath();x.arc(X(V('a3')),gy-am*Math.sin(th),7,0,7);x.fill();txt(x,'M',gl+8,gy-A-14,'left',C.fk,14,700);for(const a of[90,180,270])txt(x,a+'°',X(a),gy+14,'center',C.mute,12,500);
+  put({o3a:V('a3')+'°',o3i:f(I,1)+' A',o3b:V('b3')+' mT',r3m:f(Math.abs(Mo)*1000,1)+' mN·m',r3x:f(Mx*1000,1)+' mN·m'})});on(['a3','i3','b3'],draw)}
+
+const Q=[
+ [
+  "Vicino al polo nord geografico della Terra c’è un polo sud magnetico.",
+  1,
+  "Attira il nord delle bussole, e si attraggono i poli opposti."
+ ],
+ [
+  "Le linee del campo magnetico partono dal nord e finiscono al sud.",
+  0,
+  "Sono chiuse: dentro il magnete proseguono dal sud al nord."
+ ],
+ [
+  "Raddoppiando la distanza da un filo il campo diventa un quarto.",
+  0,
+  "Diventa la metà: B va come 1/d, non come 1/d²."
+ ],
+ [
+  "Due fili paralleli con correnti nello stesso verso si attraggono.",
+  1,
+  "Ciascuno si trova nel campo dell’altro e la forza è diretta verso l’altro filo."
+ ],
+ [
+  "Una carica che si muove parallelamente al campo magnetico va dritta.",
+  1,
+  "sin α = 0, quindi la forza è nulla."
+ ],
+ [
+  "Un elettrone e un protone con la stessa velocità deviano dalla stessa parte.",
+  0,
+  "Le cariche hanno segno opposto e quindi anche le forze."
+ ],
+ [
+  "Raddoppiando la velocità di una particella raddoppia il raggio della sua orbita.",
+  1,
+  "r = mv/(qB)."
+ ],
+ [
+  "Una corrente esterna al percorso cambia la circuitazione.",
+  0,
+  "Cambia il campo nei singoli punti, ma il suo contributo totale è zero."
+ ],
+ [
+  "Il momento sulla spira è massimo quando il suo piano è parallelo al campo.",
+  1,
+  "In quella posizione la normale è perpendicolare a B e sin θ = 1."
+ ],
+ [
+  "Senza commutatore un motore in corrente continua girerebbe lo stesso.",
+  0,
+  "La spira oscillerebbe attorno alla posizione di equilibrio e si fermerebbe."
+ ]
+];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

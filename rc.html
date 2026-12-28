@@ -452,7 +452,7 @@ let choice=null;
 function showPoe(){
   choice=null;$('guessT').value='';$('poeGo').disabled=true;
   for(const b of $('opts').children)b.setAttribute('aria-pressed','false');
-  $('poeSet').textContent=E.params.map(s=>s.sym+' = '+(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'')).join(', ')+(E.g?', g = '+f(P.g)+' m/s²':'');
+  $('poeSet').textContent=E.params.filter(s=>!$('b_'+s.id).classList.contains('hidden')).map(s=>s.opts?s.opts[P[s.id]]:s.sym+' = '+(s.sg?fs(P[s.id],s.d):f(P[s.id],s.d))+(s.u?' '+s.u:'')).join(', ')+(E.g?', g = '+f(P.g)+' m/s²':'');
   $('poe').classList.remove('hidden');
 }
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;choice=b.dataset.k;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);$('poeGo').disabled=false});

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campi variabili e onde</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo su induzione elettromagnetica, corrente alternata, trasformatore, circuiti RL, LC e RLC, equazioni di Maxwell e onde elettromagnetiche, con spiegazioni, tre animazioni interattive, esempi, errori comuni, riepilogo e un vero o falso finale. Parte del laboratorio virtuale di fisica, sezione Elettromagnetismo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:260px}#c2{height:270px}#c3{height:270px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Campi variabili e onde</h1>
+  <p>Teoria di Elettromagnetismo, terza parte. Un campo magnetico che cambia genera un campo elettrico e viceversa: dall’induzione di Faraday alla corrente alternata, fino alle equazioni di Maxwell e alla luce.</p>
+  <div class="laws"><a href="#flusso"><b>Legge di Faraday</b><span>fem = −N·ΔΦ/Δt</span></a><a href="#rlc"><b>Risonanza</b><span>f₀ = 1/(2π√LC)</span></a><a href="#onde"><b>Onde elettromagnetiche</b><span>c = 1/√(ε₀μ₀)</span></a></div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina"><a href="#flusso">Induzione e Faraday</a><a href="#sbarretta">Sbarretta</a><a href="#alternata">Corrente alternata</a><a href="#autoinduzione">Autoinduzione</a><a href="#rlc">Circuiti LC e RLC</a><a href="#maxwell">Equazioni di Maxwell</a><a href="#onde">Onde elettromagnetiche</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a></nav>
+<main>
+<section id="flusso">
+  <h2><small>Quando il flusso cambia</small>L’induzione elettromagnetica</h2>
+  <div class="txt"><p>Nel 1831 Faraday scoprì che un magnete <b>in movimento</b> vicino a una bobina fa nascere una corrente, senza alcuna pila. Se il magnete è fermo non succede nulla. Conta la variazione del <b>flusso magnetico</b> attraverso la bobina, che per una superficie piana vale <span class="eqline">Φ = B · S · cos α</span> Si misura in <b>weber</b> (1 Wb = 1 T·m²).</p>
+<div class="law"><p>Legge di Faraday-Neumann-Lenz: la forza elettromotrice indotta in un circuito di N spire è uguale e opposta alla rapidità con cui varia il flusso.</p><p class="eq">fem = − N · ΔΦ / Δt</p></div>
+<p>Il flusso può cambiare in tre modi: perché cambia B (si avvicina un magnete), perché cambia l’area S (un lato del circuito si sposta), perché cambia l’angolo α (la spira ruota). La formula con Δ dà la fem media; quella istantanea è la derivata del flusso.</p>
+<h3>La legge di Lenz</h3>
+<p>Il segno meno dice che la corrente indotta crea un campo che <b>si oppone alla variazione</b> del flusso. Se avvicini il polo nord di un magnete, la faccia della bobina diventa un nord e lo respinge; se lo allontani, diventa un sud e lo trattiene. È una conseguenza della conservazione dell’energia: l’energia elettrica proviene dal lavoro di chi muove il magnete.</p>
+<p>Nei blocchi di metallo le correnti indotte si chiamano <b>correnti di Foucault</b>. Frenano il moto (freni dei treni) e scaldano (piastre a induzione).</p></div>
+</section>
+
+<section id="sbarretta">
+  <h2><small>Il flusso cambia con l’area</small>La forza elettromotrice cinetica</h2>
+  <div class="txt"><p>Una sbarretta lunga ℓ scorre con velocità v su due binari chiusi da una resistenza R, in un campo B perpendicolare al piano. In un tempo Δt l’area aumenta di ℓvΔt, quindi:</p>
+<div class="law"><p class="eq">fem = B · ℓ · v</p></div>
+<p>Lo stesso risultato si trova con la forza di Lorentz: le cariche della sbarretta si muovono con essa e la forza qvB le spinge verso un estremo. La corrente è I = Bℓv/R.</p>
+<p>La sbarretta percorsa da corrente subisce a sua volta una forza F = BIℓ = B²ℓ²v/R che la <b>frena</b> (Lenz). Per tenerla a velocità costante bisogna tirarla: la potenza meccanica Fv è uguale alla potenza dissipata RI². È il principio di ogni generatore.</p>
+<div class="box"><h4>Esempio svolto</h4><p>B = 0,50 T, ℓ = 0,20 m, v = 3,0 m/s, R = 2,0 Ω.</p><p>fem = 0,50 · 0,20 · 3,0 = <b>0,30 V</b>; I = 0,15 A; F = 0,50 · 0,15 · 0,20 = 0,015 N. Potenza meccanica: 0,015 · 3,0 = 0,045 W. Potenza dissipata: 2,0 · 0,15² = 0,045 W. I conti tornano.</p></div></div>
+</section>
+
+<section id="alternata">
+  <h2><small>Il flusso cambia con l’angolo</small>L’alternatore e la corrente alternata</h2>
+  <div class="cols">
+<div class="txt"><p>Una bobina di N spire che ruota con velocità angolare ω in un campo uniforme ha flusso Φ = BS cos(ωt) per ogni spira. La fem indotta è sinusoidale:</p>
+<div class="law"><p class="eq">fem = N·B·S·ω · sin(ωt)</p></div>
+<p>Quando il flusso è massimo la fem è zero, perché in quell’istante il flusso non sta variando; quando il flusso passa per zero la fem è massima. Girando più in fretta aumentano sia la frequenza sia il valore massimo.</p>
+<p>Il <b>valore efficace</b> è quello della corrente continua che produce lo stesso calore: <span class="eqline">V<sub>eff</sub> = V₀ / √2</span> <span class="eqline">I<sub>eff</sub> = I₀ / √2</span> I 230 V delle prese sono un valore efficace: la tensione oscilla 50 volte al secondo tra circa +325 V e −325 V. La potenza media in un resistore è P = V<sub>eff</sub>·I<sub>eff</sub>.</p>
+<h3>Il trasformatore</h3>
+<p>Due bobine avvolte sullo stesso nucleo di ferro sono attraversate dallo stesso flusso variabile, quindi le tensioni stanno tra loro come i numeri di spire: <span class="eqline">V₂ / V₁ = N₂ / N₁</span> In un trasformatore ideale la potenza si conserva, V₁I₁ = V₂I₂: se la tensione sale, la corrente scende. Con la corrente continua non funziona, perché il flusso non varia.</p>
+<p>Per questo l’energia viaggia ad altissima tensione (fino a 380 kV in Italia): a parità di potenza la corrente è piccola e la perdita RI² nei cavi si riduce moltissimo.</p></div>
+<div class="demo" aria-labelledby="d1t"><h3 id="d1t">Prova: l’alternatore</h3><p class="hint">La bobina ruota tra i poli (100 spire, 50 cm²). Confronta flusso e fem: una è massima quando l’altro è nullo.</p>
+<canvas id="c1" role="img" aria-label="Bobina rotante in un campo magnetico e grafico di flusso e forza elettromotrice"></canvas><div class="ctl"><label>Frequenza f <output id="o1f"></output><input id="f1" type="range" min="0.2" max="2" step="0.1" value="0.5"></label>
+<label>Campo B <output id="o1b"></output><input id="b1" type="range" min="0.05" max="0.5" step="0.05" value="0.2"></label>
+</div><div class="read"><div>fem massima<b id="r1m"></b></div><div>Valore efficace<b id="r1e"></b></div><div>fem adesso<b id="r1n"></b></div></div></div>
+</div>
+</section>
+
+<section id="autoinduzione">
+  <h2><small>Una bobina si oppone a sé stessa</small>Autoinduzione e circuito RL</h2>
+  <div class="txt"><p>La corrente di una bobina crea un flusso attraverso la bobina stessa: Φ = L·I. La costante L è l’<b>induttanza</b>, in <b>henry</b> (H). Se la corrente cambia, nasce una fem che si oppone al cambiamento: <span class="eqline">fem = − L · ΔI / Δt</span> Per un solenoide lungo ℓ, L = μ₀N²S/ℓ.</p>
+<p>In un circuito con batteria E, resistenza R e bobina L la corrente non raggiunge subito il valore E/R:</p>
+<div class="law"><p class="eq">I = (E/R) · (1 − e<sup>−t/τ</sup>) &nbsp;&nbsp; τ = L / R</p></div>
+<p>All’apertura la corrente si spegne gradualmente con la stessa costante di tempo. Se il circuito si apre di colpo ΔI/Δt è enorme, e la fem può far scoccare una scintilla: così si accendevano le candele delle automobili.</p>
+<p>La bobina immagazzina energia nel campo magnetico: <span class="eqline">U = ½ · L · I²</span> È l’analogo di ½CV² per il condensatore.</p></div>
+</section>
+
+<section id="rlc">
+  <h2><small>Oscillare e risuonare</small>Oscillazioni e risonanza</h2>
+  <div class="cols">
+<div class="txt"><p><b>Circuito LC.</b> Un condensatore carico collegato a una bobina si scarica, ma la bobina mantiene la corrente e lo ricarica con polarità opposta. L’energia passa avanti e indietro tra campo elettrico e campo magnetico, come tra energia potenziale e cinetica in un pendolo:</p>
+<div class="law"><p class="eq">T = 2π · √(L·C) &nbsp;&nbsp; f₀ = 1 / (2π·√(L·C))</p></div>
+<p>Il paragone con massa e molla è esatto: Q corrisponde alla posizione, I alla velocità, L alla massa, 1/C alla costante elastica. Una resistenza ha il ruolo dell’attrito e smorza le oscillazioni.</p>
+<p><b>Circuito RLC in corrente alternata.</b> Bobina e condensatore si oppongono alla corrente con le <b>reattanze</b> X<sub>L</sub> = ωL e X<sub>C</sub> = 1/(ωC), con ω = 2πf. La bobina ostacola le alte frequenze, il condensatore le basse. L’opposizione totale è l’<b>impedenza</b>: <span class="eqline">Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²)</span> <span class="eqline">I₀ = V₀ / Z</span></p>
+<p>Alla <b>risonanza</b> X<sub>L</sub> = X<sub>C</sub>: le due reattanze si compensano, Z = R e la corrente è massima. Succede proprio alla frequenza f₀ del circuito LC. Più R è piccola, più il picco è alto e stretto. È così che una radio sceglie una stazione.</p></div>
+<div class="demo" aria-labelledby="d2t"><h3 id="d2t">Prova: la curva di risonanza</h3><p class="hint">Tensione massima 10 V, L = 100 mH. Cambia la capacità e la resistenza, poi cerca la frequenza che dà la corrente massima.</p>
+<canvas id="c2" role="img" aria-label="Grafico della corrente in funzione della frequenza in un circuito RLC"></canvas><div class="ctl"><label>Frequenza f <output id="o2f"></output><input id="f2" type="range" min="10" max="200" step="1" value="30"></label>
+<label>Capacità C <output id="o2c"></output><input id="c2c" type="range" min="20" max="200" step="10" value="100"></label>
+<label>Resistenza R <output id="o2r"></output><input id="r2" type="range" min="5" max="50" step="5" value="10"></label>
+</div><div class="read"><div>Impedenza Z<b id="r2z"></b></div><div>Corrente massima I₀<b id="r2i"></b></div><div>Frequenza di risonanza<b id="r2o"></b></div></div></div>
+</div>
+</section>
+
+<section id="maxwell">
+  <h2><small>La sintesi</small>Corrente di spostamento ed equazioni di Maxwell</h2>
+  <div class="txt"><p>Mentre un condensatore si carica, attorno ai fili c’è un campo magnetico. Tra le armature non passano cariche, eppure il campo magnetico c’è anche lì. Maxwell capì che un <b>campo elettrico variabile</b> genera un campo magnetico proprio come una corrente, e aggiunse al teorema di Ampère la <b>corrente di spostamento</b> <span class="eqline">I<sub>s</sub> = ε₀ · ΔΦ<sub>E</sub> / Δt</span></p>
+<p>Le quattro equazioni riassumono tutto l’elettromagnetismo. Nel vuoto:</p>
+<div class="law"><p><b>1. Gauss per <span class="v">E</span>.</b> Φ<sub>E</sub>(chiusa) = Q/ε₀. Le cariche sono le sorgenti del campo elettrico.</p><p><b>2. Gauss per <span class="v">B</span>.</b> Φ<sub>B</sub>(chiusa) = 0. Non esistono poli magnetici isolati.</p><p><b>3. Faraday.</b> Circuitazione di <span class="v">E</span> = −ΔΦ<sub>B</sub>/Δt. Un campo magnetico variabile genera un campo elettrico.</p><p><b>4. Ampère-Maxwell.</b> Circuitazione di <span class="v">B</span> = μ₀(I + ε₀ ΔΦ<sub>E</sub>/Δt). Correnti e campi elettrici variabili generano un campo magnetico.</p></div>
+<p>Il campo elettrico indotto (terza equazione) ha linee chiuse e non è conservativo, a differenza di quello creato dalle cariche ferme.</p></div>
+</section>
+
+<section id="onde">
+  <h2><small>Campi che si generano a vicenda</small>Le onde elettromagnetiche</h2>
+  <div class="cols">
+<div class="txt"><p>Un campo elettrico variabile genera un campo magnetico variabile, che genera un campo elettrico, e così via: la perturbazione si propaga nello spazio, anche nel vuoto. Dalle sue equazioni Maxwell calcolò la velocità:</p>
+<div class="law"><p class="eq">c = 1 / √(ε₀·μ₀) ≈ 3,00 · 10⁸ m/s</p></div>
+<p>Era la velocità della luce, già misurata: la luce è un’onda elettromagnetica. Hertz produsse le prime onde radio nel 1887.</p>
+<ul><li><span class="v">E</span> e <span class="v">B</span> sono perpendicolari tra loro e alla direzione di propagazione: l’onda è <b>trasversale</b>.</li><li>Oscillano <b>in fase</b> e in ogni istante <span class="eqline">E = c · B</span></li><li>Lunghezza d’onda e frequenza sono legate da <span class="eqline">c = λ · f</span></li><li>L’onda trasporta energia. Intensità media: I = ½ε₀cE₀², in W/m².</li></ul>
+<p>In un mezzo con indice di rifrazione n la velocità diventa c/n: la frequenza resta la stessa, la lunghezza d’onda si accorcia.</p>
+<h3>Lo spettro elettromagnetico</h3>
+<p>Dalla lunghezza d’onda maggiore alla minore: onde radio (dai chilometri ai decimetri), microonde (centimetri), infrarossi, <b>luce visibile</b> (da circa 700 nm per il rosso a 400 nm per il violetto), ultravioletti, raggi X, raggi gamma. Sono tutte lo stesso fenomeno: cambia solo la frequenza. Dall’ultravioletto in su possono ionizzare gli atomi e danneggiare le cellule.</p></div>
+<div class="demo" aria-labelledby="d3t"><h3 id="d3t">Prova: l’onda che si propaga</h3><p class="hint">E in rosso, verticale; B in blu, orizzontale (in prospettiva). Cambia la lunghezza d’onda e l’ampiezza.</p>
+<canvas id="c3" role="img" aria-label="Onda elettromagnetica con campi elettrico e magnetico perpendicolari"></canvas><div class="ctl"><label>Lunghezza d’onda λ <output id="o3l"></output><input id="l3" type="range" min="400" max="700" step="10" value="550"></label>
+<label>Ampiezza E₀ <output id="o3e"></output><input id="e3" type="range" min="100" max="1000" step="50" value="600"></label>
+</div><div class="read"><div>Frequenza f<b id="r3f"></b></div><div>Ampiezza B₀<b id="r3b"></b></div><div>Intensità media<b id="r3i"></b></div></div></div>
+</div>
+</section>
+
+<section>
+<h3>Errori comuni</h3>
+<div class="myth">
+<div><p class="no">Un magnete fermo dentro una bobina produce corrente.</p><p class="si">La corrente nasce solo mentre il flusso cambia. A magnete fermo è zero, anche se il flusso è grande.</p></div>
+<div><p class="no">Quando il flusso è massimo la fem è massima.</p><p class="si">Al massimo il flusso per un istante non cambia: la fem è zero. È massima quando il flusso passa per zero.</p></div>
+<div><p class="no">Il campo indotto è sempre opposto a quello del magnete.</p><p class="si">Si oppone alla variazione: se il flusso diminuisce, il campo indotto ha lo stesso verso e cerca di sostenerlo.</p></div>
+<div><p class="no">Un trasformatore che alza la tensione crea energia.</p><p class="si">La corrente si riduce nella stessa proporzione: la potenza in uscita è al massimo uguale a quella in entrata.</p></div>
+<div><p class="no">Le onde elettromagnetiche hanno bisogno di un mezzo, come il suono.</p><p class="si">Si propagano anche nel vuoto: così ci arriva la luce del Sole.</p></div>
+<div><p class="no">Le onde radio sono onde sonore.</p><p class="si">Sono onde elettromagnetiche e viaggiano a 3·10⁸ m/s. È la radio a trasformare il segnale in suono.</p></div>
+</div>
+<h3>Lo ritrovi nel laboratorio</h3>
+<ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+<h2>Riepilogo</h2>
+<p class="lead">Le grandezze e le leggi di questa pagina. Per i campi costanti nel tempo ci sono le pagine <a href="teoria-elettrostatica.html" target="_top">L’elettrostatica</a> e <a href="teoria-magnetismo.html" target="_top">Il magnetismo</a>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead><tbody>
+<tr><td data-l="Grandezza o legge">Flusso magnetico</td><td data-l="Formula">Φ = B·S·cos α</td><td data-l="Unità">Wb</td><td data-l="Da ricordare">α rispetto alla normale</td></tr>
+<tr><td data-l="Grandezza o legge">Faraday-Neumann-Lenz</td><td data-l="Formula">fem = −N·ΔΦ/Δt</td><td data-l="Unità">V</td><td data-l="Da ricordare">si oppone alla variazione</td></tr>
+<tr><td data-l="Grandezza o legge">Fem cinetica</td><td data-l="Formula">fem = Bℓv</td><td data-l="Unità">V</td><td data-l="Da ricordare">sbarretta ⊥ a <span class="v">B</span> e a <span class="v">v</span></td></tr>
+<tr><td data-l="Grandezza o legge">Alternatore</td><td data-l="Formula">fem = NBSω·sin ωt</td><td data-l="Unità">V</td><td data-l="Da ricordare">V<sub>eff</sub> = V₀/√2</td></tr>
+<tr><td data-l="Grandezza o legge">Trasformatore</td><td data-l="Formula">V₂/V₁ = N₂/N₁</td><td data-l="Unità">—</td><td data-l="Da ricordare">solo in alternata; V₁I₁ = V₂I₂</td></tr>
+<tr><td data-l="Grandezza o legge">Autoinduzione</td><td data-l="Formula">fem = −L·ΔI/Δt</td><td data-l="Unità">V</td><td data-l="Da ricordare">τ = L/R</td></tr>
+<tr><td data-l="Grandezza o legge">Energia della bobina</td><td data-l="Formula">U = ½LI²</td><td data-l="Unità">J</td><td data-l="Da ricordare">sta nel campo magnetico</td></tr>
+<tr><td data-l="Grandezza o legge">Circuito LC</td><td data-l="Formula">T = 2π√(LC)</td><td data-l="Unità">s</td><td data-l="Da ricordare">come massa e molla</td></tr>
+<tr><td data-l="Grandezza o legge">Impedenza</td><td data-l="Formula">Z = √(R² + (ωL − 1/ωC)²)</td><td data-l="Unità">Ω</td><td data-l="Da ricordare">alla risonanza Z = R</td></tr>
+<tr><td data-l="Grandezza o legge">Corrente di spostamento</td><td data-l="Formula">I<sub>s</sub> = ε₀·ΔΦ<sub>E</sub>/Δt</td><td data-l="Unità">A</td><td data-l="Da ricordare">campo elettrico variabile</td></tr>
+<tr><td data-l="Grandezza o legge">Onde elettromagnetiche</td><td data-l="Formula">c = λf, &nbsp;E = cB</td><td data-l="Unità">m/s</td><td data-l="Da ricordare">c = 3,00·10⁸ m/s nel vuoto</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[["Induzione: magnete e bobina", "induzione.html", "Faraday e Lenz"], ["Sbarretta su binari", "sbarretta.html", "fem = Bℓv"], ["Alternatore", "alternatore.html", "tensione sinusoidale"], ["Trasformatore", "trasformatore.html", "V₂/V₁ = N₂/N₁"], ["Autoinduzione: circuito RL", "rl.html", "τ = L/R"], ["Circuito LC", "lc.html", "T = 2π√(LC)"], ["Circuito RLC e risonanza", "rlc.html", "impedenza"], ["Corrente di spostamento e Maxwell", "maxwell.html", "campo tra le armature"], ["Onda elettromagnetica", "onda.html", "E = cB, spettro"]];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const V=i=>+$(i).value,on=(a,g)=>a.forEach(i=>$(i).oninput=g),put=o=>{for(const k in o)$(k).textContent=o[k]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vis=(c,L)=>new IntersectionObserver(e=>{e[0].isIntersecting&&!calm?L.start():L.stop()}).observe(c);
+/* ---- 1: alternatore ---- */
+{const c=$('c1');let th=.6,hist=[];const e0=()=>100*V('b1')*50e-4*2*Math.PI*V('f1');
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const W=w*.4,cx=W/2+8,cy=h/2,R=Math.min(W*.27,h*.3);
+  for(const[X,s,col]of[[8,'N',C.fp],[W-20,'S',C.fn]]){x.fillStyle=col;x.fillRect(X,cy-60,28,120);txt(x,s,X+14,cy,'center','#fff',18,700)}
+  x.globalAlpha=.25+V('b1');for(let i=-2;i<=2;i++)arrow(x,42,cy+i*26,W-26,cy+i*26,C.acc,1.6);x.globalAlpha=1;
+  const ax=Math.sin(th),ay=Math.cos(th);x.strokeStyle=C.wood;x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(cx-ax*R,cy-ay*R);x.lineTo(cx+ax*R,cy+ay*R);x.stroke();x.fillStyle=C.ink;x.beginPath();x.arc(cx,cy,5,0,7);x.fill();
+  const gl=W+34,gr=w-10,A=h*.34,X=i=>gl+i/240*(gr-gl);x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(gl,cy);x.lineTo(gr,cy);x.moveTo(gl,14);x.lineTo(gl,h-14);x.stroke();
+  const k=A*Math.min(1,.2+.8*e0()/3.2),kp=A*(.25+.6*V('b1')/.5);for(const[g,a,col]of[[Math.cos,kp,C.fn],[Math.sin,k,C.fp]]){x.strokeStyle=col;x.lineWidth=3;x.beginPath();hist.forEach((t,i)=>i?x.lineTo(X(i),cy-a*g(t)):x.moveTo(X(i),cy-a*g(t)));x.stroke()}
+  txt(x,'Φ',gl+8,h-12,'left',C.fn,15,700);txt(x,'fem',gl+30,h-12,'left',C.fp,15,700);
+  put({o1f:f(V('f1'),1)+' Hz',o1b:f(V('b1'),2)+' T',r1m:f(e0(),2)+' V',r1e:f(e0()/Math.SQRT2,2)+' V',r1n:f(e0()*Math.sin(th),2)+' V'})});
+ const L=loop(dt=>{th+=2*Math.PI*V('f1')*dt;hist.push(th);if(hist.length>240)hist.shift();draw()});for(let i=0;i<240;i++)hist.push(th+(i-239)*2*Math.PI*.5/60);on(['f1','b1'],draw);vis(c,L)}
+
+/* ---- 2: risonanza ---- */
+{const c=$('c2');const Z=(fr,R)=>{const w=2*Math.PI*fr;return Math.hypot(R,w*.1-1/(w*V('c2c')*1e-6))};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const R=V('r2'),F=V('f2'),l=48,r=w-14,t=26,b=h-34,X=q=>l+(q-10)/190*(r-l),Y=i=>b-i/2*(b-t);
+  x.strokeStyle=C.rule;x.lineWidth=1;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(l,Y(i/2));x.lineTo(r,Y(i/2));x.stroke();txt(x,f(i/2,1),l-8,Y(i/2),'right',C.mute,12,500)}for(const q of[50,100,150,200]){x.beginPath();x.moveTo(X(q),t);x.lineTo(X(q),b);x.stroke();txt(x,q+(q===200?'':' Hz'),X(q),b+16,'center',C.mute,12,500)}txt(x,'I₀ (A)',l-4,10,'center',C.mute,13);
+  const f0=1/(2*Math.PI*Math.sqrt(.1*V('c2c')*1e-6));x.strokeStyle=C.acc;x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(X(f0),t);x.lineTo(X(f0),b);x.stroke();x.setLineDash([]);txt(x,'f₀',X(f0)+6,t-10,'left',C.acc,15,700);
+  x.strokeStyle=C.fn;x.lineWidth=3;x.beginPath();for(let q=10;q<=200;q++){const y=Y(10/Z(q,R));q>10?x.lineTo(X(q),y):x.moveTo(X(q),y)}x.stroke();x.fillStyle=C.fp;x.beginPath();x.arc(X(F),Y(10/Z(F,R)),7,0,7);x.fill();
+  put({o2f:F+' Hz',o2c:V('c2c')+' μF',o2r:R+' Ω',r2z:f(Z(F,R),1)+' Ω',r2i:f(10/Z(F,R),2)+' A',r2o:f(f0,1)+' Hz'})});on(['f2','c2c','r2'],draw)}
+
+/* ---- 3: onda ---- */
+{const c=$('c3');let ph=0;const hue=l=>`hsl(${Math.max(0,Math.min(275,(690-l)*275/280))} 90% 50%)`;
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const l=V('l3'),E=V('e3'),l0=26,r=w-34,y=h/2,A=E/1000*(h*.38),lp=l/550*(w*.36),k=2*Math.PI/lp;
+  arrow(x,l0,y,r+14,y,C.ink,2);txt(x,'c',r+18,y+18,'center',C.ink,15,700);
+  const s=X=>Math.cos(k*(X-l0)-ph);
+  for(let X=l0;X<=r;X+=13){const v=s(X)*A;x.lineWidth=2;x.globalAlpha=.7;x.strokeStyle=C.fn;x.beginPath();x.moveTo(X,y);x.lineTo(X-v*.5,y+v*.38);x.stroke();x.strokeStyle=C.fp;x.beginPath();x.moveTo(X,y);x.lineTo(X,y-v);x.stroke()}x.globalAlpha=1;
+  for(const[a,b,col]of[[-.5,.38,C.fn],[0,-1,C.fp]]){x.strokeStyle=col;x.lineWidth=3;x.beginPath();for(let X=l0;X<=r;X+=2){const v=s(X)*A;X>l0?x.lineTo(X+a*v,y+b*v):x.moveTo(X+a*v,y+b*v)}x.stroke()}
+  txt(x,'E',14,20,'center',C.fp,16,700);txt(x,'B',34,20,'center',C.fn,16,700);x.fillStyle=hue(l);x.fillRect(w-92,10,80,18);txt(x,'colore',w-100,19,'right',C.mute,13);
+  put({o3l:l+' nm',o3e:E+' V/m',r3f:f(2.998e17/l/1e14,2)+' · 10¹⁴ Hz',r3b:f(E/2.998e8*1e6,2)+' μT',r3i:f(.5*8.854e-12*2.998e8*E*E,0)+' W/m²'})});
+ const L=loop(dt=>{ph+=dt*2*Math.PI*.5*550/V('l3');draw()});on(['l3','e3'],draw);vis(c,L)}
+
+const Q=[
+ [
+  "Una spira ferma in un campo magnetico costante è percorsa da una corrente indotta.",
+  0,
+  "Il flusso non varia, quindi la fem è nulla."
+ ],
+ [
+  "Avvicinando un magnete a una bobina chiusa si avverte una resistenza.",
+  1,
+  "Per la legge di Lenz la corrente indotta si oppone all’avvicinamento."
+ ],
+ [
+  "Muovendo il magnete due volte più in fretta la fem raddoppia.",
+  1,
+  "La stessa variazione di flusso avviene in metà tempo."
+ ],
+ [
+  "La tensione di rete da 230 V non supera mai i 230 V.",
+  0,
+  "230 V è il valore efficace; il massimo è circa 325 V."
+ ],
+ [
+  "Un trasformatore funziona anche con una pila.",
+  0,
+  "A corrente costante il flusso non varia e nel secondario non c’è fem."
+ ],
+ [
+  "L’energia si trasporta ad alta tensione per ridurre le perdite nei cavi.",
+  1,
+  "A parità di potenza la corrente è minore e la perdita vale RI²."
+ ],
+ [
+  "In un circuito RL la corrente raggiunge subito il valore massimo.",
+  0,
+  "La bobina si oppone alla variazione: serve qualche τ = L/R."
+ ],
+ [
+  "Alla risonanza l’impedenza di un circuito RLC è minima.",
+  1,
+  "Le reattanze si compensano e resta solo R."
+ ],
+ [
+  "Un campo elettrico variabile genera un campo magnetico anche dove non ci sono cariche.",
+  1,
+  "È la corrente di spostamento introdotta da Maxwell."
+ ],
+ [
+  "Nel vuoto la luce blu viaggia più veloce della luce rossa.",
+  0,
+  "Nel vuoto tutte le onde elettromagnetiche viaggiano a c; cambia la frequenza."
+ ]
+];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

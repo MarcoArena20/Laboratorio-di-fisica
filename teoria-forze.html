@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le forze all’opera</title>
+<meta name="claude:search" content="Pagina di teoria per il liceo su attrito, corpi collegati, moto circolare, oscillazioni, proiettili e urti, con spiegazioni, tre animazioni interattive, esempi, errori comuni, riepilogo e un vero o falso finale. Parte del laboratorio virtuale di fisica, sezione Meccanica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:240px}#c2{height:300px}#c3{height:230px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Le forze all’opera</h1>
+  <p>Teoria di Dinamica del punto materiale, seconda parte. I tre principi applicati ai casi del laboratorio: attrito, corpi collegati, moto circolare, oscillazioni, proiettili e urti.</p>
+  <div class="laws"><a href="#attrito"><b>Attrito</b><span>F<sub>s</sub> ≤ μ<sub>s</sub>N</span></a><a href="#oscillazioni"><b>Moto armonico</b><span>T = 2π√(m/k)</span></a><a href="#urti"><b>Urti</b><span>Σ<span class="v">p</span> = costante</span></a></div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina"><a href="#forze">Forze di contatto</a><a href="#attrito">Attrito</a><a href="#circolare">Moto circolare</a><a href="#oscillazioni">Oscillazioni</a><a href="#proiettili">Proiettili</a><a href="#urti">Quantità di moto e urti</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a></nav>
+<main>
+<section id="forze">
+  <h2><small>Le forze da mettere nel diagramma</small>Tensione, reazione e peso apparente</h2>
+  <div class="txt"><p>I tre principi dicono come le forze determinano il moto. Per usarli bisogna sapere <b>quali forze</b> agiscono. Oltre al peso, le più comuni sono di contatto.</p>
+<ul><li><b>Reazione vincolare <span class="v">N</span></b>: la spinta di un appoggio, perpendicolare alla superficie. Non è sempre uguale al peso: su un piano inclinato vale mg cos θ.</li><li><b>Tensione <span class="v">T</span></b>: il tiro di un filo, diretto lungo il filo. In un filo ideale (senza massa, inestensibile), che passa su una carrucola ideale, è la stessa in tutti i punti.</li></ul>
+<h3>Il peso apparente</h3>
+<p>Una bilancia misura N, non il peso. In un ascensore con accelerazione a (positiva verso l’alto) il secondo principio dà N − mg = ma: <span class="eqline">N = m · (g + a)</span> Ci si sente più pesanti quando l’ascensore accelera verso l’alto o frena scendendo, più leggeri nel caso opposto. A velocità costante N = mg. In caduta libera a = −g e N = 0: è l’assenza di peso apparente.</p>
+<h3>Due corpi collegati</h3>
+<p>Se due corpi sono legati da un filo hanno accelerazioni uguali in modulo. Si scrive ΣF = ma <b>per ciascuno</b> e poi si risolve il sistema.</p>
+<div class="box"><h4>Esempio svolto: la macchina di Atwood</h4><p>Due masse m₁ = 3,0 kg e m₂ = 2,0 kg pendono ai lati di una carrucola. Verso positivo: m₁ che scende.</p><ol class="steps"><li>Massa 1: m₁g − T = m₁a</li><li>Massa 2: T − m₂g = m₂a</li><li>Sommando, T si elimina: a = g·(m₁ − m₂)/(m₁ + m₂) = 9,81 · 1,0/5,0 ≈ <b>2,0 m/s²</b></li><li>Dalla seconda: T = m₂(g + a) = 2,0 · 11,8 ≈ <b>23,5 N</b>, un valore compreso tra i due pesi (19,6 N e 29,4 N).</li></ol></div></div>
+</section>
+
+<section id="attrito">
+  <h2><small>La forza che si adatta</small>L’attrito statico e dinamico</h2>
+  <div class="cols">
+<div class="txt"><p>L’<b>attrito radente</b> agisce tra due superfici a contatto, è parallelo alla superficie e si oppone allo scivolamento.</p>
+<div class="law"><p>L’attrito <b>statico</b> può assumere qualunque valore fino a un massimo. L’attrito <b>dinamico</b>, quando il corpo scivola, ha un valore costante.</p><p class="eq">F<sub>s</sub> ≤ μ<sub>s</sub> · N &nbsp;&nbsp;&nbsp; F<sub>d</sub> = μ<sub>d</sub> · N</p></div>
+<p>I coefficienti μ<sub>s</sub> e μ<sub>d</sub> non hanno unità di misura e dipendono dai materiali e dalle superfici. Di solito μ<sub>d</sub> è minore di μ<sub>s</sub>: è più facile tenere in moto un mobile che farlo partire. In questo modello l’attrito non dipende dall’area di contatto e, da quando il corpo scivola, neppure dalla velocità.</p>
+<p>Un corpo su un piano inclinato resta fermo finché mg sin θ ≤ μ<sub>s</sub> mg cos θ, cioè <span class="eqline">tan θ ≤ μ<sub>s</sub></span> Misurare l’angolo a cui il blocco parte è un modo semplice per trovare μ<sub>s</sub>. Una volta in moto, scende con a = g(sin θ − μ<sub>d</sub> cos θ).</p>
+<h3>L’attrito viscoso</h3>
+<p>In un fluido la resistenza cresce con la velocità. A bassa velocità vale F = b·v. Un corpo che cade accelera sempre meno, finché la resistenza uguaglia il peso; da lì scende alla <b>velocità limite</b> <span class="eqline">v<sub>lim</sub> = m · g / b</span> Si avvicina a questo valore con la costante di tempo τ = m/b.</p></div>
+<div class="demo" aria-labelledby="d1t"><h3 id="d1t">Prova: spingere una cassa</h3><p class="hint">Cassa da 10 kg, μ<sub>s</sub> = 0,5 e μ<sub>d</sub> = 0,3. Aumenta lentamente la spinta e guarda l’attrito: segue la forza, poi cala di colpo.</p>
+<canvas id="c1" role="img" aria-label="Cassa spinta con le forze e grafico dell’attrito in funzione della spinta"></canvas><div class="ctl"><label>Spinta F <output id="o1s"></output><input id="s1" type="range" min="0" max="80" step="1" value="30"></label>
+</div><div class="read"><div>Attrito<b id="r1a"></b></div><div>Accelerazione<b id="r1m"></b></div><div>La cassa<b id="r1t"></b></div></div></div>
+</div>
+</section>
+
+<section id="circolare">
+  <h2><small>Curvare richiede una forza</small>La dinamica del moto circolare</h2>
+  <div class="txt"><p>In un moto circolare uniforme la velocità cambia direzione, quindi c’è un’accelerazione diretta verso il centro, a<sub>c</sub> = v²/r. Per il secondo principio serve una forza risultante verso il centro:</p>
+<div class="law"><p class="eq">F<sub>c</sub> = m · v² / r = m · ω² · r</p></div>
+<p>La <b>forza centripeta non è una nuova forza</b>: è il nome del ruolo svolto da una forza che già c’è. Può essere l’attrito (un’auto in curva, una moneta su un piatto girevole), la tensione (un sasso legato a una corda), la gravità (un satellite).</p>
+<p>Una moneta su un piatto che gira resta ferma rispetto al piatto finché basta l’attrito statico: mω²r ≤ μ<sub>s</sub>mg, cioè <span class="eqline">ω<sub>max</sub> = √(μ<sub>s</sub> · g / r)</span> La massa non conta, la distanza dal centro sì: scivolano prima le monete lontane.</p>
+<p>Se la forza sparisce il corpo prosegue in linea retta, <b>lungo la tangente</b>, per inerzia. La «forza centrifuga» che si sente in curva compare solo nel riferimento dell’auto, che non è inerziale.</p></div>
+</section>
+
+<section id="oscillazioni">
+  <h2><small>La forza che richiama</small>Il moto armonico: molla e pendolo</h2>
+  <div class="cols">
+<div class="txt"><p>Una molla allungata o compressa di x esercita una forza di richiamo proporzionale a x (legge di Hooke): <span class="eqline">F = −k · x</span> Il segno meno indica che la forza riporta verso l’equilibrio. Dal secondo principio a = −(k/m)·x. Quando l’accelerazione è <b>proporzionale e opposta allo spostamento</b>, il moto è <b>armonico</b>:</p>
+<div class="law"><p class="eq">x = A · cos(ωt) &nbsp;&nbsp; ω = √(k/m) &nbsp;&nbsp; T = 2π·√(m/k)</p></div>
+<ul><li>Il periodo cresce con la massa e diminuisce con la rigidità della molla. <b>Non dipende dall’ampiezza</b> A.</li><li>Nel centro la velocità è massima (v = ωA) e l’accelerazione è nulla. Agli estremi è il contrario.</li><li>L’energia ½kA² passa di continuo tra elastica e cinetica.</li></ul>
+<p>Se la molla è <b>verticale</b>, il peso sposta solo la posizione di equilibrio in basso di mg/k: il periodo resta lo stesso. Con l’attrito l’ampiezza diminuisce a ogni oscillazione.</p>
+<h3>Il pendolo semplice</h3>
+<p>Su una massa appesa a un filo lungo ℓ la componente del peso lungo la traiettoria è −mg sin θ. Per angoli piccoli (fino a 10–15°) sin θ ≈ θ in radianti, e il moto è armonico: <span class="eqline">T = 2π · √(ℓ / g)</span> Non contano né la massa né, per piccole oscillazioni, l’ampiezza. Misurando ℓ e T si ricava g. Per angoli grandi il periodo si allunga: a 60° è circa il 7 % in più.</p></div>
+<div class="demo" aria-labelledby="d2t"><h3 id="d2t">Prova: massa e molla</h3><p class="hint">Cambia massa, rigidità e ampiezza. Quale delle tre non cambia il periodo?</p>
+<canvas id="c2" role="img" aria-label="Oscillatore massa-molla con grafico della posizione nel tempo"></canvas><div class="ctl"><label>Massa m <output id="o2m"></output><input id="m2" type="range" min="0.2" max="4" step="0.1" value="1"></label>
+<label>Costante elastica k <output id="o2k"></output><input id="k2" type="range" min="5" max="60" step="5" value="20"></label>
+<label>Ampiezza A <output id="o2a"></output><input id="a2" type="range" min="5" max="20" step="1" value="15"></label>
+</div><div class="read"><div>Periodo T<b id="r2t"></b></div><div>Velocità massima<b id="r2v"></b></div><div>Posizione adesso<b id="r2x"></b></div></div></div>
+</div>
+</section>
+
+<section id="proiettili">
+  <h2><small>Una sola forza: il peso</small>Il moto di un proiettile</h2>
+  <div class="txt"><p>Dopo il lancio, trascurando l’aria, l’unica forza è il peso. Quindi a<sub>x</sub> = 0 e a<sub>y</sub> = −g: il moto è <b>uniforme in orizzontale</b> e uniformemente accelerato in verticale, e i due sono indipendenti. Con velocità iniziale v₀ e angolo θ, partendo dal suolo:</p>
+<p><span class="eqline">gittata R = v₀² · sin 2θ / g</span> <span class="eqline">altezza massima = v₀² · sin²θ / (2g)</span></p>
+<p>La gittata è massima a 45°. Angoli complementari, come 30° e 60°, danno la stessa gittata. Con la resistenza dell’aria la traiettoria non è più una parabola: è più corta, asimmetrica, e l’angolo migliore è minore di 45°.</p></div>
+</section>
+
+<section id="urti">
+  <h2><small>Prima e dopo</small>Gli urti</h2>
+  <div class="cols">
+<div class="txt"><p>La <b>quantità di moto</b> di un corpo è <span class="v">p</span> = m·<span class="v">v</span>. In un urto le forze tra i due corpi sono uguali e opposte (terzo principio) e molto più intense di quelle esterne, quindi:</p>
+<div class="law"><p>In un sistema isolato la quantità di moto totale si conserva, in <b>ogni</b> tipo di urto.</p><p class="eq">m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′</p></div>
+<ul><li><b>Urto elastico:</b> si conserva anche l’energia cinetica. Se le masse sono uguali e l’urto è frontale, i corpi si scambiano le velocità.</li><li><b>Urto anelastico:</b> parte dell’energia cinetica diventa calore, suono, deformazione.</li><li><b>Urto completamente anelastico:</b> i corpi restano attaccati, con velocità comune <span class="eqline">v′ = (m₁v₁ + m₂v₂) / (m₁ + m₂)</span> È il caso in cui si perde più energia cinetica.</li></ul>
+<p>Il <b>coefficiente di restituzione</b> e = |v₁′ − v₂′| / |v₁ − v₂| riassume i casi: 1 per l’urto elastico, 0 per quello completamente anelastico.</p>
+<p>In un urto elastico con il secondo corpo inizialmente fermo: v₁′ = v₁(m₁ − m₂)/(m₁ + m₂) e v₂′ = 2m₁v₁/(m₁ + m₂). Se m₂ è molto più grande, il primo corpo rimbalza indietro quasi con la stessa velocità, come una palla contro un muro.</p></div>
+<div class="demo" aria-labelledby="d3t"><h3 id="d3t">Prova: due carrelli</h3><p class="hint">Scegli masse, velocità e tipo di urto, poi avvia. La quantità di moto totale non cambia mai.</p>
+<canvas id="c3" role="img" aria-label="Due carrelli che si urtano su una rotaia"></canvas><div class="ctl"><label>Massa m₁ (blu) <output id="o3a"></output><input id="a3" type="range" min="0.5" max="5" step="0.5" value="2"></label>
+<label>Massa m₂ (rosso) <output id="o3b"></output><input id="b3" type="range" min="0.5" max="5" step="0.5" value="1"></label>
+<label>Velocità v₁ <output id="o3u"></output><input id="u3" type="range" min="0.5" max="3" step="0.25" value="2"></label>
+<label>Velocità v₂ <output id="o3w"></output><input id="w3" type="range" min="-3" max="0" step="0.25" value="-1"></label>
+<label>Coefficiente di restituzione e <output id="o3e"></output><input id="e3" type="range" min="0" max="1" step="0.1" value="1"></label>
+</div><div class="btns"><button id="go3" class=pri>Avvia</button><button id="rs3">Ricomincia</button></div><div class="read"><div>Quantità di moto prima e dopo<b id="r3p"></b></div><div>Velocità dopo l’urto<b id="r3v"></b></div><div>Energia cinetica persa<b id="r3k"></b></div></div></div>
+</div>
+</section>
+
+<section>
+<h3>Errori comuni</h3>
+<div class="myth">
+<div><p class="no">L’attrito statico vale sempre μ<sub>s</sub>N.</p><p class="si">Quello è il valore massimo. Prima di partire è uguale e opposto alla spinta.</p></div>
+<div><p class="no">L’attrito si oppone sempre al moto.</p><p class="si">Si oppone allo scivolamento tra le superfici: quando cammini è l’attrito a spingerti in avanti.</p></div>
+<div><p class="no">La reazione N è sempre uguale al peso.</p><p class="si">Solo su un piano orizzontale, senza altre forze verticali e senza accelerazione verticale.</p></div>
+<div><p class="no">In curva una forza spinge l’auto verso l’esterno.</p><p class="si">Nel riferimento della strada l’unica forza orizzontale è l’attrito, verso il centro della curva.</p></div>
+<div><p class="no">Un’oscillazione più ampia dura di più.</p><p class="si">La massa percorre più strada ma va più veloce: per la molla il periodo è lo stesso, per il pendolo lo è se gli angoli sono piccoli.</p></div>
+<div><p class="no">In un urto anelastico si perde quantità di moto.</p><p class="si">Si perde energia cinetica. La quantità di moto totale si conserva sempre, se il sistema è isolato.</p></div>
+</div>
+<h3>Lo ritrovi nel laboratorio</h3>
+<ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+<h2>Riepilogo</h2>
+<p class="lead">Le grandezze e le leggi di questa pagina. Per i principi da cui derivano c’è la pagina <a href="teoria-dinamica.html" target="_top">I tre principi della dinamica</a>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead><tbody>
+<tr><td data-l="Grandezza o legge">Peso apparente</td><td data-l="Formula">N = m(g + a)</td><td data-l="Unità">N</td><td data-l="Da ricordare">a positiva verso l’alto</td></tr>
+<tr><td data-l="Grandezza o legge">Attrito statico</td><td data-l="Formula">F<sub>s</sub> ≤ μ<sub>s</sub>N</td><td data-l="Unità">N</td><td data-l="Da ricordare">si adatta alla spinta</td></tr>
+<tr><td data-l="Grandezza o legge">Attrito dinamico</td><td data-l="Formula">F<sub>d</sub> = μ<sub>d</sub>N</td><td data-l="Unità">N</td><td data-l="Da ricordare">costante mentre scivola</td></tr>
+<tr><td data-l="Grandezza o legge">Velocità limite</td><td data-l="Formula">v = mg/b</td><td data-l="Unità">m/s</td><td data-l="Da ricordare">attrito viscoso F = bv</td></tr>
+<tr><td data-l="Grandezza o legge">Forza centripeta</td><td data-l="Formula">F<sub>c</sub> = mv²/r = mω²r</td><td data-l="Unità">N</td><td data-l="Da ricordare">è il ruolo di una forza reale</td></tr>
+<tr><td data-l="Grandezza o legge">Molla</td><td data-l="Formula">F = −kx, &nbsp;T = 2π√(m/k)</td><td data-l="Unità">N, s</td><td data-l="Da ricordare">T non dipende da A</td></tr>
+<tr><td data-l="Grandezza o legge">Pendolo</td><td data-l="Formula">T = 2π√(ℓ/g)</td><td data-l="Unità">s</td><td data-l="Da ricordare">piccole oscillazioni</td></tr>
+<tr><td data-l="Grandezza o legge">Gittata</td><td data-l="Formula">R = v₀² sin 2θ/g</td><td data-l="Unità">m</td><td data-l="Da ricordare">massima a 45°, senza aria</td></tr>
+<tr><td data-l="Grandezza o legge">Quantità di moto</td><td data-l="Formula"><span class="v">p</span> = m<span class="v">v</span></td><td data-l="Unità">kg·m/s</td><td data-l="Da ricordare">si conserva in ogni urto</td></tr>
+<tr><td data-l="Grandezza o legge">Urto completamente anelastico</td><td data-l="Formula">v′ = (m₁v₁ + m₂v₂)/(m₁ + m₂)</td><td data-l="Unità">m/s</td><td data-l="Da ricordare">i corpi restano uniti</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[["Piano inclinato con attrito", "piano-inclinato.html", "angolo di partenza"], ["Blocco trainato da una massa appesa", "traino.html", "tensione e attrito"], ["Macchina di Atwood", "atwood.html", "due corpi collegati"], ["Ascensore e peso apparente", "ascensore.html", "N = m(g + a)"], ["Moto circolare: moneta sul piatto", "circolare.html", "forza centripeta"], ["Oscillatore massa-molla", "massa-molla.html", "T = 2π√(m/k)"], ["Massa-molla verticale", "molla-verticale.html", "equilibrio spostato"], ["Pendolo semplice", "pendolo.html", "T = 2π√(ℓ/g)"], ["Moto del proiettile", "proiettile.html", "gittata"], ["Caduta con attrito viscoso", "caduta.html", "velocità limite"], ["Urti in una dimensione", "urti.html", "quantità di moto"]];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const V=i=>+$(i).value,on=(a,g)=>a.forEach(i=>$(i).oninput=g),put=o=>{for(const k in o)$(k).textContent=o[k]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vis=(c,L)=>new IntersectionObserver(e=>{e[0].isIntersecting&&!calm?L.start():L.stop()}).observe(c);
+/* ---- 1: attrito ---- */
+{const c=$('c1');const N=98.1,Fm=.5*N,Fd=.3*N;let pos=0,v=0;const st=()=>{const F=V('s1'),mv=F>Fm||(v>0&&F>Fd);return{F,mv,A:mv||v>0?Fd:F,a:mv||v>0?(F-Fd)/10:0}};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const s=st(),W=w*.5,gy=h-54,X=W*.5,sz=58;x.fillStyle=C.ground;x.fillRect(0,gy,W,h-gy);x.strokeStyle=C.stage;x.lineWidth=2;for(let i=-1;i<W/30+1;i++){const q=i*30-(pos*60)%30;if(q>=0&&q<W-8){x.beginPath();x.moveTo(q,gy+4);x.lineTo(q+8,gy+14);x.stroke()}}
+  x.fillStyle=C.wood;x.strokeStyle=C.ink;x.fillRect(X-sz/2,gy-sz,sz,sz);x.strokeRect(X-sz/2,gy-sz,sz,sz);txt(x,'10 kg',X,gy-sz/2,'center','#13212d',13);
+  const k=(W/2-sz/2-14)/80;if(s.F>0){arrow(x,X+sz/2,gy-sz/2-8,X+sz/2+s.F*k,gy-sz/2-8,C.fk,5);txt(x,'F',X+sz/2+s.F*k-4,gy-sz/2-26,'center',C.fk,15,700)}if(s.A>0){arrow(x,X-sz/2,gy-10,X-sz/2-s.A*k,gy-10,C.fp,5);txt(x,'attrito',X-sz/2-4,gy+30,'right','#fff',13,700)}
+  const l=W+44,r=w-14,t=20,b=h-34,GX=q=>l+q/80*(r-l),GY=q=>b-q/60*(b-t);x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,t);x.lineTo(l,b);x.lineTo(r,b);x.stroke();txt(x,'attrito (N)',l+6,t-6,'left',C.mute,12);for(const q of[20,40,60]){txt(x,q,l-8,GY(q),'right',C.mute,12,500);if(q<60)txt(x,q,GX(q),b+15,'center',C.mute,12,500)}txt(x,'F (N)',r,b+15,'right',C.mute,12);
+  x.strokeStyle=C.fp;x.lineWidth=3;x.beginPath();x.moveTo(GX(0),GY(0));x.lineTo(GX(Fm),GY(Fm));x.stroke();x.setLineDash([4,4]);x.beginPath();x.moveTo(GX(Fm),GY(Fm));x.lineTo(GX(Fm),GY(Fd));x.stroke();x.setLineDash([]);x.beginPath();x.moveTo(GX(Fm),GY(Fd));x.lineTo(GX(80),GY(Fd));x.stroke();x.fillStyle=C.acc;x.beginPath();x.arc(GX(s.F),GY(s.A),7,0,7);x.fill();
+  put({o1s:f(s.F,0)+' N',r1a:f(s.A,1)+' N ('+(s.mv||v>0?'dinamico':'statico')+')',r1m:f(s.a,2)+' m/s²',r1t:s.mv||v>0?(s.a<0?'rallenta':'scivola'):'è ferma'})});
+ const L=loop(dt=>{const s=st();if(s.mv||v>0){v=Math.max(0,Math.min(6,v+s.a*dt));pos+=v*dt}draw()});on(['s1'],draw);vis(c,L)}
+
+/* ---- 2: massa-molla ---- */
+{const c=$('c2');let t=0;const w0=()=>Math.sqrt(V('k2')/V('m2'));
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const A=V('a2'),o=w0(),p=A*Math.cos(o*t),gy=h*.42,x0=w*.52,sc=w*.3/20,sz=26+V('m2')*7,X=x0+p*sc;
+  x.fillStyle=C.ground;x.fillRect(0,gy,w,8);x.fillRect(0,gy-80,12,80);x.strokeStyle=C.mute;x.setLineDash([4,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(x0,gy-84);x.lineTo(x0,gy+8);x.stroke();x.setLineDash([]);
+  x.strokeStyle=C.ink;x.lineWidth=1.5+V('k2')/25;x.beginPath();const e=X-sz/2,n=14,y=gy-sz/2;x.moveTo(12,y);x.lineTo(20,y);for(let i=0;i<n;i++)x.lineTo(20+(e-28)*(i+.5)/n,y+(i%2?9:-9));x.lineTo(e,y);x.stroke();x.fillStyle=C.fn;x.fillRect(e,gy-sz,sz,sz);const F=-p*V('k2')/100;if(Math.abs(F)>.15)arrow(x,X,gy-sz-10,X+F*6,gy-sz-10,C.fk,4);
+  const l=40,r=w-12,m=h*.77,G=h*.17,Tm=6;x.strokeStyle=C.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(l,m-G);x.lineTo(l,m+G);x.moveTo(l,m);x.lineTo(r,m);x.stroke();txt(x,'x',l-14,m-G+6,'center',C.mute,14);txt(x,'6 s',r,m+14,'right',C.mute,12);const s0=Math.max(0,t-Tm);x.strokeStyle=C.acc;x.lineWidth=2.5;x.beginPath();for(let i=0;i<=200;i++){const q=i/200*Tm;if(s0+q>Math.max(t,calm?Tm:0))break;const Y=m-A*Math.cos(o*(s0+q))/20*G,XX=l+q/Tm*(r-l);i?x.lineTo(XX,Y):x.moveTo(XX,Y)}x.stroke();
+  put({o2m:f(V('m2'),1)+' kg',o2k:V('k2')+' N/m',o2a:A+' cm',r2t:f(2*Math.PI/o,2)+' s',r2v:f(o*A/100,2)+' m/s',r2x:f(p,1)+' cm'})});
+ const L=loop(dt=>{t+=dt;draw()});on(['m2','k2','a2'],()=>{t=0;draw()});vis(c,L)}
+
+/* ---- 3: urti ---- */
+{const c=$('c3');let t=0;const X1=-1.6,X2=1.6,wd=m=>.36+m*.1;
+ const sol=()=>{const a=V('a3'),b=V('b3'),u=V('u3'),q=V('w3'),e=V('e3'),P=a*u+b*q,vc=P/(a+b);return{a,b,u,q,e,P,u1:vc-b*e*(u-q)/(a+b),q1:vc+a*e*(u-q)/(a+b),tc:(X2-X1-(wd(a)+wd(b))/2)/(u-q)}};
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const s=sol(),k=w/6.4,gy=h-40,af=t>s.tc,p1=X1+s.u*Math.min(t,s.tc)+(af?s.u1*(t-s.tc):0),p2=X2+s.q*Math.min(t,s.tc)+(af?s.q1*(t-s.tc):0);x.fillStyle=C.ground;x.fillRect(0,gy,w,8);
+  for(const[p,m,v,col,n]of[[p1,s.a,af?s.u1:s.u,C.fn,'m₁'],[p2,s.b,af?s.q1:s.q,C.fp,'m₂']]){const W=wd(m)*k,H=30+m*8,X=w/2+p*k;x.fillStyle=col;x.fillRect(X-W/2,gy-10-H,W,H);x.fillStyle=C.ink;for(const d of[-1,1]){x.beginPath();x.arc(X+d*W*.28,gy-7,7,0,7);x.fill()}txt(x,n,X,gy-10-H/2,'center','#fff',14,700);if(Math.abs(v)>.02)arrow(x,X,gy-H-26,X+v*24,gy-H-26,C.fk,4);txt(x,f(v,2)+' m/s',X,gy-H-44,'center',C.ink,13)}
+  const K=.5*s.a*s.u**2+.5*s.b*s.q**2,K1=.5*s.a*s.u1**2+.5*s.b*s.q1**2;put({o3a:f(s.a,1)+' kg',o3b:f(s.b,1)+' kg',o3u:f(s.u,2)+' m/s',o3w:f(s.q,2)+' m/s',o3e:f(s.e,1)+(s.e===1?' elastico':s.e===0?' restano uniti':''),r3p:f(s.P,2)+' kg·m/s',r3v:f(s.u1,2)+' e '+f(s.q1,2)+' m/s',r3k:f(100*(1-K1/K),0)+' %'})});
+ const L=loop(dt=>{t+=dt;draw();return t<sol().tc+2.5});$('go3').onclick=()=>{L.stop();t=0;if(calm){t=sol().tc+.6;draw()}else L.start()};$('rs3').onclick=()=>{L.stop();t=0;draw()};on(['a3','b3','u3','w3','e3'],()=>{L.stop();t=0;draw()})}
+
+const Q=[
+ [
+  "Su una cassa ferma, spinta con 10 N senza che si muova, l’attrito vale 10 N.",
+  1,
+  "La cassa è in equilibrio: l’attrito statico è uguale e opposto alla spinta."
+ ],
+ [
+  "Raddoppiando l’area di appoggio raddoppia l’attrito.",
+  0,
+  "Nel modello usuale l’attrito dipende da μ e da N, non dall’area."
+ ],
+ [
+  "In un ascensore che sale a velocità costante la bilancia segna più del normale.",
+  0,
+  "Con a = 0 si ha N = mg. Conta l’accelerazione, non la velocità."
+ ],
+ [
+  "La forza centripeta va aggiunta alle altre forze nel diagramma.",
+  0,
+  "È la risultante verso il centro delle forze già presenti."
+ ],
+ [
+  "Quadruplicando la massa attaccata a una molla il periodo raddoppia.",
+  1,
+  "T è proporzionale a √m."
+ ],
+ [
+  "Sulla Luna un pendolo oscilla più lentamente che sulla Terra.",
+  1,
+  "g è minore, quindi T = 2π√(ℓ/g) è maggiore."
+ ],
+ [
+  "Nel punto più alto della traiettoria di un proiettile l’accelerazione è zero.",
+  0,
+  "È sempre g verso il basso; si annulla solo la componente verticale della velocità."
+ ],
+ [
+  "Un corpo che cade in un fluido alla velocità limite ha risultante nulla.",
+  1,
+  "La resistenza uguaglia il peso e la velocità non cambia più."
+ ],
+ [
+  "In un urto elastico frontale tra masse uguali i corpi si scambiano le velocità.",
+  1,
+  "È la soluzione che conserva sia la quantità di moto sia l’energia cinetica."
+ ],
+ [
+  "Se due corpi restano attaccati dopo l’urto, l’energia cinetica si conserva.",
+  0,
+  "È l’urto completamente anelastico, quello in cui se ne perde di più."
+ ]
+];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>

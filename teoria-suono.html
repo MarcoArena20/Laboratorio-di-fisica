@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il suono</title>
+<meta name="claude:search" content="Teoria del suono per il liceo: onde sonore, velocità del suono, altezza, intensità, timbro, decibel, corde e tubi sonori, battimenti ed effetto Doppler, con animazioni interattive. Con esempi svolti, errori comuni, riepilogo e quiz vero o falso, per la classe e la LIM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1821);--ink:light-dark(#13212d,#e9eff4);--mute:light-dark(#566573,#9fb0bf);
+--band:light-dark(#0b3a5b,#0b2a40);--stage:light-dark(#f5f0e6,#16222c);--panel:light-dark(#f3f6f8,#15212b);--rule:light-dark(#d9e0e6,#2a3a47);
+--wood:light-dark(#d9b77e,#8a6a3e);--ice:light-dark(#cfe8f5,#284456);--ground:light-dark(#7a6a55,#4c4237);
+--acc:#ff6b2c;--fk:light-dark(#2e8b57,#52c98a);--fn:light-dark(#1769c2,#5aa7ff);--fp:light-dark(#d7263d,#ff5c70);--ff:light-dark(#7b3fe4,#b28bff);
+--ok:light-dark(#e3f4ea,#143224);--ko:light-dark(#fbe6e8,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+a{color:var(--fn)}
+.top{background:var(--band);color:#fff;padding:clamp(22px,5vw,52px) max(3vw,16px) clamp(26px,5vw,48px)}
+.top>div{max-width:1240px;margin:0 auto}
+.home{color:#fff;text-decoration:none;font-size:15px;opacity:.85;display:inline-flex;align-items:center;min-height:32px}.home:hover{opacity:1;text-decoration:underline}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:6px 0 0;font-weight:700}
+.top p{margin:12px 0 0;opacity:.88;max-width:64ch}
+.laws{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:26px}
+.laws a{display:block;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;color:#fff;text-decoration:none;border:2px solid transparent}
+.laws a:hover{border-color:var(--acc)}
+.laws b{display:block;font-size:15px;opacity:.85;font-weight:500}
+.laws span{font-size:24px;font-weight:600}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:6px;padding:8px max(3vw,16px);overflow-x:auto}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover{background:var(--panel)}
+@media(max-width:900px){nav.scroll{position:static}}
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,16px) 64px}
+section{padding-top:44px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 6px}
+h2 small{display:block;font-size:17px;color:var(--acc);font-weight:600;margin-bottom:4px}
+h3{font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--mute);max-width:70ch}
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;margin-top:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:70ch}
+.law{background:var(--band);color:#fff;border-radius:18px;padding:18px 22px;margin:0 0 18px;border-left:8px solid var(--acc)}
+.law p{margin:0;font-size:19px;line-height:1.5}
+.law .eq{font-size:28px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.demo{background:var(--panel);border-radius:18px;padding:16px;position:sticky;top:70px}
+@media(max-width:900px){.demo{position:static}}
+.demo h3{margin:0 0 4px;font-size:19px}
+.demo .hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+canvas{display:block;width:100%;height:230px;background:var(--stage);border-radius:12px;touch-action:pan-y}
+#c2{height:320px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.ctl label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px;align-items:center}
+.ctl label output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-size:16px;border-radius:12px;min-height:44px;padding:8px 18px;cursor:pointer;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a0d05;font-weight:600}
+button:hover{border-color:var(--acc)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.read b{display:block;color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.box{background:var(--panel);border-radius:14px;padding:14px 18px;margin:14px 0}
+.box h4{margin:0 0 6px;font-size:17px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d05;font-weight:700;display:grid;place-items:center}
+.eqline{font-size:19px;font-weight:600;background:var(--bg);border-radius:10px;padding:6px 12px;display:inline-block;margin:2px 0}
+.myth{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.myth div{border-radius:14px;overflow:hidden;border:1.5px solid var(--rule)}
+.myth p{margin:0;padding:10px 14px;font-size:16px}
+.myth .no{background:var(--ko)}.myth .no::before{content:"Errore: ";font-weight:700;color:var(--fp)}
+.myth .si::before{content:"In realtà: ";font-weight:700;color:var(--fk)}
+.lab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.lab a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none;font-size:15px;background:var(--bg)}
+.lab a:hover{border-color:var(--acc)}
+.lab a span{color:var(--mute);margin-left:6px}
+figure{margin:14px 0;background:var(--stage);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;top:-.85em;left:0;right:0;text-align:center;font-size:.75em}
+.quiz{display:grid;gap:12px;margin-top:16px}
+.q{background:var(--panel);border-radius:14px;padding:14px 18px}
+.q p{margin:0 0 10px;font-weight:500}
+.q .btns{margin-top:0}
+.q .fb{margin:10px 0 0;font-weight:400;border-radius:10px;padding:10px 12px}
+.q .fb.ok{background:var(--ok)}.q .fb.ko{background:var(--ko)}
+.score{font-weight:600;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#c1{height:270px}#c2{height:280px}#c3{height:280px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <a class="home" href="index.html" target="_top">← Tutti gli esperimenti</a>
+  <h1>Il suono</h1>
+  <p>Teoria di Onde e suono, seconda parte. Dalla vibrazione di un corpo a ciò che sentiamo: come viaggia il suono, che cosa sono altezza, intensità e timbro, perché gli strumenti suonano e perché una sirena cambia nota.</p>
+  <div class="laws"><a href="#velocita"><b>Velocità in aria</b><span>v ≈ 331 + 0,6·t</span></a><a href="#decibel"><b>Livello sonoro</b><span>L = 10·log(I/I₀)</span></a><a href="#doppler"><b>Effetto Doppler</b><span>f = f₀·(v ± vₒ)/(v ∓ vₛ)</span></a></div>
+</div></header>
+<nav class="scroll" aria-label="Sezioni della pagina"><a href="#onda">Onda sonora</a><a href="#velocita">Velocità del suono</a><a href="#caratteri">Altezza, intensità, timbro</a><a href="#decibel">Intensità e decibel</a><a href="#strumenti">Corde e tubi</a><a href="#battimenti">Battimenti</a><a href="#doppler">Effetto Doppler</a><a href="#insieme">Riepilogo</a><a href="#verifica">Vero o falso</a></nav>
+<main>
+<section id="onda">
+  <h2><small>Pressione che viaggia</small>Che cos’è il suono</h2>
+  <div class="cols">
+<div class="txt"><p>Un corpo che vibra (una corda, una membrana, le corde vocali) spinge e tira l’aria vicina. Si formano zone dove l’aria è un po’ più compressa e zone dove è un po’ più rarefatta, che si propagano: il suono è un’<b>onda longitudinale di pressione</b>.</p>
+<p>Le particelle d’aria oscillano avanti e indietro di pochissimo, per una voce normale meno di un millesimo di millimetro. Anche le variazioni di pressione sono minuscole: qualche centesimo di pascal, su circa 100 000 Pa di pressione atmosferica.</p>
+<p>Il suono è un’onda meccanica: senza un mezzo non si propaga. Nel vuoto c’è silenzio.</p>
+<p>L’orecchio umano sente frequenze tra circa <b>20 Hz e 20 000 Hz</b>; con l’età il limite superiore si abbassa. Sotto ci sono gli <b>infrasuoni</b>, sopra gli <b>ultrasuoni</b>, usati da pipistrelli, sonar ed ecografi.</p></div>
+<div class="demo" aria-labelledby="d1t"><h3 id="d1t">Prova: compressioni e rarefazioni</h3><p class="hint">Ogni puntino è un pezzetto d’aria: segui quello arancio. La curva è la pressione. Lo spostamento è molto ingrandito e il tempo rallentato.</p>
+<canvas id="c1" role="img" aria-label="Particelle d’aria che oscillano e grafico della pressione"></canvas><div class="ctl"><label>Frequenza f <output id="o1f"></output><input id="f1" type="range" min="200" max="1000" step="10" value="400"></label>
+<label>Temperatura dell’aria <output id="o1t"></output><input id="t1" type="range" min="-20" max="40" step="1" value="20"></label>
+</div><div class="read"><div>Velocità del suono<b id="r1v"></b></div><div>Lunghezza d’onda λ<b id="r1l"></b></div><div>Periodo T<b id="r1p"></b></div></div></div>
+</div>
+</section>
+
+<section id="velocita">
+  <h2><small>Più rigido, più veloce</small>La velocità del suono</h2>
+  <div class="txt"><p>Come per ogni onda meccanica contano la rigidità e l’inerzia del mezzo. In un fluido di densità ρ e modulo di compressibilità B:</p>
+<div class="law"><p class="eq">v = √(B / ρ)</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Mezzo</th><th>v (m/s)</th></tr></thead><tbody><tr><td data-l="Mezzo">Aria a 0 °C</td><td data-l="v (m/s)">331</td></tr><tr><td data-l="Mezzo">Aria a 20 °C</td><td data-l="v (m/s)">343</td></tr><tr><td data-l="Mezzo">Elio a 0 °C</td><td data-l="v (m/s)">972</td></tr><tr><td data-l="Mezzo">Acqua a 20 °C</td><td data-l="v (m/s)">1482</td></tr><tr><td data-l="Mezzo">Acciaio (barra)</td><td data-l="v (m/s)">circa 5100</td></tr></tbody></table></div>
+<p>L’acciaio è molto più denso dell’aria, ma è enormemente più rigido: per questo il suono vi corre più in fretta. In un gas la velocità dipende dalla temperatura assoluta e non dalla pressione. In aria:</p>
+<div class="law"><p class="eq">v ≈ 331 + 0,6 · t &nbsp;&nbsp; (t in °C, v in m/s)</p></div>
+<p><b>Eco.</b> Un suono riflesso si distingue da quello diretto se arriva almeno un decimo di secondo dopo, cioè se l’ostacolo dista almeno 17 m. Se il ritardo è minore i due suoni si fondono e si parla di rimbombo.</p>
+<div class="box"><h4>Esempio svolto</h4><p>Vedi un lampo e senti il tuono dopo 5,0 s. La temperatura è 20 °C.</p><p>La luce arriva quasi subito, quindi d = 343 · 5,0 ≈ <b>1,7 km</b>. Regola pratica: 3 secondi per ogni chilometro.</p></div></div>
+</section>
+
+<section id="caratteri">
+  <h2><small>Come lo sentiamo</small>I tre caratteri del suono</h2>
+  <div class="txt"><ul><li><b>Altezza</b>: distingue i suoni gravi dagli acuti e dipende dalla <b>frequenza</b>. Il La del diapason è 440 Hz. Salire di un’ottava significa raddoppiare la frequenza.</li><li><b>Intensità</b>: distingue i suoni forti dai deboli e dipende dall’<b>ampiezza</b> dell’onda.</li><li><b>Timbro</b>: distingue due strumenti che suonano la stessa nota e dipende dalla <b>forma dell’onda</b>.</li></ul>
+<h3>Le armoniche e il teorema di Fourier</h3>
+<p>Una corda vibra contemporaneamente in molti modi, con frequenze f₁, 2f₁, 3f₁… La nota che sentiamo ha la frequenza fondamentale f₁; le ampiezze delle altre armoniche ne determinano il timbro. Un diapason ha quasi solo la fondamentale, un violino ne ha molte.</p>
+<p>Fourier dimostrò che <b>ogni onda periodica è una somma di onde sinusoidali</b> con frequenze multiple della fondamentale. L’elenco delle loro ampiezze è lo <b>spettro</b> del suono.</p></div>
+</section>
+
+<section id="decibel">
+  <h2><small>Una scala per l’orecchio</small>Intensità e livello sonoro</h2>
+  <div class="txt"><p>L’<b>intensità</b> è la potenza che attraversa un metro quadrato, in W/m². Se la sorgente emette in tutte le direzioni una potenza P, a distanza r questa si è distribuita su una sfera di area 4πr²:</p>
+<div class="law"><p class="eq">I = P / (4π·r²)</p></div>
+<p>A distanza doppia l’intensità è un quarto. L’orecchio sente da I₀ = 10⁻¹² W/m² a più di 1 W/m²: per non scrivere numeri scomodi si usa il <b>livello sonoro</b>, in decibel:</p>
+<div class="law"><p class="eq">L = 10 · log₁₀(I / I₀)</p></div>
+<ul><li>Intensità per 10: <b>+10 dB</b>. Intensità per 2: <b>+3 dB</b>.</li><li>Distanza raddoppiata: <b>−6 dB</b>.</li><li>Due sorgenti uguali da 60 dB danno 63 dB, non 120: si sommano le intensità.</li></ul>
+<p>Valori indicativi: sussurro 30 dB, conversazione 60 dB, traffico intenso 80–85 dB, concerto 105–110 dB, soglia del dolore 120–130 dB. Un’esposizione prolungata oltre 85 dB può danneggiare l’udito in modo permanente.</p></div>
+</section>
+
+<section id="strumenti">
+  <h2><small>Onde stazionarie che suonano</small>Corde vibranti e tubi sonori</h2>
+  <div class="cols">
+<div class="txt"><p><b>Corde.</b> Agli estremi ci sono due nodi: <span class="eqline">f<sub>n</sub> = n·v / (2L)</span> con v = √(T/μ) velocità sulla corda, non nell’aria.</p>
+<p><b>Tubi.</b> Dentro un tubo si forma un’onda stazionaria d’aria. Dove il tubo è chiuso l’aria non può spostarsi: nodo di spostamento. Dove è aperto si muove liberamente: ventre.</p>
+<div class="law"><p><b>Tubo aperto ai due estremi</b>: tutte le armoniche.</p><p class="eq">f<sub>n</sub> = n · v / (2L) &nbsp;&nbsp; n = 1, 2, 3…</p></div>
+<div class="law"><p><b>Tubo chiuso a un estremo</b>: solo armoniche dispari.</p><p class="eq">f<sub>n</sub> = n · v / (4L) &nbsp;&nbsp; n = 1, 3, 5…</p></div>
+<p>A parità di lunghezza il tubo chiuso suona un’ottava più in basso. In realtà il ventre si forma un po’ fuori dalla bocca, di circa 0,3 volte il diametro.</p>
+<p><b>Risonanza.</b> Se la frequenza di una sorgente coincide con una frequenza propria del tubo, l’aria vibra con grande ampiezza e il suono si rinforza. È la funzione della cassa di chitarre e violini.</p></div>
+<div class="demo" aria-labelledby="d2t"><h3 id="d2t">Prova: tubo aperto e tubo chiuso</h3><p class="hint">Le curve indicano quanto si spostano le particelle d’aria nei due tubi, lunghi uguali. Aria a 20 °C.</p>
+<canvas id="c2" role="img" aria-label="Onde stazionarie in un tubo aperto e in un tubo chiuso"></canvas><div class="ctl"><label>Lunghezza L <output id="o2l"></output><input id="l2" type="range" min="20" max="200" step="5" value="50"></label>
+<label>Modo di vibrazione <output id="o2m"></output><input id="m2" type="range" min="1" max="4" step="1" value="1"></label>
+</div><div class="read"><div>Tubo aperto<b id="r2a"></b></div><div>Tubo chiuso<b id="r2c"></b></div><div>Armonica del tubo chiuso<b id="r2n"></b></div></div></div>
+</div>
+</section>
+
+<section id="battimenti">
+  <h2><small>Due note vicine</small>I battimenti</h2>
+  <div class="txt"><p>Due suoni con frequenze poco diverse a volte arrivano all’orecchio in fase e si rinforzano, a volte in opposizione e si indeboliscono. Si sente una nota sola, di frequenza media, che pulsa:</p>
+<div class="law"><p class="eq">f<sub>batt</sub> = | f₁ − f₂ |</p></div>
+<p>Chi accorda uno strumento ascolta i battimenti con una nota campione e regola la corda finché rallentano e spariscono. Oltre una quindicina di battimenti al secondo l’orecchio non li conta più e sente un suono ruvido.</p>
+<div class="box"><h4>Esempio svolto</h4><p>Una corda suonata insieme a un diapason da 440 Hz dà 4 battimenti al secondo. Tendendola un po’ i battimenti diventano 2.</p><p>La corda è a 436 Hz oppure a 444 Hz. Tendendola la frequenza aumenta e si avvicina a 440: era quindi a <b>436 Hz</b>.</p></div></div>
+</section>
+
+<section id="doppler">
+  <h2><small>Sorgenti in movimento</small>L’effetto Doppler</h2>
+  <div class="cols">
+<div class="txt"><p>La sirena di un’ambulanza è più acuta quando si avvicina e più grave quando si allontana. La sorgente emette sempre la stessa frequenza f₀, ma muovendosi insegue le creste che ha davanti: lì la lunghezza d’onda è più corta, dietro è più lunga.</p>
+<div class="law"><p>Con v velocità del suono, v<sub>s</sub> della sorgente e v<sub>o</sub> dell’osservatore rispetto all’aria. I segni in alto valgono in avvicinamento, quelli in basso in allontanamento.</p><p class="eq">f = f₀ · (v ± v<sub>o</sub>) / (v ∓ v<sub>s</sub>)</p></div>
+<p>Se la sorgente è più veloce del suono, le creste si accumulano su un cono: sin α = v/v<sub>s</sub>. Il rapporto v<sub>s</sub>/v è il <b>numero di Mach</b>. Quando il cono raggiunge chi ascolta si sente il <b>boato sonico</b>, che accompagna l’aereo per tutto il volo supersonico e non solo nel momento in cui supera il suono.</p>
+<p>Con gli ultrasuoni l’effetto Doppler misura la velocità del sangue. Un effetto simile vale per la luce, con una formula diversa, e rivela che le galassie si allontanano.</p></div>
+<div class="demo" aria-labelledby="d3t"><h3 id="d3t">Prova: i fronti d’onda</h3><p class="hint">La sorgente si muove verso destra. Confronta la distanza tra le creste davanti e dietro. Velocità del suono 343 m/s.</p>
+<canvas id="c3" role="img" aria-label="Fronti d’onda circolari emessi da una sorgente in movimento"></canvas><div class="ctl"><label>Velocità della sorgente (km/h) <output id="o3v"></output><input id="v3" type="range" min="0" max="1800" step="20" value="300"></label>
+<label>Frequenza emessa f₀ <output id="o3f"></output><input id="f3" type="range" min="200" max="1000" step="10" value="440"></label>
+</div><div class="read"><div>f in avvicinamento<b id="r3a"></b></div><div>f in allontanamento<b id="r3d"></b></div><div>Numero di Mach<b id="r3m"></b></div></div></div>
+</div>
+</section>
+
+<section>
+<h3>Errori comuni</h3>
+<div class="myth">
+<div><p class="no">Il suono si propaga anche nel vuoto.</p><p class="si">Ha bisogno di un mezzo. Le esplosioni nello spazio dei film, in realtà, sarebbero silenziose.</p></div>
+<div><p class="no">I suoni forti viaggiano più veloci di quelli deboli.</p><p class="si">La velocità dipende dal mezzo e dalla temperatura, non dall’intensità né dalla frequenza. Altrimenti da lontano la musica sarebbe un pasticcio.</p></div>
+<div><p class="no">Due sorgenti da 60 dB insieme danno 120 dB.</p><p class="si">Si sommano le intensità: raddoppiano, quindi il livello sale di 3 dB, a 63 dB.</p></div>
+<div><p class="no">0 dB significa assenza di suono.</p><p class="si">È la soglia di udibilità, I = 10⁻¹² W/m². Un suono più debole ha un livello negativo.</p></div>
+<div><p class="no">Nell’effetto Doppler la nota sale sempre di più mentre la sorgente si avvicina.</p><p class="si">Se la sorgente viene dritta verso di noi a velocità costante la nota è più acuta ma costante. Cresce solo l’intensità.</p></div>
+<div><p class="no">Un suono acuto è un suono forte.</p><p class="si">Acuto o grave dipende dalla frequenza, forte o debole dall’ampiezza.</p></div>
+</div>
+<h3>Lo ritrovi nel laboratorio</h3>
+<ul class="lab" id="lab"></ul>
+</section>
+
+<section id="insieme">
+<h2>Riepilogo</h2>
+<p class="lead">Le grandezze e le leggi di questa pagina. Le basi sono in <a href="teoria-onde.html" target="_top">Le onde meccaniche</a>.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Grandezza o legge</th><th>Formula</th><th>Unità</th><th>Da ricordare</th></tr></thead><tbody>
+<tr><td data-l="Grandezza o legge">Velocità in un fluido</td><td data-l="Formula">v = √(B/ρ)</td><td data-l="Unità">m/s</td><td data-l="Da ricordare">B modulo di compressibilità</td></tr>
+<tr><td data-l="Grandezza o legge">Velocità in aria</td><td data-l="Formula">v ≈ 331 + 0,6·t</td><td data-l="Unità">m/s</td><td data-l="Da ricordare">t in °C</td></tr>
+<tr><td data-l="Grandezza o legge">Lunghezza d’onda</td><td data-l="Formula">λ = v/f</td><td data-l="Unità">m</td><td data-l="Da ricordare">17 mm a 20 kHz, 17 m a 20 Hz</td></tr>
+<tr><td data-l="Grandezza o legge">Intensità</td><td data-l="Formula">I = P/(4πr²)</td><td data-l="Unità">W/m²</td><td data-l="Da ricordare">distanza doppia: un quarto</td></tr>
+<tr><td data-l="Grandezza o legge">Livello sonoro</td><td data-l="Formula">L = 10·log₁₀(I/I₀)</td><td data-l="Unità">dB</td><td data-l="Da ricordare">I₀ = 10⁻¹² W/m²</td></tr>
+<tr><td data-l="Grandezza o legge">Corda, tubo aperto</td><td data-l="Formula">f<sub>n</sub> = n·v/(2L)</td><td data-l="Unità">Hz</td><td data-l="Da ricordare">n = 1, 2, 3…</td></tr>
+<tr><td data-l="Grandezza o legge">Tubo chiuso</td><td data-l="Formula">f<sub>n</sub> = n·v/(4L)</td><td data-l="Unità">Hz</td><td data-l="Da ricordare">n = 1, 3, 5…</td></tr>
+<tr><td data-l="Grandezza o legge">Battimenti</td><td data-l="Formula">f = |f₁ − f₂|</td><td data-l="Unità">Hz</td><td data-l="Da ricordare">nota: frequenza media</td></tr>
+<tr><td data-l="Grandezza o legge">Effetto Doppler</td><td data-l="Formula">f = f₀(v ± v<sub>o</sub>)/(v ∓ v<sub>s</sub>)</td><td data-l="Unità">Hz</td><td data-l="Da ricordare">sopra: avvicinamento</td></tr>
+<tr><td data-l="Grandezza o legge">Cono di Mach</td><td data-l="Formula">sin α = v/v<sub>s</sub></td><td data-l="Unità">—</td><td data-l="Da ricordare">solo se v<sub>s</sub> > v</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="verifica">
+  <h2>Vero o falso?</h2>
+  <p class="lead">Rispondi e leggi la spiegazione. Buono da fare in classe prima e dopo la lezione.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <button id="qr">Ricomincia il quiz</button>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U='';
+const pr=document.createElement('i');pr.style.display='none';document.body.appendChild(pr);
+let C={};
+const col=()=>{for(const k of ['ink','mute','stage','acc','fk','fn','fp','ff','wood','ground','rule','bg','panel']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color}};
+col();
+const redraw=[];
+const again=()=>{col();redraw.forEach(r=>r())};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',again);
+new MutationObserver(again).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const setup=c=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}};
+const arrow=(x,x0,y0,x1,y1,c,lw=4,lab)=>{const a=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0);if(l<2)return;x.strokeStyle=x.fillStyle=c;x.lineWidth=lw;x.lineCap='round';x.setLineDash([]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*8,y1-Math.sin(a)*8);x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-12*Math.cos(a-.45),y1-12*Math.sin(a-.45));x.lineTo(x1-12*Math.cos(a+.45),y1-12*Math.sin(a+.45));x.closePath();x.fill();if(lab){x.font='600 15px Lexend,sans-serif';x.textAlign='left';x.fillText(lab,x1+8,y1-6)}};
+const loop=step=>{let last=0,on=false;const fr=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(step(dt)===false)on=false;else requestAnimationFrame(fr)};return{start(){if(!on){on=true;last=performance.now();requestAnimationFrame(fr)}},stop(){on=false},get on(){return on}}};
+const live=(c,draw)=>{let G=null;const get=()=>G||(G=setup(c));const d=()=>draw(get());redraw.push(()=>{G=null;d()});new ResizeObserver(()=>{G=null;d()}).observe(c);return d};
+const LAB=[["Onda sonora e velocità del suono", "onda-sonora.html", "due microfoni"], ["Risonanza in un tubo", "tubo-risonanza.html", "diapason e acqua"], ["Battimenti", "battimenti.html", "f = |f₁ − f₂|"], ["Effetto Doppler", "doppler.html", "e cono di Mach"], ["Intensità del suono e decibel", "decibel.html", "fonometro"], ["Timbro e armoniche", "timbro.html", "Fourier"], ["Onde stazionarie su una corda", "stazionarie.html", "strumenti a corda"]];
+$('lab').innerHTML=LAB.map(([t,u,w])=>`<li><a href="${U+u}" target="_top">${t}<span>${w}</span></a></li>`).join('');
+const txt=(x,s,px,py,al='center',col=C.ink,sz=14,w=600)=>{x.font=`${w} ${sz}px Lexend,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,px,py)};
+const V=i=>+$(i).value,on=(a,g)=>a.forEach(i=>$(i).oninput=g),put=o=>{for(const k in o)$(k).textContent=o[k]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vis=(c,L)=>new IntersectionObserver(e=>{e[0].isIntersecting&&!calm?L.start():L.stop()}).observe(c);
+/* ---- 1: particelle ---- */
+{const c=$('c1');let ph=0;const R=Array.from({length:900},(_,i)=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)});
+ const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const F=V('f1'),t=V('t1'),v=331.3*Math.sqrt(1+t/273.15),l=v/F,s=(w-30)/2.5,x0=20,k=2*Math.PI/(l*s),A=Math.min(.14*l*s,22),H=h*.55,D=X=>A*Math.sin(k*X-ph);
+  x.save();x.beginPath();x.rect(x0,10,w-30,H);x.clip();x.fillStyle=C.fn;const N=Math.min(900,w*1.4);for(let i=-20;i<N+20;i++){const X=i/N*(w-30);x.beginPath();x.arc(x0+X+D(X),14+R[(i+900)%900]*(H-8),1.9,0,7);x.fill()}x.restore();
+  const p=(w-30)*.42;x.strokeStyle=C.ink;x.lineWidth=1.5;x.setLineDash([4,4]);x.beginPath();x.moveTo(x0+p,10);x.lineTo(x0+p,10+H);x.stroke();x.setLineDash([]);x.fillStyle=C.acc;x.beginPath();x.arc(x0+p+D(p),10+H/2,8,0,7);x.fill();
+  x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.moveTo(x0,10);x.lineTo(w-10,10);x.moveTo(x0,10+H);x.lineTo(w-10,10+H);x.stroke();
+  const y=h-46,a=h*.09;x.strokeStyle=C.rule;x.lineWidth=1.5;x.beginPath();x.moveTo(x0,y);x.lineTo(w-10,y);x.stroke();x.strokeStyle=C.fp;x.lineWidth=3;x.beginPath();for(let X=0;X<=w-30;X+=2){const Y=y+a*Math.cos(k*X-ph);X?x.lineTo(x0+X,Y):x.moveTo(x0,Y)}x.stroke();txt(x,'pressione lungo il tubo (2,5 m)',x0,h-8,'left',C.fp,13,600);
+  put({o1f:F+' Hz',o1t:f(t,0)+' °C',r1v:f(v,0)+' m/s',r1l:f(l,2)+' m',r1p:f(1000/F,2)+' ms'})});
+ const L=loop(dt=>{ph+=dt*4;draw()});on(['f1','t1'],draw);vis(c,L)}
+
+/* ---- 2: tubi ---- */
+{const c=$('c2');let ph=0;const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const L=V('l2'),m=V('m2'),n=2*m-1,s=(w-60)/200,x0=30,x1=x0+L*s,H=h*.13;
+  [[h*.27,u=>Math.cos(m*Math.PI*u),0,'aperto ai due estremi'],[h*.73,u=>Math.cos(n*Math.PI/2*u),1,'chiuso a destra']].forEach(([y,g,cl,t])=>{txt(x,t,x0,y-H-13,'left',C.ink,14,600);
+   for(const[a,al,lw]of[[1,.35,2],[-1,.35,2],[Math.cos(ph),1,4]]){x.globalAlpha=al;x.strokeStyle=C.acc;x.lineWidth=lw;x.beginPath();for(let i=0;i<=80;i++){const X=x0+i/80*(x1-x0),Y=y-a*(H-5)*g(i/80);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}x.globalAlpha=1;
+   x.strokeStyle=C.ink;x.lineWidth=4;x.beginPath();x.moveTo(x0,y-H);x.lineTo(x1,y-H);if(cl)x.lineTo(x1,y+H);else x.moveTo(x1,y+H);x.lineTo(x0,y+H);x.stroke();
+   const no=cl?n:m,q=cl?2*n:2*m;x.fillStyle=C.fp;for(let i=0;i<no+(cl?1:0);i++){const u=cl?(2*i+1)/n:(2*i+1)/(2*m);if(u<=1.001){x.beginPath();x.arc(x0+u*(x1-x0),y,5,0,7);x.fill()}}});
+  txt(x,'● nodo',w-12,h-10,'right',C.fp,13,600);
+  put({o2l:L+' cm',o2m:m,r2a:f(m*343/2/(L/100),0)+' Hz',r2c:f(n*343/4/(L/100),0)+' Hz',r2n:n+'ª'})});
+ const L=loop(dt=>{ph+=dt*3;draw()});on(['l2','m2'],draw);vis(c,L)}
+
+/* ---- 3: doppler ---- */
+{const c=$('c3');let t=6;const draw=live(c,({x,w,h})=>{x.clearRect(0,0,w,h);const M=V('v3')/3.6/343,F=V('f3'),u=60,y=h/2,span=w+160,X=q=>M<.02?w/2:-60+q*u*M,T=M<.02?1e9:span/(u*M),t0=T>1e8?t:t%T,xs=X(t0),e=Math.max(.35,.5);
+  x.lineWidth=2;const i1=Math.floor(t0/e);for(let i=i1;i>i1-46;i--){const te=i*e,r=(t0-te)*u;if(r>w*1.3)break;x.strokeStyle=C.fn;x.globalAlpha=Math.max(.12,.9-r/w);x.beginPath();x.arc(X(te),y,Math.max(0,r),0,7);x.stroke()}x.globalAlpha=1;
+  if(M>1){const a=Math.asin(1/M);x.strokeStyle=C.fp;x.lineWidth=3;x.beginPath();x.moveTo(xs-w*1.4*Math.cos(a),y-w*1.4*Math.sin(a));x.lineTo(xs,y);x.lineTo(xs-w*1.4*Math.cos(a),y+w*1.4*Math.sin(a));x.stroke()}
+  x.fillStyle=C.acc;x.beginPath();x.arc(xs,y,10,0,7);x.fill();if(M>=.02)arrow(x,xs+12,y,xs+22+30*Math.min(1.4,M),y,C.acc,4);
+  put({o3v:V('v3')+'',o3f:F+' Hz',r3a:M<1?f(F/(1-M),0)+' Hz':'nessun suono prima',r3d:f(F/(1+M),0)+' Hz',r3m:f(M,2)})});
+ const L=loop(dt=>{t+=dt;draw()});on(['v3','f3'],draw);vis(c,L)}
+
+const Q=[
+ [
+  "Il suono in aria è un’onda longitudinale.",
+  1,
+  "Le particelle oscillano lungo la direzione di propagazione."
+ ],
+ [
+  "Nell’acqua il suono è più lento che nell’aria.",
+  0,
+  "È più di quattro volte più veloce: l’acqua è molto meno comprimibile."
+ ],
+ [
+  "In una giornata calda il suono viaggia più in fretta.",
+  1,
+  "Circa 0,6 m/s in più per ogni grado."
+ ],
+ [
+  "Due strumenti che suonano la stessa nota si distinguono per la frequenza fondamentale.",
+  0,
+  "Quella è uguale: si distinguono per il timbro, cioè per le armoniche."
+ ],
+ [
+  "Se l’intensità diventa 100 volte maggiore, il livello aumenta di 20 dB.",
+  1,
+  "log₁₀(100) = 2, quindi 10 · 2 = 20 dB."
+ ],
+ [
+  "Allontanandosi al doppio della distanza il livello in decibel si dimezza.",
+  0,
+  "Cala di circa 6 dB, qualunque fosse il valore iniziale."
+ ],
+ [
+  "Un tubo chiuso a un estremo produce solo armoniche dispari.",
+  1,
+  "All’estremo chiuso c’è un nodo, a quello aperto un ventre."
+ ],
+ [
+  "Due diapason da 440 e 446 Hz danno 6 battimenti al secondo.",
+  1,
+  "La frequenza dei battimenti è la differenza."
+ ],
+ [
+  "Se la sorgente si allontana, la nota percepita è più grave.",
+  1,
+  "Dietro la sorgente la lunghezza d’onda è maggiore."
+ ],
+ [
+  "Il boato sonico si sente solo nell’istante in cui l’aereo supera la velocità del suono.",
+  0,
+  "Il cono accompagna l’aereo per tutto il volo supersonico: ognuno lo sente quando il cono lo raggiunge."
+ ]
+];
+
+const ans=[];
+const renderQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="btns"><button data-i="${i}" data-a="1">Vero</button><button data-i="${i}" data-a="0">Falso</button></div><p class="fb" id="fb${i}" hidden></p></div>`).join('');ans.length=0;$('score').textContent=''};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined)return;const ok=+b.dataset.a===Q[i][1];ans[i]=ok;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('pri');
+ const p=$('fb'+i);p.hidden=false;p.className='fb '+(ok?'ok':'ko');p.textContent=(ok?'Giusto. ':'Non proprio: è '+(Q[i][1]?'vero':'falso')+'. ')+Q[i][2];
+ if(ans.filter(a=>a!==undefined).length===Q.length)$('score').textContent=`Risposte corrette: ${ans.filter(Boolean).length} su ${Q.length}`});
+$('qr').onclick=renderQ;renderQ();
+
+}
+</script>
+</body>
+</html>
